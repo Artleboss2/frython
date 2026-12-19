@@ -1,0 +1,68 @@
+name: Construire l'installateur Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Lire la version du paquet
+        id: version
+        shell: pwsh
+        run: |
+          $contenu = Get-Content "frython\__init__.py" -Raw
+          if ($contenu -match "__version__\s*=\s*'([^']+)'") {
+            "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+          } else {
+            throw "Version introuvable dans frython\__init__.py"
+          }
+
+      - name: Installer Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Construire frython.exe et l'installateur
+        shell: pwsh
+        run: pwsh -File installer\build_windows.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Tester frython.exe
+        shell: pwsh
+        run: |
+          $exe = "installer\build\dist\frython.exe"
+          $sortie = & $exe --version
+          if ($LASTEXITCODE -ne 0) { throw "frython.exe --version a echoue" }
+          Write-Host $sortie
+          $sortie = & $exe -c "afficher('Bonjour depuis frython.exe')"
+          if ($LASTEXITCODE -ne 0 -or ($sortie -join "`n") -notmatch "Bonjour depuis frython.exe") {
+            throw "frython.exe -c a echoue"
+          }
+          & $exe tests_natif\test_langage.fy
+          if ($LASTEXITCODE -ne 0) { throw "test_langage.fy a echoue" }
+          & $exe tests_natif\test_rapide.fy
+          if ($LASTEXITCODE -ne 0) { throw "test_rapide.fy a echoue" }
+
+      - name: Vérifier la présence des fichiers .exe
+        shell: pwsh
+        run: |
+          Get-Item "installer\build\dist\frython.exe" | Select-Object Name, Length
+          Get-Item "installer\output\Frython-Setup-*.exe" | Select-Object Name, Length
+
+      - name: Publier les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frython-windows
+          path: |
+            installer/build/dist/frython.exe
+            installer/output/Frython-Setup-*.exe
