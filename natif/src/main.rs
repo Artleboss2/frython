@@ -2,10 +2,15 @@
 
 mod ast;
 mod builtins;
+mod crypto;
+mod image;
 mod interp;
+mod intvm;
 mod lexer;
 mod parser;
+mod regex;
 mod resolver;
+mod stdlib;
 mod value;
 mod vm;
 
@@ -13,6 +18,7 @@ use ast::Stmt;
 use interp::Interpreter;
 use parser::{parse_source, Parser};
 use std::io::{BufRead, Write};
+use std::path::{Path, PathBuf};
 use value::Value;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -26,6 +32,9 @@ UTILISATION :
   frython -c \"afficher('Bonjour')\"  Exécute du code direct
   frython                       Lance la console interactive
   frython --mots-cles          Affiche les mots-clés et fonctions
+  frython --ajouter-paquet D   Installe un paquet (.fy ou dossier avec __init__.fy)
+  frython --paquets            Liste les paquets installés et les chemins de recherche
+  frython --retirer-paquet N   Désinstalle un paquet
   frython --version             Affiche la version
   frython --aide                Affiche cette aide
 
@@ -37,7 +46,11 @@ Le langage est compilé en code natif (Rust), sans Python :
   afficher, saisir, longueur, intervalle, liste, tuple, dictionnaire, ensemble,
   chaine, entier, decimal, booleen, type, trier, somme, maximum, minimum,
   mapper, filtrer, enumerer, zipper, ouvrir, arrondir, absolu, tous, aucun
-  modules : mathématiques, aleatoire, temps, systeme (alias anglais acceptés)
+  modules natifs : mathématiques/math, aleatoire/random, temps/time, systeme/sys,
+    regex/re, empreintes/hashlib (SHA-256), fichiers/os, image (PPM),
+    parallelisme/threading (threads natifs sans GIL)
+  paquets : importez vos fichiers .fy et dossiers avec __init__.fy
+    (dossier du script, dossier courant, FRYTHONPATH, ~/.frython/paquets)
 
 Extensions de fichiers : .fy",
         version = VERSION
@@ -69,8 +82,106 @@ Modules :
   mathématiques (math.racine_carree, cos, sin, log, pi, ...)
   aleatoire (aleatoire.aleatoire, entier, choisir, melanger, uniforme, graine)
   temps (temps.temps, dormir, chrono)
-  systeme (systeme.arguments, systeme.sortir)"
+  systeme (systeme.arguments, systeme.sortir)
+  regex / re (compiler, chercher, correspond, trouver_tous, remplacer, diviser)
+  empreintes / hashlib (sha256, sha256_fichier)
+  fichiers / os (parcourir, lister, existe, taille, nom, extension, lire_texte,
+    ecrire_texte, creer_dossier, effacer, joindre, dossier_temporaire)
+  image (charger, enregistrer, largeur, hauteur, niveaux_gris, flou, contours)
+  parallelisme / threading (nb_coeurs, empreintes_fichiers, analyser_journal,
+    traiter_images)
+  Paquets : importer paquet, de paquet.module importer fonction, comme alias.
+  Installez un paquet avec : frython --ajouter-paquet chemin"
     );
+}
+
+fn paquets_dir() -> PathBuf {
+    let home = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or_else(|_| ".".to_string());
+    PathBuf::from(home).join(".frython").join("paquets")
+}
+
+fn copier_dossier(src: &Path, dst: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dst)?;
+    for ent in std::fs::read_dir(src)? {
+        let ent = ent?;
+        let p = ent.path();
+        let d = dst.join(ent.file_name());
+        if p.is_dir() {
+            copier_dossier(&p, &d)?;
+        } else {
+            std::fs::copy(&p, &d)?;
+        }
+    }
+    Ok(())
+}
+
+fn ajouter_paquet(chemin: &str) -> Result<String, String> {
+    let src = Path::new(chemin);
+    let dest_root = paquets_dir();
+    std::fs::create_dir_all(&dest_root).map_err(|e| format!("impossible de créer « {} » : {}", dest_root.display(), e))?;
+    if src.is_dir() {
+        let nom = src.file_name().and_then(|n| n.to_str()).ok_or("nom de dossier invalide")?.to_string();
+        if !src.join("__init__.fy").is_file() {
+            return Err(format!("le dossier « {} » doit contenir un fichier __init__.fy", src.display()));
+        }
+        let dest = dest_root.join(&nom);
+        if dest.exists() {
+            std::fs::remove_dir_all(&dest).map_err(|e| e.to_string())?;
+        }
+        copier_dossier(src, &dest).map_err(|e| e.to_string())?;
+        Ok(format!("Paquet « {} » installé dans {}", nom, dest.display()))
+    } else if src.is_file() {
+        let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if ext != "fy" {
+            return Err("un paquet fichier doit avoir l'extension .fy".to_string());
+        }
+        let nom = src.file_stem().and_then(|n| n.to_str()).ok_or("nom de fichier invalide")?;
+        let dest = dest_root.join(format!("{}.fy", nom));
+        std::fs::copy(src, &dest).map_err(|e| e.to_string())?;
+        Ok(format!("Module « {} » installé dans {}", nom, dest.display()))
+    } else {
+        Err(format!("chemin introuvable : « {} »", chemin))
+    }
+}
+
+fn lister_paquets() {
+    println!("Chemins de recherche des paquets :");
+    println!("  1. dossier du script et dossier courant");
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(d) = exe.parent() {
+            println!("  2. {} (dossier « bibliotheque »)", d.display());
+        }
+    }
+    if let Ok(fp) = std::env::var("FRYTHONPATH") {
+        println!("  3. FRYTHONPATH = {}", fp);
+    }
+    let root = paquets_dir();
+    println!("  4. {}", root.display());
+    println!("Paquets installés :");
+    let mut trouves = 0;
+    if let Ok(rd) = std::fs::read_dir(&root) {
+        for ent in rd.flatten() {
+            let p = ent.path();
+            if p.is_dir() {
+                if p.join("__init__.fy").is_file() {
+                    if let Some(n) = p.file_name() {
+                        println!("  - {} (paquet)", n.to_string_lossy());
+                        trouves += 1;
+                    }
+                }
+            } else if p.extension().and_then(|e| e.to_str()) == Some("fy") {
+                if let Some(n) = p.file_stem() {
+                    println!("  - {} (module)", n.to_string_lossy());
+                    trouves += 1;
+                }
+            }
+        }
+    }
+    if trouves == 0 {
+        println!("  (aucun)");
+    }
 }
 
 fn run_source(interp: &mut Interpreter, source: &str, filename: &str) -> i32 {
@@ -219,6 +330,49 @@ fn main() {
         }
         "--aide" | "-h" | "--help" => print_help(),
         "--mots-cles" | "--mots-clés" => print_keywords(),
+        "--ajouter-paquet" | "--installer-paquet" => {
+            if args.len() < 2 {
+                eprintln!("Erreur : « --ajouter-paquet » attend un chemin (.fy ou dossier avec __init__.fy)");
+                std::process::exit(2);
+            }
+            match ajouter_paquet(&args[1]) {
+                Ok(msg) => println!("✅ {}", msg),
+                Err(e) => {
+                    eprintln!("ErreurImport: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        "--paquets" => lister_paquets(),
+        "--retirer-paquet" | "--desinstaller-paquet" => {
+            if args.len() < 2 {
+                eprintln!("Erreur : « --retirer-paquet » attend un nom de paquet");
+                std::process::exit(2);
+            }
+            let nom = &args[1];
+            if nom.contains('/') || nom.contains('\\') || nom.contains("..") {
+                eprintln!("ErreurImport: nom de paquet invalide");
+                std::process::exit(1);
+            }
+            let root = paquets_dir();
+            let dir = root.join(nom);
+            let fil = root.join(format!("{}.fy", nom));
+            let res = if dir.is_dir() {
+                std::fs::remove_dir_all(&dir)
+            } else if fil.is_file() {
+                std::fs::remove_file(&fil)
+            } else {
+                eprintln!("ErreurImport: paquet « {} » introuvable", nom);
+                std::process::exit(1);
+            };
+            match res {
+                Ok(()) => println!("✅ Paquet « {} » retiré", nom),
+                Err(e) => {
+                    eprintln!("ErreurImport: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
         "-c" | "--commande" => {
             if args.len() < 2 {
                 eprintln!("Erreur : « -c » attend du code à exécuter");
