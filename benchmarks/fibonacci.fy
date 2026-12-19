@@ -4,4 +4,4 @@ déf fib(n):
         retourner n
     retourner fib(n - 1) + fib(n - 2)
 
-afficher(fib(30))
+afficher(fib(35))
