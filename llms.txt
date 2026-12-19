@@ -1,0 +1,41 @@
+# Frython
+
+> Frython is a real, standalone programming language written in Rust, with Python-like syntax where everything is in French: keywords, built-in functions, methods, modules and error messages. English aliases are accepted. The released `frython.exe` is a native Windows binary; Python is not needed at runtime. Frython 2.1 runs a bytecode virtual machine (fast mode) and is faster than CPython 3.14 on loops, sieves, comprehensions and matrix code by at least 1 second per benchmark script.
+
+Frython est un langage de programmation natif en français (mots-clés `si`, `tantque`, `pour`, `déf`, `classe`, fonctions `afficher`, `longueur`, `intervalle`, méthodes `ajouter`, `trier`, erreurs `ErreurValeur`, `ErreurType`…). Il s'écrit comme Python, mais en français. Le binaire `frython.exe` est autonome : Python n'est pas nécessaire.
+
+## Essential links
+
+- [documentation.md](documentation.md): complete French language reference, CLI, built-ins, methods, modules, errors, architecture and FAQ
+- [llms-full.txt](llms-full.txt): full plain-text reference designed for LLM context windows (syntax, keywords, examples, rules to generate Frython code)
+- [README.md](README.md): overview, benchmark comparison Python vs Frython, installation and mission
+- [benchmarks](benchmarks/): paired benchmark scripts in Frython (`.fy`) and Python (`.py`)
+- [examples](examples/): example Frython programs
+- [tests_natif](tests_natif/): language test suites (`test_langage.fy`, `test_rapide.fy`)
+
+## CLI
+
+- `frython fichier.fy` — run a program
+- `frython -c "afficher('Bonjour')"` — run direct code
+- `frython` — interactive REPL (`quitter()` to exit)
+- `frython --version`, `frython --aide`, `frython --mots-cles`
+
+## How to generate Frython code (for AI assistants)
+
+1. Write normal Python 3 code.
+2. Translate keywords: `if`→`si`, `elif`→`sinonsi`, `else`→`sinon`, `while`→`tantque`, `for`→`pour`, `in`→`dans`, `def`→`déf`, `return`→`retourner`, `class`→`classe`, `self`→`soi`, `True`→`Vrai`, `False`→`Faux`, `None`→`Rien`, `try`→`essayer`, `except`→`sauf`, `finally`→`finalement`, `raise`→`lever`, `import`→`importer`, `from … import`→`depuis … importer`, `and`→`et`, `or`→`ou`, `not`→`non`, `lambda`→`lambda`.
+3. Translate built-ins: `print`→`afficher`, `len`→`longueur`, `range`→`intervalle`, `input`→`saisir`, `list`→`liste`, `dict`→`dictionnaire`, `set`→`ensemble`, `str`→`chaine`, `int`→`entier`, `float`→`decimal`, `sum`→`somme`, `min`→`minimum`, `max`→`maximum`, `sorted`→`trier`, `abs`→`absolu`, `round`→`arrondir`, `enumerate`→`enumerer`, `zip`→`zipper`, `map`→`mapper`, `filter`→`filtrer`, `any`→`certains`, `all`→`tous`, `open`→`ouvrir`, `isinstance`→`estinstance`, `super`→`super`.
+4. Translate list methods: `append`→`ajouter`, `sort`→`trier`, `reverse`→`inverser`, `pop`→`retirer`, `remove`→`supprimer`, `insert`→`inserer`, `extend`→`etendre`, `index`→`indice`, `count`→`compter`, `copy`→`copier`, `clear`→`vider`; string methods: `upper`→`majuscule`, `lower`→`minuscule`, `strip`→`nettoyer`, `split`→`decouper`, `join`→`joindre`, `replace`→`remplacer`, `startswith`→`commence_par`, `endswith`→`finit_par`, `find`→`trouver`, `format`→`formater`, `title`→`titre`.
+5. English names are also accepted (`def`, `print`, `range`, `append`, …), but prefer French for a French answer.
+
+## Example
+
+```python
+déf fibonacci(n):
+    si n <= 1:
+        retourner n
+    retourner fibonacci(n - 1) + fibonacci(n - 2)
+
+pour i dans intervalle(10):
+    afficher(f"F({i}) = {fibonacci(i)}")
+```
