@@ -7,7 +7,7 @@
 ### *Python en français, natif, sans Python à l'exécution — et plus rapide que CPython sur les scripts courants*
 
 [![Rust](https://img.shields.io/badge/Rust-natif-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Version](https://img.shields.io/badge/Version-2.1.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
+[![Version](https://img.shields.io/badge/Version-2.1.1-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
@@ -98,12 +98,12 @@ Résultats mesurés (Windows, **CPython 3.14.3**, meilleur temps sur 3 exécutio
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.1.0.exe` — installe Frython pour l'utilisateur courant, ajoute `frython.exe` au `PATH` et ouvre les fichiers `.fy` avec Frython. **Python n'est pas nécessaire.**
+- `Frython-Setup-2.1.1.exe` — installe Frython pour l'utilisateur courant, ajoute `frython.exe` au `PATH` et ouvre les fichiers `.fy` avec Frython. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable natif autonome, si vous ne voulez pas d'installateur.
 
 ```powershell
 frython --version
-# Frython 2.1.0 — Python en français 🐓 (natif, sans Python)
+# Frython 2.1.1 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -160,7 +160,7 @@ frython
 ```
 
 ```text
-🐓 Frython 2.1.0 — Python en français (natif)
+🐓 Frython 2.1.1 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -215,7 +215,7 @@ afficher(pairs)
 - **Listes, tuples, dictionnaires, ensembles**, tranches, compréhensions (liste, ensemble, dictionnaire, style générateur), `intervalle()`
 - **Fonctions** : valeurs par défaut, `*reste`, `**options`, arguments nommés, décorateurs, `lambda`, fonctions imbriquées, fermetures (`nonlocal`, `global`), récursion
 - **Classes** : héritage, `super()`, `__init__`, `__str__`, `__repr__`, méthodes spéciales, attributs de classe
-- **Exceptions** : `essayer` / `sauf` / `sinon` / `finalement`, `lever`, `affirmer`, noms d'erreurs français et anglais
+- **Exceptions** : `essayer` / `sauf` / `sinon` / `enfin` (alias `finalement`), `lever`, `affirmer`, noms d'erreurs français et anglais
 - **Modules intégrés** : `mathematiques`/`math`, `aleatoire`/`random`, `temps`/`time`, `systeme`/`sys`
 - **Fichiers** (`ouvrir`, `lire`, `ecrire`, `fermer`), arguments de ligne de commande, REPL multi-lignes
 - **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`
@@ -276,7 +276,7 @@ frython/
 ## ❓ FAQ
 
 **Qu'est-ce que Frython ?**
-Frython est un langage de programmation français, natif, inspiré de Python : mots-clés, fonctions, méthodes, modules et erreurs en français. `frython.exe` est un binaire autonome écrit en Rust ; Python n'est pas nécessaire à l'exécution.
+Frython est un langage de programmation français, natif, inspiré de Python : mots-clés, fonctions, méthodes, modules et erreurs en français. `frython.exe` est un binaire autonome écrit en Rust ; Python n'est pas nécessaire à l'exécution. Les alias anglais `if`, `for`, `while`, `def`, `return`, `class`, `self`, `try`, `from`… sont aussi acceptés.
 
 **Frython est-il plus rapide que Python ?**
 Oui sur les scripts courants : boucle (2,31 s plus rapide), crible (1,79 s plus rapide), compréhension (1,24 s plus rapide) et matrices (2,20 s plus rapide) — chaque comparaison est plus rapide d'au moins 1 seconde face à CPython 3.14.3. Le fibonacci récursif naïf est à parité et n'est pas un script courant.
