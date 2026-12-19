@@ -49,6 +49,9 @@ impl Interpreter {
     }
 
     pub fn resolve_module(&self, name: &str) -> Result<&'static str, Value> {
+        if let Some(c) = crate::stdlib::resolve_builtin(name) {
+            return Ok(c);
+        }
         match name {
             "math" | "mathématiques" | "mathematiques" => Ok("math"),
             "random" | "aleatoire" | "aléatoire" => Ok("random"),
@@ -59,6 +62,9 @@ impl Interpreter {
     }
 
     pub fn module_attr(&mut self, module: &str, name: &str) -> Result<Value, Value> {
+        if let Some(res) = crate::stdlib::module_attr(self, module, name) {
+            return res;
+        }
         let b = |s: &str| Ok(Value::Builtin(Rc::from(s)));
         match module {
             "math" => match name {
@@ -119,6 +125,9 @@ impl Interpreter {
     }
 
     fn call_module_fn(&mut self, module: &str, fname: &str, args: Vec<Value>, kwargs: Vec<(String, Value)>) -> Result<Value, Value> {
+        if let Some(res) = crate::stdlib::call_module(self, module, fname, args.clone(), kwargs.clone()) {
+            return res;
+        }
         let a = |args: &[Value], i: usize| -> Value { args.get(i).cloned().unwrap_or(Value::None) };
         match (module, fname) {
             ("math", "sqrt") => {
@@ -676,7 +685,7 @@ impl Interpreter {
                 }
             }
             "aide" | "help" => {
-                let text = "Frython 2 — langage de programmation en français.\nCommandes : frython fichier.fy, frython -c \"code\", frython (console).\nMots-clés : si, sinonsi, sinon, tantque, pour, dans, déf, retourner, classe, essayer, sauf, enfin, lever, importer, de, comme.\nFonctions : afficher, saisir, longueur, intervalle, liste, dictionnaire, ensemble, tuple, chaine, entier, decimal, type, trier, somme, maximum, minimum, mapper, filtrer, enumerer, zipper, ouvrir, arrondir, absolu.\nModules : mathématiques (ou math), aleatoire (ou random), temps (ou time), systeme (ou sys).\n";
+                let text = "Frython 2 — langage de programmation en français.\nCommandes : frython fichier.fy, frython -c \"code\", frython (console).\nMots-clés : si, sinonsi, sinon, tantque, pour, dans, déf, retourner, classe, essayer, sauf, enfin, lever, importer, de, comme.\nFonctions : afficher, saisir, longueur, intervalle, liste, dictionnaire, ensemble, tuple, chaine, entier, decimal, type, trier, somme, maximum, minimum, mapper, filtrer, enumerer, zipper, ouvrir, arrondir, absolu.\nModules natifs : mathématiques/math, aleatoire/random, temps/time, systeme/sys,\n  regex/re (expressions régulières), empreintes/hashlib (SHA-256), fichiers/os (système de fichiers),\n  image (PPM : niveaux de gris, flou, contours), parallelisme/threading (multithread natif).\nPaquets : importez des fichiers .fy ou des dossiers avec __init__.fy (FRYTHONPATH, ~/.frython/paquets).\n";
                 print!("{}", text);
                 let _ = std::io::stdout().flush();
                 Ok(Value::None)
@@ -831,6 +840,8 @@ impl Interpreter {
             Value::Dict(d) => self.dict_method(d, name, &args, &kwargs, false),
             Value::Set(d) => self.dict_method(d, name, &args, &kwargs, true),
             Value::File(f) => self.file_method(f, name, &args),
+            Value::Regex(r) => self.regex_method(r.clone(), name, &args),
+            Value::Image(img) => self.image_method(img.clone(), name, &args),
             _ => self.err("ErreurAttribut", format!("l'objet de type « {} » n'a pas de méthode « {} »", recv.type_name(), name)),
         }
     }
@@ -1378,19 +1389,29 @@ impl Interpreter {
                 if b.closed {
                     return self.err("ErreurValeur", "lecture sur un fichier fermé");
                 }
-                let chars: Vec<char> = b.content.chars().collect();
-                let remaining = chars.len().saturating_sub(b.pos);
+                let len = b.content.len();
+                let pos = b.pos.min(len);
+                if args.is_empty() {
+                    let out = b.content[pos..].to_string();
+                    b.pos = len;
+                    return Ok(Value::str(out));
+                }
                 let count = match args.get(0) {
                     Some(Value::Int(n)) => (*n).max(0) as usize,
-                    _ => remaining,
+                    _ => len.saturating_sub(pos),
                 };
-                if (name == "lire" || name == "read") && args.is_empty() {
-                    b.pos = chars.len();
-                    return Ok(Value::str(b.content.clone()));
+                let rest = &b.content[pos..];
+                let mut adv = 0usize;
+                let mut taken = 0usize;
+                for ch in rest.chars() {
+                    if taken >= count {
+                        break;
+                    }
+                    adv += ch.len_utf8();
+                    taken += 1;
                 }
-                let n = count.min(remaining);
-                let out: String = chars[b.pos..b.pos + n].iter().collect();
-                b.pos += n;
+                let out = rest[..adv].to_string();
+                b.pos = pos + adv;
                 Ok(Value::str(out))
             }
             "lire_ligne" | "readline" => {
@@ -1398,19 +1419,22 @@ impl Interpreter {
                 if b.closed {
                     return self.err("ErreurValeur", "lecture sur un fichier fermé");
                 }
-                let rest: String = b.content.chars().skip(b.pos).collect();
-                if rest.is_empty() {
+                let len = b.content.len();
+                let pos = b.pos.min(len);
+                if pos >= len {
                     return Ok(Value::str(""));
                 }
+                let rest = &b.content[pos..];
                 match rest.find('\n') {
                     Some(i) => {
-                        let line: String = rest.chars().take(i + 1).collect();
-                        b.pos += line.chars().count();
+                        let line = rest[..=i].to_string();
+                        b.pos = pos + i + 1;
                         Ok(Value::str(line))
                     }
                     None => {
-                        b.pos = b.content.chars().count();
-                        Ok(Value::str(rest))
+                        let line = rest.to_string();
+                        b.pos = len;
+                        Ok(Value::str(line))
                     }
                 }
             }
@@ -1443,7 +1467,8 @@ impl Interpreter {
                 if b.closed {
                     return self.err("ErreurValeur", "lecture sur un fichier fermé");
                 }
-                let rest: String = b.content.chars().skip(b.pos).collect();
+                let pos = b.pos.min(b.content.len());
+                let rest = &b.content[pos..];
                 Ok(list_val(rest.lines().map(|l| Value::str(l.to_string())).collect()))
             }
             _ => self.err("ErreurAttribut", format!("le fichier n'a pas de méthode « {} »", name)),
