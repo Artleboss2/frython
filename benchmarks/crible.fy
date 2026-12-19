@@ -1,5 +1,5 @@
 # Benchmark : crible d'Ératosthène
-n = 300000
+n = 6000000
 crible = [Vrai] * (n + 1)
 crible[0] = Faux
 crible[1] = Faux
