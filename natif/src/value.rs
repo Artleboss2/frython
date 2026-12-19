@@ -277,6 +277,7 @@ pub enum IterState {
     Zip { inners: Vec<Rc<RefCell<IterState>>> },
     Map { func: Value, inner: Rc<RefCell<IterState>> },
     Filter { func: Value, inner: Rc<RefCell<IterState>> },
+    FileLines { file: Rc<RefCell<FileObj>> },
 }
 
 pub struct Function {
@@ -289,6 +290,7 @@ pub struct Function {
     pub is_fast: bool,
     pub simple_params: bool,
     pub code: Option<Rc<crate::vm::Code>>,
+    pub int_fn: Option<Rc<crate::intvm::IntCode>>,
 }
 
 pub struct Class {
@@ -352,9 +354,17 @@ pub struct Exception {
 pub struct FileObj {
     pub path: String,
     pub content: String,
+    /// Position de lecture en octets.
     pub pos: usize,
     pub writer: Option<std::fs::File>,
     pub closed: bool,
+}
+
+pub struct UserModule {
+    pub name: String,
+    pub path: String,
+    pub env: EnvRef,
+    pub package_dir: Option<String>,
 }
 
 #[derive(Clone)]
@@ -381,6 +391,9 @@ pub enum Value {
     Exc(Rc<Exception>),
     Slice(Rc<SliceV>),
     File(Rc<RefCell<FileObj>>),
+    UserModule(Rc<UserModule>),
+    Image(Rc<crate::image::ImageV>),
+    Regex(Rc<crate::regex::Regex>),
     TypeName(Rc<str>),
 }
 
@@ -410,6 +423,9 @@ impl Value {
             Value::Exc(_) => "erreur",
             Value::Slice(..) => "tranche",
             Value::File(_) => "fichier",
+            Value::UserModule(_) => "module",
+            Value::Image(_) => "image",
+            Value::Regex(_) => "expression",
             Value::TypeName(_) => "type",
         }
     }
