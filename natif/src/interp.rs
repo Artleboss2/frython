@@ -5,6 +5,7 @@ use crate::parser::parse_source;
 use crate::value::*;
 use std::cell::RefCell;
 use std::cmp::Ordering;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -37,6 +38,9 @@ pub struct Interpreter {
     pub vstack: Vec<Value>,
     pub vm_bases: Vec<usize>,
     pub mode_stack: Vec<u8>,
+    pub builtin_env: EnvRef,
+    pub loaded_modules: std::collections::HashMap<String, Value>,
+    pub regex_cache: std::collections::HashMap<String, Rc<crate::regex::Regex>>,
 }
 
 pub const BUILTINS: &[&str] = &[
@@ -64,6 +68,13 @@ pub const ERROR_NAMES: &[&str] = &[
 
 impl Interpreter {
     pub fn new() -> Self {
+        let builtin_env = Env::new(None);
+        {
+            let mut b = builtin_env.borrow_mut();
+            for name in BUILTINS.iter().chain(ERROR_NAMES.iter()) {
+                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::from(*name)));
+            }
+        }
         let globals = Env::new(None);
         {
             let mut g = globals.borrow_mut();
@@ -93,6 +104,9 @@ impl Interpreter {
             vstack: Vec::with_capacity(64),
             vm_bases: Vec::new(),
             mode_stack: Vec::new(),
+            builtin_env,
+            loaded_modules: std::collections::HashMap::new(),
+            regex_cache: std::collections::HashMap::new(),
         }
     }
 
@@ -126,11 +140,11 @@ impl Interpreter {
         let result = if crate::resolver::can_use_fast(&stmts) {
             let resolved = crate::resolver::resolve_module(stmts);
             self.fast = true;
-            self.fast_globals = resolved.global_map;
+            self.fast_globals = resolved.global_map.clone();
             let base = resolved.globals.len();
             self.gslots = resolved.globals;
             self.frames.clear();
-            if let Some(code) = crate::vm::compile_module(&resolved.stmts, base) {
+            if let Some(code) = crate::vm::compile_module(&resolved.stmts, base, &resolved.global_map) {
                 self.gslots.resize(base + code.n_globals_extra, Value::None);
                 self.run_vm(&code, &globals)
             } else {
@@ -162,6 +176,145 @@ impl Interpreter {
             }
         }
         env.borrow_mut().set(name, val);
+    }
+
+    // ------------------------------------------------------------------
+    // Modules et paquets
+    // ------------------------------------------------------------------
+
+    /// Charge un module natif ou un module/paquet Frython.
+    pub fn load_module_value(&mut self, name: &str) -> Result<Value, Value> {
+        if let Ok(canon) = self.resolve_module(name) {
+            return Ok(Value::Module(Rc::from(canon)));
+        }
+        self.load_user_module(name)
+    }
+
+    pub fn module_roots(&self) -> Vec<PathBuf> {
+        let mut roots = Vec::new();
+        let p = Path::new(&self.current_file);
+        if let Some(d) = p.parent() {
+            if !d.as_os_str().is_empty() {
+                roots.push(d.to_path_buf());
+            }
+        }
+        if let Ok(cwd) = std::env::current_dir() {
+            if let Some(d) = p.parent() {
+                if !d.as_os_str().is_empty() {
+                    roots.push(d.join("bibliotheque"));
+                }
+            }
+            roots.push(cwd.join("bibliotheque"));
+            roots.push(cwd);
+        }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(d) = exe.parent() {
+                roots.push(d.join("bibliotheque"));
+                roots.push(d.join("paquets"));
+            }
+        }
+        if let Ok(fp) = std::env::var("FRYTHONPATH") {
+            for part in std::env::split_paths(&fp) {
+                if !part.as_os_str().is_empty() {
+                    roots.push(part);
+                }
+            }
+        }
+        if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
+            if !home.is_empty() {
+                roots.push(PathBuf::from(home).join(".frython").join("paquets"));
+            }
+        }
+        roots
+    }
+
+    fn load_user_module(&mut self, full: &str) -> Result<Value, Value> {
+        if let Some(v) = self.loaded_modules.get(full) {
+            return Ok(v.clone());
+        }
+        let parts: Vec<&str> = full.split('.').collect();
+        if parts.is_empty() || parts.iter().any(|p| p.is_empty()) {
+            return self.err("ErreurImport", format!("nom de module invalide « {} »", full));
+        }
+        if parts.len() > 1 {
+            let parent_name = parts[..parts.len() - 1].join(".");
+            let parent = self.load_user_module(&parent_name)?;
+            let Value::UserModule(pm) = parent else {
+                return self.err("ErreurImport", format!("« {} » n'est pas un paquet", parent_name));
+            };
+            let Some(pdir) = pm.package_dir.clone() else {
+                return self.err("ErreurImport", format!("le module « {} » n'est pas un paquet", parent_name));
+            };
+            let name = parts[parts.len() - 1];
+            let base = PathBuf::from(&pdir);
+            let f = base.join(format!("{}.fy", name));
+            if f.is_file() {
+                let mv = self.execute_module_file(full, &f, None)?;
+                pm.env.borrow_mut().set(name, mv.clone());
+                return Ok(mv);
+            }
+            let dir = base.join(name);
+            let init = dir.join("__init__.fy");
+            if init.is_file() {
+                let mv = self.execute_module_file(full, &init, Some(dir))?;
+                pm.env.borrow_mut().set(name, mv.clone());
+                return Ok(mv);
+            }
+            return self.err("ErreurImport", format!("sous-module « {} » introuvable dans le paquet « {} »", name, parent_name));
+        }
+        for root in self.module_roots() {
+            let f = root.join(format!("{}.fy", parts[0]));
+            if f.is_file() {
+                return self.execute_module_file(full, &f, None);
+            }
+            let dir = root.join(parts[0]);
+            let init = dir.join("__init__.fy");
+            if init.is_file() {
+                return self.execute_module_file(full, &init, Some(dir));
+            }
+        }
+        self.err(
+            "ErreurImport",
+            format!("module « {} » introuvable (chemins : dossier du script, dossier courant, FRYTHONPATH, ~/.frython/paquets, bibliotheque)", full),
+        )
+    }
+
+    fn execute_module_file(&mut self, full_name: &str, path: &Path, package_dir: Option<PathBuf>) -> Result<Value, Value> {
+        let src = std::fs::read_to_string(path).map_err(|e| {
+            self.make_exc("ErreurImport", format!("impossible de lire le module « {} » : {}", path.display(), e))
+        })?;
+        let stmts = parse_source(&src).map_err(|e| {
+            self.make_exc("ErreurSyntaxe", format!("{} (dans le module {})", e, path.display()))
+        })?;
+        let mod_env = Env::new(Some(self.builtin_env.clone()));
+        let pkg_str = package_dir.as_ref().map(|p| p.to_string_lossy().to_string());
+        let path_str = path.to_string_lossy().to_string();
+        let um = Rc::new(UserModule {
+            name: full_name.to_string(),
+            path: path_str.clone(),
+            env: mod_env.clone(),
+            package_dir: pkg_str.clone(),
+        });
+        let mv = Value::UserModule(um);
+        mod_env.borrow_mut().set("__name__", Value::str(full_name));
+        mod_env.borrow_mut().set("__file__", Value::str(path_str.clone()));
+        if let Some(p) = &pkg_str {
+            mod_env.borrow_mut().set("__paquet__", Value::str(p.clone()));
+        }
+        self.loaded_modules.insert(full_name.to_string(), mv.clone());
+        let saved_fast = self.fast;
+        let saved_file = std::mem::replace(&mut self.current_file, path_str);
+        self.fast = false;
+        let res = self.exec_block(&stmts, &mod_env);
+        self.fast = saved_fast;
+        self.current_file = saved_file;
+        match res {
+            Ok(_) => Ok(mv),
+            Err(exc) => {
+                self.loaded_modules.remove(full_name);
+                Err(exc)
+            }
+        }
     }
 
     pub fn format_exception(&self, v: &Value) -> String {
@@ -328,15 +481,23 @@ impl Interpreter {
             }
             Stmt::Import(items) => {
                 for (module, alias) in items {
-                    let canon = self.resolve_module(module)?;
-                    let bind = alias.clone().unwrap_or_else(|| module.split('.').next().unwrap_or(module).to_string());
-                    self.set_binding(env, &bind, Value::Module(Rc::from(canon)));
+                    let mv = self.load_module_value(module)?;
+                    if let Some(a) = alias {
+                        self.set_binding(env, a, mv);
+                    } else {
+                        let top = module.split('.').next().unwrap_or(module);
+                        if top == module {
+                            self.set_binding(env, top, mv);
+                        } else {
+                            let topv = self.loaded_modules.get(top).cloned().unwrap_or(mv);
+                            self.set_binding(env, top, topv);
+                        }
+                    }
                 }
                 Ok(Flow::Normal)
             }
             Stmt::FromImport { module, names } => {
-                let canon = self.resolve_module(module)?;
-                let modv = Value::Module(Rc::from(canon));
+                let modv = self.load_module_value(module)?;
                 for (n, alias) in names {
                     if n == "*" {
                         return self.err("ErreurImport", "l'importation avec « * » n'est pas prise en charge");
@@ -493,6 +654,7 @@ impl Interpreter {
             is_fast,
             simple_params,
             code: None,
+            int_fn: None,
         }))
     }
 
@@ -1279,6 +1441,12 @@ impl Interpreter {
                 Ok(Rc::new(RefCell::new(IterState::Dict { keys, idx: 0 })))
             }
             Value::Range(r) => Ok(Rc::new(RefCell::new(IterState::Range { cur: r.start, stop: r.stop, step: r.step }))),
+            Value::File(f) => {
+                if f.borrow().closed {
+                    return self.err("ErreurValeur", "itération sur un fichier fermé");
+                }
+                Ok(Rc::new(RefCell::new(IterState::FileLines { file: f.clone() })))
+            }
             _ => self.err("ErreurType", format!("l'objet de type « {} » n'est pas itérable", v.type_name())),
         }
     }
@@ -1304,6 +1472,24 @@ impl Interpreter {
                 } else {
                     Ok(None)
                 }
+            }
+            IterState::FileLines { file } => {
+                let mut b = file.borrow_mut();
+                if b.closed {
+                    return Ok(None);
+                }
+                let len = b.content.len();
+                let pos = b.pos.min(len);
+                if pos >= len {
+                    return Ok(None);
+                }
+                let rest = &b.content[pos..];
+                let (line, adv) = match rest.find('\n') {
+                    Some(i) => (rest[..=i].to_string(), i + 1),
+                    None => (rest.to_string(), rest.len()),
+                };
+                b.pos = pos + adv;
+                Ok(Some(Value::str(line)))
             }
             IterState::Range { cur, stop, step } => {
                 let c = *cur;
@@ -1465,6 +1651,12 @@ impl Interpreter {
                 let m = m.clone();
                 self.module_attr(&m, name)
             }
+            Value::UserModule(m) => {
+                if let Some(v) = m.env.borrow().vars.get(name) {
+                    return Ok(v.clone());
+                }
+                self.err("ErreurAttribut", format!("le module « {} » n'a pas d'attribut « {} »", m.name, name))
+            }
             Value::Exc(e) => match name {
                 "message" => Ok(Value::str(e.message.clone())),
                 "type" => Ok(Value::str(e.kind.clone())),
@@ -1480,7 +1672,7 @@ impl Interpreter {
                 "__name__" => Ok(Value::Str(n.clone())),
                 _ => self.err("ErreurAttribut", format!("un type n'a pas d'attribut « {} »", name)),
             },
-            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) => {
+            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_) | Value::Regex(_) => {
                 Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
             }
             _ => self.err(
@@ -1494,6 +1686,10 @@ impl Interpreter {
         match obj {
             Value::Instance(inst) => {
                 inst.fields.borrow_mut().insert(Rc::from(name), val);
+                Ok(())
+            }
+            Value::UserModule(m) => {
+                m.env.borrow_mut().set(name, val);
                 Ok(())
             }
             Value::Class(cls) => {
@@ -2122,6 +2318,9 @@ impl Interpreter {
             (Value::Instance(x), Value::Instance(y)) => Ok(Rc::ptr_eq(x, y)),
             (Value::TypeName(x), Value::TypeName(y)) => Ok(x == y),
             (Value::Module(x), Value::Module(y)) => Ok(x == y),
+            (Value::UserModule(x), Value::UserModule(y)) => Ok(Rc::ptr_eq(x, y)),
+            (Value::Image(x), Value::Image(y)) => Ok(Rc::ptr_eq(x, y)),
+            (Value::Regex(x), Value::Regex(y)) => Ok(Rc::ptr_eq(x, y)),
             (Value::Func(x), Value::Func(y)) => Ok(Rc::ptr_eq(x, y)),
             (Value::Class(x), Value::Class(y)) => Ok(Rc::ptr_eq(x, y)),
             _ => Ok(false),
@@ -2298,6 +2497,9 @@ impl Interpreter {
             }
             Value::Super(_) => "<super>".to_string(),
             Value::Module(m) => format!("<module {}>", m),
+            Value::UserModule(m) => format!("<module {}>", m.name),
+            Value::Image(img) => format!("<image {}x{}>", img.width, img.height),
+            Value::Regex(r) => format!("<expression /{}/>", r.source()),
             Value::Exc(e) => {
                 if repr {
                     format!("{}({})", e.kind, repr_str(&e.message))
