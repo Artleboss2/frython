@@ -2,7 +2,7 @@
 ; Construit avec Inno Setup 6 (ISCC.exe).
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 
 #define AppName "Frython"
@@ -48,14 +48,14 @@ Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDesc
 Source: "build\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\frython.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\DOCUMENTATION.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\documentation.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\examples\*.fy"; DestDir: "{app}\examples"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Lancer Frython (REPL)"; Filename: "{app}\{#AppExe}"; Comment: "Console interactive Frython"
 Name: "{group}\Exemples Frython"; Filename: "{app}\examples"
-Name: "{group}\Documentation Frython"; Filename: "{app}\DOCUMENTATION.md"
+Name: "{group}\Documentation Frython"; Filename: "{app}\documentation.md"
 Name: "{group}\Désinstaller Frython"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Frython"; Filename: "{app}\{#AppExe}"; Comment: "Console interactive Frython"; Tasks: desktopicon
 
