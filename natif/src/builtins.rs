@@ -67,7 +67,7 @@ impl Interpreter {
                 "tau" => Ok(Value::Float(std::f64::consts::TAU)),
                 "inf" => Ok(Value::Float(f64::INFINITY)),
                 "nan" => Ok(Value::Float(f64::NAN)),
-                "racine_carree" | "sqrt" => b("math::sqrt"),
+                "racine_carree" | "racine" | "sqrt" => b("math::sqrt"),
                 "cos" | "cosinus" => b("math::cos"),
                 "sin" | "sinus" => b("math::sin"),
                 "tan" | "tangente" => b("math::tan"),
@@ -88,7 +88,7 @@ impl Interpreter {
             "random" => match name {
                 "aleatoire" | "random" => b("random::random"),
                 "entier" | "randint" => b("random::randint"),
-                "choisir" | "choice" => b("random::choice"),
+                "choisir" | "choice" | "choix" => b("random::choice"),
                 "melanger" | "shuffle" => b("random::shuffle"),
                 "uniforme" | "uniform" => b("random::uniform"),
                 "graine" | "seed" => b("random::seed"),
@@ -851,7 +851,7 @@ impl Interpreter {
                 }
                 Ok(Value::str(out))
             }
-            "titrer" | "title" => {
+            "titrer" | "title" | "titre" => {
                 let mut out = String::new();
                 let mut prev_alpha = false;
                 for c in text.chars() {
@@ -891,7 +891,7 @@ impl Interpreter {
                 };
                 Ok(Value::str(out))
             }
-            "diviser" | "split" => {
+            "diviser" | "split" | "decouper" => {
                 let sep = match args.get(0) {
                     None | Some(Value::None) => None,
                     Some(Value::Str(x)) => Some(x.to_string()),
@@ -930,7 +930,7 @@ impl Interpreter {
                 }
                 Ok(Value::str(parts.join(&text)))
             }
-            "supprimer_espaces" | "strip" => {
+            "supprimer_espaces" | "strip" | "nettoyer" => {
                 let out = match args.get(0) {
                     Some(Value::Str(chars)) => {
                         let set: Vec<char> = chars.chars().collect();
@@ -960,11 +960,11 @@ impl Interpreter {
                 };
                 Ok(Value::str(out))
             }
-            "commencer_par" | "startswith" => {
+            "commencer_par" | "startswith" | "commence_par" => {
                 let p = self.str_arg(args, 0, "commencer_par")?;
                 Ok(Value::Bool(text.starts_with(&p)))
             }
-            "finir_par" | "endswith" => {
+            "finir_par" | "endswith" | "finit_par" => {
                 let p = self.str_arg(args, 0, "finir_par")?;
                 Ok(Value::Bool(text.ends_with(&p)))
             }
@@ -1016,7 +1016,7 @@ impl Interpreter {
                 }).unwrap_or(' ');
                 Ok(Value::str(pad_text(&text, w, fill, '^')))
             }
-            "aligner_gauche" | "ljust" => {
+            "aligner_gauche" | "ljust" | "justifier_a_gauche" => {
                 let w = self.int_arg(args, 0, "aligner_gauche")?.max(0) as usize;
                 let fill = args.get(1).map(|v| match v {
                     Value::Str(x) => x.chars().next().unwrap_or(' '),
@@ -1024,7 +1024,7 @@ impl Interpreter {
                 }).unwrap_or(' ');
                 Ok(Value::str(pad_text(&text, w, fill, '<')))
             }
-            "aligner_droite" | "rjust" => {
+            "aligner_droite" | "rjust" | "justifier_a_droite" => {
                 let w = self.int_arg(args, 0, "aligner_droite")?.max(0) as usize;
                 let fill = args.get(1).map(|v| match v {
                     Value::Str(x) => x.chars().next().unwrap_or(' '),
@@ -1078,7 +1078,7 @@ impl Interpreter {
                 l.borrow_mut().insert(idx, args[1].clone());
                 Ok(Value::None)
             }
-            "etendre" | "extend" => {
+            "etendre" | "extend" | "ajouter_tout" => {
                 let Some(iter) = args.get(0) else { return self.err("ErreurType", "etendre attend un itérable") };
                 let items = self.collect(iter)?;
                 l.borrow_mut().extend(items);
@@ -1327,7 +1327,7 @@ impl Interpreter {
                 }
                 Ok(Value::None)
             }
-            "extraire" | "pop" => {
+            "extraire" | "pop" | "retirer" => {
                 let Some(k) = args.get(0) else { return self.err("ErreurType", "extraire attend une clé") };
                 let Some(key) = key_of(k) else { return self.err("ErreurType", "clé non hachable") };
                 let removed = d.borrow_mut().remove(&key);
@@ -1354,7 +1354,7 @@ impl Interpreter {
                 }
                 Ok(Value::Dict(out))
             }
-            "definir_defaut" | "setdefault" => {
+            "definir_defaut" | "setdefault" | "defini" => {
                 let Some(k) = args.get(0) else { return self.err("ErreurType", "definir_defaut attend une clé") };
                 let Some(key) = key_of(k) else { return self.err("ErreurType", "clé non hachable") };
                 let existing = d.borrow().get(&key).cloned();
