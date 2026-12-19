@@ -17,20 +17,21 @@ déf triangle_pascal(n):
     retourner triangle
 
 lignes = triangle_pascal(10)
-largeur_max = longueur(" ".join(chaine(n) pour n dans lignes[-1]))
-pour ligne in lignes:
-    contenu = " ".join(f"{n:3d}" pour n dans ligne)
-    afficher(contenu.center(largeur_max + 20))
+largeur_max = longueur(" ".joindre([chaine(n) pour n dans lignes[-1]]))
+pour ligne dans lignes:
+    contenu = " ".joindre([f"{n:3d}" pour n dans ligne])
+    afficher(contenu.centrer(largeur_max + 20))
 
 # ── Ensemble de Mandelbrot (ASCII) ──────────────────
 afficher("\n🌀 Ensemble de Mandelbrot:")
 
-déf mandelbrot(c, max_iter=50):
-    z = 0
+déf mandelbrot(cr, ci, max_iter=50):
+    zr = 0.0
+    zi = 0.0
     pour i dans intervalle(max_iter):
-        si absolu(z) > 2:
+        si zr * zr + zi * zi > 4:
             retourner i
-        z = z * z + c
+        zr, zi = zr * zr - zi * zi + cr, 2 * zr * zi + ci
     retourner max_iter
 
 largeur, hauteur = 60, 25
@@ -43,8 +44,7 @@ pour ligne dans intervalle(hauteur):
     pour col dans intervalle(largeur):
         x = x_min + (x_max - x_min) * col / largeur
         y = y_min + (y_max - y_min) * ligne / hauteur
-        c = complex(x, y)
-        m = mandelbrot(c)
+        m = mandelbrot(x, y)
         idx = entier(m / 50 * (longueur(caracteres) - 1))
         rangee += caracteres[idx]
     afficher(rangee)
@@ -72,7 +72,6 @@ déf spirale(n):
     directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
     dr, dc = 0, 0
     r, c = 0, 0
-    
     pour num dans intervalle(1, n * n + 1):
         grille[r][c] = num
         nr, nc = r + directions[dr][0], c + directions[dc][1]
@@ -80,16 +79,15 @@ déf spirale(n):
             dr = (dr + 1) % 4
         r += directions[dr][0]
         c += directions[dr][1]
-    
     retourner grille
 
 grille_spirale = spirale(7)
 pour ligne dans grille_spirale:
-    afficher("  " + " ".join(f"{n:3d}" pour n dans ligne))
+    afficher("  " + " ".joindre([f"{n:3d}" pour n dans ligne]))
 
 # ── Table de multiplication colorée ─────────────────
 afficher("\n✖️  Table de multiplication (1-9):")
-afficher("    " + "  ".join(f"{i:3d}" pour i dans intervalle(1, 10)))
+afficher("    " + "  ".joindre([f"{i:3d}" pour i dans intervalle(1, 10)]))
 afficher("    " + "─" * 30)
 pour i dans intervalle(1, 10):
     ligne = f"{i:2d} │"
