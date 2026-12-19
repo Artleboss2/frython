@@ -1,0 +1,437 @@
+//! Représentation des valeurs Frython : nombres, chaînes, listes, dictionnaires,
+//! fonctions, classes, exceptions, itérateurs, fichiers.
+
+use crate::ast::{Expr, Param, Stmt};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+use std::rc::Rc;
+
+/// Hachage FNV-1a rapide (sans dépendance externe).
+#[derive(Default)]
+pub struct FxHasher {
+    hash: u64,
+}
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        if self.hash == 0 {
+            self.hash = 0xcbf29ce484222325;
+        }
+        for b in bytes {
+            self.hash ^= *b as u64;
+            self.hash = self.hash.wrapping_mul(0x100000001b3);
+        }
+    }
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.hash
+    }
+}
+
+pub type FxBuild = BuildHasherDefault<FxHasher>;
+pub type FxMap<K, V> = HashMap<K, V, FxBuild>;
+
+pub type EnvRef = Rc<RefCell<Env>>;
+
+pub struct Env {
+    pub vars: FxMap<Rc<str>, Value>,
+    pub parent: Option<EnvRef>,
+    pub globals: Vec<String>,
+    pub nonlocals: Vec<String>,
+}
+
+pub trait EnvExt {
+    fn get(&self, name: &str) -> Option<Value>;
+}
+
+impl EnvExt for EnvRef {
+    fn get(&self, name: &str) -> Option<Value> {
+        let mut cur = Some(self.clone());
+        while let Some(e) = cur {
+            let b = e.borrow();
+            if let Some(v) = b.vars.get(name) {
+                return Some(v.clone());
+            }
+            cur = b.parent.clone();
+        }
+        None
+    }
+}
+
+impl Env {
+    pub fn new(parent: Option<EnvRef>) -> EnvRef {
+        Rc::new(RefCell::new(Env {
+            vars: FxMap::default(),
+            parent,
+            globals: Vec::new(),
+            nonlocals: Vec::new(),
+        }))
+    }
+
+    #[inline]
+    pub fn set(&mut self, name: &str, v: Value) {
+        if let Some(slot) = self.vars.get_mut(name) {
+            *slot = v;
+        } else {
+            self.vars.insert(Rc::from(name), v);
+        }
+    }
+
+    /// Affecte une variable en respectant les déclarations global / nonlocal.
+    pub fn assign(env: &EnvRef, name: &str, v: Value) {
+        let (is_global, is_nonlocal) = {
+            let b = env.borrow();
+            (
+                b.globals.iter().any(|n| n == name),
+                b.nonlocals.iter().any(|n| n == name),
+            )
+        };
+        if is_global {
+            let mut cur = env.clone();
+            loop {
+                let parent = cur.borrow().parent.clone();
+                match parent {
+                    Some(p) => cur = p,
+                    None => break,
+                }
+            }
+            cur.borrow_mut().set(name, v);
+            return;
+        }
+        if is_nonlocal {
+            let mut cur = env.borrow().parent.clone();
+            while let Some(e) = cur {
+                let has = e.borrow().vars.contains_key(name);
+                if has {
+                    e.borrow_mut().set(name, v);
+                    return;
+                }
+                let p = e.borrow().parent.clone();
+                cur = p;
+            }
+        }
+        env.borrow_mut().set(name, v);
+    }
+
+    pub fn remove(env: &EnvRef, name: &str) -> bool {
+        let mut cur = Some(env.clone());
+        while let Some(e) = cur {
+            let mut b = e.borrow_mut();
+            if b.vars.remove(name).is_some() {
+                return true;
+            }
+            let p = b.parent.clone();
+            drop(b);
+            cur = p;
+        }
+        false
+    }
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Key {
+    None,
+    Bool(bool),
+    Int(i64),
+    Float(u64),
+    Str(String),
+    Tuple(Vec<Key>),
+}
+
+/// Convertit une valeur en clé de dictionnaire / d'ensemble.
+pub fn key_of(v: &Value) -> Option<Key> {
+    Some(match v {
+        Value::None => Key::None,
+        Value::Bool(b) => Key::Int(*b as i64),
+        Value::Int(n) => Key::Int(*n),
+        Value::Float(f) => {
+            if f.is_finite() && f.fract() == 0.0 && *f >= -9.2e18 && *f <= 9.2e18 {
+                Key::Int(*f as i64)
+            } else {
+                Key::Float(f.to_bits())
+            }
+        }
+        Value::Str(s) => Key::Str(s.to_string()),
+        Value::Tuple(items) => {
+            let mut ks = Vec::with_capacity(items.len());
+            for it in items.iter() {
+                ks.push(key_of(it)?);
+            }
+            Key::Tuple(ks)
+        }
+        _ => return None,
+    })
+}
+
+pub struct DictData {
+    pub entries: Vec<(Value, Value)>,
+    pub index: FxMap<Key, usize>,
+    pub keys_cache: Vec<Key>,
+}
+
+impl DictData {
+    pub fn new() -> Self {
+        DictData { entries: Vec::new(), index: FxMap::default(), keys_cache: Vec::new() }
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn get(&self, k: &Key) -> Option<&Value> {
+        self.index.get(k).map(|i| &self.entries[*i].1)
+    }
+
+    pub fn contains(&self, k: &Key) -> bool {
+        self.index.contains_key(k)
+    }
+
+    /// Insère ou met à jour. Retourne faux si la clé n'est pas hachable.
+    pub fn insert(&mut self, key: Value, value: Value) -> bool {
+        let Some(k) = key_of(&key) else { return false };
+        if let Some(&i) = self.index.get(&k) {
+            self.entries[i].1 = value;
+        } else {
+            let i = self.entries.len();
+            self.index.insert(k.clone(), i);
+            self.entries.push((key, value));
+            self.keys_cache.push(k);
+        }
+        true
+    }
+
+    pub fn insert_key(&mut self, k: Key, key_val: Value, value: Value) {
+        if let Some(&i) = self.index.get(&k) {
+            self.entries[i].1 = value;
+        } else {
+            let i = self.entries.len();
+            self.index.insert(k.clone(), i);
+            self.entries.push((key_val, value));
+            self.keys_cache.push(k);
+        }
+    }
+
+    pub fn get_or_insert_empty(&mut self, key: Value) -> bool {
+        let Some(k) = key_of(&key) else { return false };
+        if !self.index.contains_key(&k) {
+            let i = self.entries.len();
+            self.index.insert(k.clone(), i);
+            self.entries.push((key, Value::None));
+            self.keys_cache.push(k);
+        }
+        true
+    }
+
+    pub fn remove(&mut self, k: &Key) -> Option<Value> {
+        let i = self.index.remove(k)?;
+        self.keys_cache.remove(i);
+        let (_, v) = self.entries.remove(i);
+        // Reconstruit l'index des positions suivantes.
+        self.index.clear();
+        for (j, kk) in self.keys_cache.iter().enumerate() {
+            self.index.insert(kk.clone(), j);
+        }
+        Some(v)
+    }
+
+    pub fn clear(&mut self) {
+        self.entries.clear();
+        self.index.clear();
+        self.keys_cache.clear();
+    }
+}
+
+pub struct BoundFn {
+    pub recv: Value,
+    pub func: Rc<Function>,
+}
+
+pub enum IterState {
+    List { items: Vec<Value>, idx: usize },
+    ListRef { list: Rc<RefCell<Vec<Value>>>, idx: usize },
+    Range { cur: i64, stop: i64, step: i64 },
+    Str { chars: Vec<char>, idx: usize },
+    Dict { keys: Vec<Value>, idx: usize },
+    Enumerate { inner: Rc<RefCell<IterState>>, idx: i64 },
+    Zip { inners: Vec<Rc<RefCell<IterState>>> },
+    Map { func: Value, inner: Rc<RefCell<IterState>> },
+    Filter { func: Value, inner: Rc<RefCell<IterState>> },
+}
+
+pub struct Function {
+    pub name: Rc<str>,
+    pub params: Rc<Vec<Param>>,
+    pub body: Option<Rc<Vec<Stmt>>>,
+    pub lambda_expr: Option<Rc<Expr>>,
+    pub closure: EnvRef,
+    pub n_locals: usize,
+    pub is_fast: bool,
+}
+
+pub struct Class {
+    pub name: Rc<str>,
+    pub bases: Vec<Rc<Class>>,
+    pub methods: FxMap<Rc<str>, Value>,
+    pub attrs: FxMap<Rc<str>, Value>,
+}
+
+impl Class {
+    pub fn find_method(&self, name: &str) -> Option<Value> {
+        if let Some(m) = self.methods.get(name) {
+            return Some(m.clone());
+        }
+        for b in &self.bases {
+            if let Some(m) = b.find_method(name) {
+                return Some(m);
+            }
+        }
+        None
+    }
+
+    pub fn find_attr(&self, name: &str) -> Option<Value> {
+        if let Some(a) = self.attrs.get(name) {
+            return Some(a.clone());
+        }
+        for b in &self.bases {
+            if let Some(a) = b.find_attr(name) {
+                return Some(a);
+            }
+        }
+        None
+    }
+
+    pub fn find_method_in_bases(&self, name: &str) -> Option<Value> {
+        for b in &self.bases {
+            if let Some(m) = b.find_method(name) {
+                return Some(m);
+            }
+        }
+        None
+    }
+}
+
+pub struct Instance {
+    pub class: Rc<Class>,
+    pub fields: RefCell<FxMap<Rc<str>, Value>>,
+}
+
+pub struct SuperProxy {
+    pub instance: Value,
+    pub class: Rc<Class>,
+}
+
+pub struct Exception {
+    pub kind: String,
+    pub message: String,
+    pub trace: Vec<String>,
+}
+
+pub struct FileObj {
+    pub path: String,
+    pub content: String,
+    pub pos: usize,
+    pub writer: Option<std::fs::File>,
+    pub closed: bool,
+}
+
+#[derive(Clone)]
+pub enum Value {
+    None,
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+    Str(Rc<str>),
+    List(Rc<RefCell<Vec<Value>>>),
+    Tuple(Rc<Vec<Value>>),
+    Dict(Rc<RefCell<DictData>>),
+    Set(Rc<RefCell<DictData>>),
+    Range(i64, i64, i64),
+    Iter(Rc<RefCell<IterState>>),
+    Func(Rc<Function>),
+    Builtin(Rc<str>),
+    Bound(Rc<BoundFn>),
+    Method { recv: Box<Value>, name: Rc<str> },
+    Class(Rc<Class>),
+    Instance(Rc<Instance>),
+    Super(Rc<SuperProxy>),
+    Module(Rc<str>),
+    Exc(Rc<Exception>),
+    Slice(Option<i64>, Option<i64>, Option<i64>),
+    File(Rc<RefCell<FileObj>>),
+    TypeName(Rc<str>),
+}
+
+impl Value {
+    pub fn str(s: impl Into<String>) -> Value {
+        Value::Str(Rc::from(s.into()))
+    }
+
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Value::None => "rien",
+            Value::Bool(_) => "booléen",
+            Value::Int(_) => "entier",
+            Value::Float(_) => "décimal",
+            Value::Str(_) => "chaîne",
+            Value::List(_) => "liste",
+            Value::Tuple(_) => "tuple",
+            Value::Dict(_) => "dictionnaire",
+            Value::Set(_) => "ensemble",
+            Value::Range(..) => "intervalle",
+            Value::Iter(_) => "itérateur",
+            Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method { .. } => "fonction",
+            Value::Class(_) => "classe",
+            Value::Instance(_) => "objet",
+            Value::Super(_) => "super",
+            Value::Module(_) => "module",
+            Value::Exc(_) => "erreur",
+            Value::Slice(..) => "tranche",
+            Value::File(_) => "fichier",
+            Value::TypeName(_) => "type",
+        }
+    }
+}
+
+pub fn list_val(items: Vec<Value>) -> Value {
+    Value::List(Rc::new(RefCell::new(items)))
+}
+
+pub fn tuple_val(items: Vec<Value>) -> Value {
+    Value::Tuple(Rc::new(items))
+}
+
+pub fn dict_rc() -> Rc<RefCell<DictData>> {
+    Rc::new(RefCell::new(DictData::new()))
+}
+
+/// Noms canoniques des erreurs (français) et alias anglais pour compatibilité.
+pub fn canonical_error(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "Erreur" | "Exception" => "Erreur",
+        "ErreurValeur" | "ValueError" => "ErreurValeur",
+        "ErreurType" | "TypeError" => "ErreurType",
+        "ErreurNom" | "NameError" => "ErreurNom",
+        "ErreurIndex" | "IndexError" => "ErreurIndex",
+        "ErreurCle" | "KeyError" => "ErreurCle",
+        "ErreurDivisionZero" | "ZeroDivisionError" => "ErreurDivisionZero",
+        "ErreurFichier" | "FileNotFoundError" => "ErreurFichier",
+        "ErreurPermission" | "PermissionError" => "ErreurPermission",
+        "ErreurAttribut" | "AttributeError" => "ErreurAttribut",
+        "ErreurRecursion" | "RecursionError" => "ErreurRecursion",
+        "ErreurSyntaxe" | "SyntaxError" => "ErreurSyntaxe",
+        "ErreurAssertion" | "AssertionError" => "ErreurAssertion",
+        "ErreurImport" | "ImportError" | "ModuleNotFoundError" => "ErreurImport",
+        "ErreurDebordement" | "OverflowError" => "ErreurDebordement",
+        "ErreurArret" | "StopIteration" => "ErreurArret",
+        "ErreurFinFichier" | "EOFError" => "ErreurFinFichier",
+        "InterruptionClavier" | "KeyboardInterrupt" => "InterruptionClavier",
+        "ErreurOS" | "OSError" | "IOError" => "ErreurOS",
+        "ErreurRuntime" | "RuntimeError" => "ErreurRuntime",
+        "ErreurTimeout" | "TimeoutError" => "ErreurTimeout",
+        "ErreurUnicode" | "UnicodeError" => "ErreurUnicode",
+        "ErreurZeroDivision" => "ErreurDivisionZero",
+        _ => return None,
+    })
+}

@@ -1,0 +1,17 @@
+[package]
+name = "frython"
+version = "2.0.0"
+edition = "2021"
+description = "Frython — un vrai langage de programmation en français"
+license = "MIT"
+
+[[bin]]
+name = "frython"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
