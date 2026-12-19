@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation Frython 2.2 — langage français, modules natifs, paquets et multithread</title>
+<meta name="description" content="Documentation Frython 2.2 : syntaxe et mots-clés français, fonctions, CLI, modules natifs (regex, empreintes SHA-256, fichiers, image PPM, parallélisme sans GIL), paquets avec __init__.fy, fichiers, gestion des paquets et travaux lourds. Référence complète en français pour programmer en français.">
+<meta name="keywords" content="documentation Frython, langage programmation français, tutoriel Frython, modules Frython regex, empreintes SHA-256, image PPM, parallélisme, paquets Frython, __init__.fy, multithread sans GIL">
+<meta name="author" content="La Communauté Frython">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://artleboss2.github.io/frython/documentation.html">
+<link rel="icon" href="frython.png" type="image/png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Frython pour IA (llms.txt)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Documentation Frython 2.2 — modules natifs, paquets et multithread">
+<meta property="og:description" content="Guide crawlable : syntaxe française, modules natifs Rust, paquets .fy, gros travaux (journal, images, SHA-256) et benchmarks.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/documentation.html">
+<meta property="og:image" content="https://artleboss2.github.io/frython/frython.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Documentation Frython 2.2 — langage de programmation français",
+  "inLanguage": "fr",
+  "version": "2.2.0",
+  "about": { "@type": "SoftwareApplication", "name": "Frython", "softwareVersion": "2.2.0", "applicationCategory": "DeveloperApplication" },
+  "description": "Documentation Frython 2.2 : syntaxe française, CLI, modules natifs (regex, empreintes, fichiers, image, parallélisme), paquets .fy, travaux lourds et benchmarks face à CPython 3.14.3.",
+  "url": "https://artleboss2.github.io/frython/documentation.html",
+  "author": { "@type": "Organization", "name": "La Communauté Frython" }
+}
+</script>
+<style>
+  :root { --bleu:#0055A4; --rouge:#EF4135; --or:#FFD100; --sombre:#0b1220; --texte:#e9eef7; --carte:#131d30; --bord:#22304a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: var(--sombre); color: var(--texte); line-height:1.6; }
+  nav { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; justify-content:center; padding:.8rem 1rem; background:#0a1424; border-bottom:1px solid var(--bord); font-weight:600; }
+  nav a { color:#cfe2ff; text-decoration:none; }
+  nav a:hover { color:#fff; text-decoration:underline; }
+  header { padding:2.1rem 1.25rem 1.5rem; text-align:center; background:linear-gradient(135deg,#07152b,#0f2a52 55%,#5b1620); border-top:5px solid #0055A4; }
+  h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); margin:.3rem 0 .4rem; }
+  header p { max-width:800px; margin:0 auto; opacity:.93; }
+  main { max-width: 1000px; margin:0 auto; padding:1.6rem 1.25rem 4rem; }
+  h2 { margin-top:2.3rem; font-size:1.45rem; }
+  h2::before { content:"▸ "; color:var(--or); }
+  h3 { margin-top:1.3rem; }
+  pre { background:#070d17; border:1px solid var(--bord); border-radius:10px; padding:1rem; overflow:auto; font-size:.9rem; }
+  code { font-family:"Cascadia Code", Consolas, monospace; }
+  a { color:#8fc3ff; }
+  table { width:100%; border-collapse:collapse; margin-top:1rem; display:block; overflow-x:auto; }
+  th, td { padding:.55rem .7rem; border-bottom:1px solid var(--bord); text-align:left; vertical-align:top; }
+  th { color:var(--or); }
+  .grille { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:1rem 1.15rem; }
+  .note { background:#101b2d; border-left:4px solid var(--or); padding:.75rem 1rem; border-radius:6px; }
+  footer { text-align:center; padding:2rem 1rem; color:#9fb0c8; border-top:1px solid var(--bord); }
+</style>
+</head>
+<body>
+<nav aria-label="Navigation principale">
+  <a href="index.html">Accueil</a>
+  <a href="telecharger.html">Télécharger</a>
+  <a href="documentation.html">Documentation</a>
+  <a href="https://github.com/Artleboss2/frython">GitHub</a>
+  <a href="llms.txt">llms.txt</a>
+</nav>
+<header>
+  <h1>Documentation Frython 2.2</h1>
+  <p>Programmer en français : syntaxe, modules natifs Rust, paquets, gros travaux et performances. Référence complète aussi disponible dans <a href="documentation.md">documentation.md</a> et pour les IA dans <a href="llms.txt">llms.txt</a> / <a href="llms-full.txt">llms-full.txt</a>.</p>
+</header>
+<main>
+  <section>
+    <h2>Démarrer en 30 secondes</h2>
+    <p>Créez <code>bonjour.fy</code>, puis lancez <code>frython bonjour.fy</code> :</p>
+<pre><code>déf fibonacci(n):
+    si n &lt;= 1:
+        retourner n
+    retourner fibonacci(n - 1) + fibonacci(n - 2)
+
+afficher(f"F(35) = {fibonacci(35)}")
+
+prenom = "Marie"
+si longueur(prenom) &gt; 3:
+    afficher(f"Bonjour {prenom} !")</code></pre>
+    <p>Lignes de commande : <code>frython fichier.fy</code>, <code>frython -c "code"</code>, <code>frython</code> (console interactive), <code>frython --version</code>, <code>frython --aide</code>, <code>frython --mots-cles</code>.</p>
+  </section>
+
+  <section>
+    <h2>Le langage</h2>
+    <p>Frython suit la syntaxe de Python avec des mots-clés français : <code>si</code>, <code>sinonsi</code>, <code>sinon</code>, <code>tantque</code>, <code>pour … dans</code>, <code>casser</code>, <code>continuer</code>, <code>passer</code>, <code>déf</code>, <code>retourner</code>, <code>classe</code>, <code>soi</code>, <code>essayer</code>, <code>sauf</code>, <code>enfin</code>, <code>lever</code>, <code>affirmer</code>, <code>importer</code>, <code>de … importer</code>, <code>comme</code>, <code>Vrai</code>, <code>Faux</code>, <code>Rien</code>, <code>et</code>, <code>ou</code>, <code>non</code>, <code>dans</code>, <code>non dans</code>.</p>
+    <p>Fonctions intégrées principales : <code>afficher</code>, <code>longueur</code>, <code>intervalle</code>, <code>liste</code>, <code>tuple</code>, <code>dictionnaire</code>, <code>ensemble</code>, <code>chaine</code>, <code>entier</code>, <code>decimal</code>, <code>type</code>, <code>trier</code>, <code>somme</code>, <code>maximum</code>, <code>minimum</code>, <code>mapper</code>, <code>filtrer</code>, <code>enumerer</code>, <code>zipper</code>, <code>ouvrir</code>, <code>arrondir</code>, <code>absolu</code>. Les alias anglais (<code>print</code>, <code>len</code>, <code>range</code>, <code>def</code>, <code>for</code>…) sont acceptés.</p>
+    <p>Listes, tuples, dictionnaires, ensembles, tranches, compréhensions, fonctions avec valeurs par défaut / <code>*reste</code> / <code>**options</code>, décorateurs, <code>lambda</code>, fermetures, classes avec héritage et <code>super()</code>, exceptions et noms d'erreurs français (<code>ErreurValeur</code>, <code>ErreurType</code>, <code>ErreurNom</code>, <code>ErreurIndex</code>, <code>ErreurCle</code>, <code>ErreurFichier</code>…) sont pris en charge.</p>
+  </section>
+
+  <section>
+    <h2>Modules natifs (Rust, sans dépendance externe)</h2>
+    <table>
+      <thead><tr><th>Module (alias)</th><th>Fonctions principales</th></tr></thead>
+      <tbody>
+        <tr><td><code>regex</code> (<code>re</code>, <code>expressions</code>)</td><td><code>compiler</code>, <code>chercher</code>, <code>correspond</code>, <code>trouver_tous</code>, <code>remplacer</code>, <code>diviser</code> ; groupes <code>(…)</code>/<code>(?:…)</code>, classes <code>[a-z]</code>, <code>\d \w \s \b</code>, ancres <code>^ $</code>, quantificateurs <code>* + ? {m,n}</code>, alternatives <code>|</code>. Méthodes regex : <code>.chercher()</code>, <code>.trouver_tous()</code>, <code>.remplacer()</code>, <code>.diviser()</code>, <code>.motif</code>, <code>.groupes</code>.</td></tr>
+        <tr><td><code>empreintes</code> (<code>hashlib</code>, <code>sha</code>, <code>crypto</code>)</td><td><code>sha256(texte)</code> (64 caractères hexadécimaux) ; <code>sha256_fichier(chemin)</code> en flux. Implémentation SHA-256 native FIPS 180-4.</td></tr>
+        <tr><td><code>fichiers</code> (<code>os</code>, <code>fs</code>)</td><td><code>parcourir</code>, <code>lister</code>, <code>existe</code>, <code>taille</code>, <code>nom</code>, <code>extension</code>, <code>lire_texte</code>, <code>ecrire_texte</code>, <code>creer_dossier</code>, <code>effacer</code>, <code>joindre</code>, <code>dossier_parent</code>, <code>dossier_temporaire</code>.</td></tr>
+        <tr><td><code>image</code> (<code>images</code>)</td><td><code>charger</code>, <code>enregistrer</code> (PPM P3/P6), <code>largeur</code>, <code>hauteur</code>, <code>niveaux_gris</code>, <code>flou</code> (boîte 3×3), <code>contours</code> (Sobel), <code>appliquer</code> ; méthodes <code>.gris()</code>, <code>.flou()</code>, <code>.contours()</code>, <code>.enregistrer()</code>.</td></tr>
+        <tr><td><code>parallélisme</code> (<code>threading</code>, <code>threads</code>)</td><td><code>nb_coeurs()</code>, <code>empreintes_fichiers(chemins)</code>, <code>analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)</code>, <code>traiter_images(chemins, filtre, dossier_sortie)</code>. Vrais threads natifs Rust, sans GIL.</td></tr>
+        <tr><td><code>mathématiques</code>, <code>aléatoire</code>, <code>temps</code>, <code>système</code></td><td>Modules historiques : <code>racine_carree</code>, <code>cos</code>, <code>log</code>, <code>pi</code> ; <code>entier</code>, <code>choisir</code>, <code>melanger</code> ; <code>temps</code>, <code>dormir</code>, <code>chrono</code> ; <code>arguments</code>, <code>sortie</code>.</td></tr>
+      </tbody>
+    </table>
+<pre><code>importer regex
+importer empreintes
+
+afficher(regex.chercher("\\d+", "âge: 42 ans"))       # 42
+afficher(regex.trouver_tous("\\d+", "1, 22, 333"))    # ['1', '22', '333']
+afficher(empreintes.sha256("abc"))
+# ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code></pre>
+  </section>
+
+  <section>
+    <h2>Paquets et modules utilisateur</h2>
+    <p>Comme en Python, Frython importe des modules <code>.fy</code> et des paquets : un dossier contenant <code>__init__.fy</code>. Les sous-modules peuvent être des fichiers <code>.fy</code> ou des sous-dossiers avec <code>__init__.fy</code>, sur plusieurs niveaux.</p>
+<pre><code>importer mesoutils                       # mesoutils.fy ou mesoutils/__init__.fy
+de mesoutils.maths importer carre          # mesoutils/maths.fy
+importer paquets.mesoutils comme mu
+importer paquets.mesoutils.maths
+afficher(mesoutils.saluer("Frython"), mu.maths.carre(7), paquets.mesoutils.maths.carre(6))</code></pre>
+    <ul>
+      <li>Chemins de recherche : dossier du script, dossier courant, <code>bibliotheque/</code> du dossier courant, <code>bibliotheque/</code> et <code>paquets/</code> à côté de l'exécutable, <code>FRYTHONPATH</code>, <code>~/.frython/paquets</code>.</li>
+      <li><code>frython --ajouter-paquet .\mon_paquet</code> installe un dossier avec <code>__init__.fy</code> ou un fichier <code>.fy</code> ; <code>frython --paquets</code> liste ; <code>frython --retirer-paquet nom</code> retire.</li>
+      <li>Chaque module s'exécute une fois puis est mis en cache ; il expose <code>__name__</code>, <code>__file__</code>, <code>__paquet__</code>.</li>
+      <li>Paquet d'exemple livré dans <code>bibliotheque/statistiques/</code> : <code>moyenne</code>, <code>maximum</code>, <code>minimum</code>, <code>etendue</code>, <code>normaliser</code>.</li>
+      <li>Les paquets Python externes (pip, <code>.py</code>) ne sont pas chargeables.</li>
+    </ul>
+<pre><code>importer statistiques
+afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
+# 4.0 [0.0, 0.5, 1.0]</code></pre>
+  </section>
+
+  <section>
+    <h2>Fichiers et lecture par flux</h2>
+<pre><code>f = ouvrir("acces.log", "r")
+pour ligne dans f:
+    si "404" dans ligne:
+        afficher(ligne)
+f.fermer()</code></pre>
+    <p>Un fichier ouvert en lecture est itérable ligne par ligne, avec une lecture rapide par position en octets. Méthodes : <code>lire</code>, <code>lire_ligne</code>, <code>lignes</code>, <code>ecrire</code>, <code>fermer</code>. Il n'y a pas de bloc <code>avec</code>/<code>with</code>.</p>
+  </section>
+
+  <section>
+    <h2>Gros travaux et parallélisme</h2>
+    <div class="grille">
+      <div class="carte"><h3>📜 Journal serveur géant</h3><p><code>parallelisme.analyser_journal(chemin, motif, groupe_ip, groupe_statut, statut_cible)</code> lit le fichier, répartit les lignes sur les cœurs, applique le motif regex et retourne <code>lignes</code>, <code>erreurs</code>, <code>ips</code> et <code>top</code> (10 IP les plus fréquentes).</p></div>
+      <div class="carte"><h3>🖼️ Images par lot</h3><p><code>parallelisme.traiter_images(chemins, "gris"|"flou"|"contours", dossier_sortie)</code> applique un filtre pixel par pixel (PPM P3/P6) sur plusieurs threads et enregistre les résultats.</p></div>
+      <div class="carte"><h3>🔐 Empreintes SHA-256</h3><p><code>parallelisme.empreintes_fichiers(chemins)</code> calcule le SHA-256 de chaque fichier sur plusieurs threads et retourne un dictionnaire chemin → empreinte, pour détecter les doublons.</p></div>
+      <div class="carte"><h3>🧵 Sans GIL, sans ramasse-miettes</h3><p>Le cœur Rust n'a pas de verrou global : les threads utilisent tous les cœurs. Pas de pauses GC : libération déterministe des valeurs.</p></div>
+    </div>
+<pre><code>importer fichiers, parallelisme
+
+# 1. Journal : 2 000 000 de lignes
+r = parallelisme.analyser_journal(
+    "acces.log",
+    "^(\\d+\\.\\d+\\.\\d+\\.\\d+) - - \\[[^\\]]+\\] \"(?:GET|POST) [^\"]*\" (\\d{3})",
+    1, 2, 404)
+afficher(r["lignes"], r["erreurs"], r["top"])
+
+# 2. Images : filtre gris en parallèle
+photos = [c pour c dans fichiers.parcourir("photos") si fichiers.extension(c) == "ppm"]
+n = parallelisme.traiter_images(photos, "gris", "photos_gris")
+
+# 3. SHA-256 de 50 000 fichiers + doublons
+empreintes = parallelisme.empreintes_fichiers(fichiers.parcourir("donnees"))
+vus = ensemble()
+doublons = 0
+pour h dans empreintes.values():
+    si h dans vus:
+        doublons += 1
+    sinon:
+        vus.ajouter(h)
+afficher(longueur(empreintes), doublons)</code></pre>
+  </section>
+
+  <section id="performances">
+    <h2>Performances face à CPython 3.14.3</h2>
+    <p>Même machine Windows (4 cœurs), meilleur temps sur 3 exécutions, scripts appariés dans <code>benchmarks/</code> :</p>
+    <table>
+      <thead><tr><th>Benchmark</th><th>Frython 2.2</th><th>CPython 3.14</th><th>Écart</th></tr></thead>
+      <tbody>
+        <tr><td><code>boucle</code> — 10M d'itérations</td><td>1,14 s</td><td>3,54 s</td><td>2,39 s (3,1×)</td></tr>
+        <tr><td><code>crible</code> — n = 6 000 000</td><td>1,97 s</td><td>3,73 s</td><td>1,76 s (1,9×)</td></tr>
+        <tr><td><code>comprehension</code> — 36M + tri 1,2M</td><td>2,72 s</td><td>4,38 s</td><td>1,66 s (1,6×)</td></tr>
+        <tr><td><code>matrices</code> — 260×260</td><td>2,76 s</td><td>4,69 s</td><td>1,93 s (1,7×)</td></tr>
+        <tr><td><code>fibonacci</code> — fib(35) récursif</td><td>0,54 s</td><td>2,55 s</td><td>2,01 s (4,7×)</td></tr>
+        <tr><td><code>journal</code> — 2M de lignes, regex + threads</td><td>2,20 s</td><td>3,77 s</td><td>1,57 s (1,7×)</td></tr>
+        <tr><td><code>images</code> — 20 images 640×480, gris</td><td>0,20 s</td><td>5,66 s</td><td>5,46 s (29×)</td></tr>
+        <tr><td><code>empreintes</code> — 50 000 fichiers SHA-256</td><td>3,85 s</td><td>10,82 s</td><td>6,97 s (2,8×)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Les données des gros travaux sont générées par <code>python benchmarks/preparer_donnees.py</code> dans le dossier temporaire. Chaque benchmark comparé est plus rapide d'au moins 1 seconde.</p>
+  </section>
+
+  <section>
+    <h2>Pour aller plus loin</h2>
+    <ul>
+      <li><a href="documentation.md">documentation.md</a> — référence complète (tous les mots-clés, fonctions, méthodes, erreurs, architecture, FAQ).</li>
+      <li><a href="llms.txt">llms.txt</a> et <a href="llms-full.txt">llms-full.txt</a> — versions texte pour les IA et les robots.</li>
+      <li><a href="telecharger.html">Télécharger Frython 2.2.0</a> — installateur Windows personnalisé, <code>frython.exe</code>, SHA-256.</li>
+      <li><a href="https://github.com/Artleboss2/frython/tree/main/examples">examples/</a> — programmes d'exemple ; <a href="https://github.com/Artleboss2/frython/tree/main/benchmarks">benchmarks/</a> — scripts comparés.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>Frython 2.2.0 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="index.html">Accueil</a> · <a href="telecharger.html">Télécharger</a></p>
+</footer>
+</body>
+</html>
