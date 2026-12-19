@@ -325,7 +325,7 @@ impl Interpreter {
                     Value::Tuple(t) => t.len(),
                     Value::Dict(d) => d.borrow().len(),
                     Value::Set(d) => d.borrow().len(),
-                    Value::Range(a, b, s) => range_len(*a, *b, *s),
+                    Value::Range(r) => range_len(r.start, r.stop, r.step),
                     other => return self.err("ErreurType", format!("l'objet de type « {} » n'a pas de longueur", other.type_name())),
                 };
                 Ok(Value::Int(n as i64))
@@ -349,7 +349,7 @@ impl Interpreter {
                 if step == 0 {
                     return self.err("ErreurValeur", "le pas de intervalle ne peut pas être nul");
                 }
-                Ok(Value::Range(start, stop, step))
+                Ok(Value::Range(Rc::new(RangeV { start, stop, step })))
             }
             "liste" | "list" => {
                 if args.is_empty() {
