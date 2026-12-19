@@ -1,4 +1,4 @@
-n = 300000
+n = 6000000
 crible = [True] * (n + 1)
 crible[0] = False
 crible[1] = False
