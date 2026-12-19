@@ -1,22 +1,24 @@
-FRYTHON 2.1 — FULL REFERENCE FOR LLMS
-======================================
+FRYTHON 2.1.1 — FULL REFERENCE FOR LLMS
+========================================
 
 Frython is a native, standalone programming language written in Rust. Its syntax is
-Python-like, but every keyword, built-in function, method, module name and error
-message is in French. English compatibility aliases are accepted. The released
+Python-like, with French first: keywords, built-in functions, methods, module names
+and error messages are in French. Many English aliases are accepted. The released
 `frython.exe` is a single native Windows executable: Python is NOT needed at runtime.
 
-Use this file to write correct Frython code. If you know Python 3, write Python code
-and translate identifiers listed below. Everything else (indentation blocks, f-strings,
-operators, literals, list/dict/set comprehensions, slicing, classes, exceptions,
-decorators, lambda, *args, **kwargs, try/except, with-style file handling through
-`ouvrir`) follows Python semantics.
+Use this file to write correct Frython code. If you know Python 3, write Python and
+translate identifiers with the tables below. Everything else follows Python semantics:
+indentation blocks, f-strings, operators, literals, list/dict/set comprehensions,
+slicing, functions, classes, exceptions, decorators, lambda, *args, **kwargs.
+IMPORTANT limits: no generators (`rendement`/`yield`), no `avec`/`with`, no async,
+no `formater`/`.format`, no `lire_lignes`, no third-party imports (only the four
+built-in modules below), no `eval`/`exec`.
 
 --------------------------------------------------------------------------------
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-2.1.0.exe` or `frython.exe` from
+Windows: download `Frython-Setup-2.1.1.exe` or `frython.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -26,10 +28,10 @@ CLI:
   frython                           interactive REPL (multi-line blocks supported)
   frython --version                 print version
   frython --aide                    help
-  frython --mots-cles               list all keywords
+  frython --mots-cles               list keywords, built-ins and modules
 
 --------------------------------------------------------------------------------
-2. KEYWORDS (French primary, English aliases in parentheses)
+2. KEYWORDS (French primary; accepted English aliases in parentheses)
 --------------------------------------------------------------------------------
 
   si (if)                  condition
@@ -37,28 +39,33 @@ CLI:
   sinon (else)             else
   tantque (while)          while loop
   pour (for)               for loop
-  dans (in)                membership / for-in
+  dans (in)                for-in / membership
   casser (break)           break
   continuer (continue)     continue
   passer (pass)            pass
   déf (def)                function definition
   retourner (return)       return
   classe (class)           class definition
-  soi (self)               instance reference inside methods
+  soi (self)               instance reference in methods
   lambda                   anonymous function
   essayer (try)            try block
   sauf (except)            except handler
-  finalement (finally)     finally block
+  enfin (finalement, finally)   finally block
   lever (raise)            raise an exception
   affirmer (assert)        assertion
   importer (import)        import a module
-  depuis (from)            from ... import
+  de (depuis, from)        from ... import
   comme (as)               alias
-  global / nonlocal        scope declarations
-  et (and) / ou (or) / non (not)   boolean operators
+  et (and) / ou (or) / non (not)        boolean operators
+  est (is)                 identity operator
   Vrai (True) / Faux (False) / Rien (None)   literals
-  aucun (any)              built-in any() (and negated "no ...")
-  certains (any alias)     built-in any()
+  global / nonlocal (nonlocalise)       scope declarations
+  supprimer (del)          delete name / index / attribute
+  non dans (not in)        membership negation
+
+Recognized by the lexer but NOT supported by the parser: `avec`/`with`,
+`rendement`/`yield`, `asynchrone`/`async`, `attendre`/`await`.
+Do not use generator functions or generator expressions with these.
 
 --------------------------------------------------------------------------------
 3. LITERALS AND TYPES
@@ -69,7 +76,7 @@ CLI:
   Str      "texte", 'texte', triple quotes, raw strings r"...", escapes \n \t \\ \" \u00e9
   FString  f"Bonjour {nom}, {x:.2f}" with format specs .2f, d, s, x, etc.
   Bool     Vrai, Faux
-  None     Rien (aucun is also accepted for None in some contexts)
+  None     Rien
   List     [1, 2, 3]          (type name: liste)
   Tuple    (1, 2, 3)          (type name: tuple)
   Dict     {"a": 1, "b": 2}   (type name: dictionnaire)
@@ -77,90 +84,106 @@ CLI:
   Range    intervalle(5), intervalle(1, 10), intervalle(0, 10, 2)
 
 Operators: + - * / // % ** & | ^ ~ << >> == != < <= > >= et ou non dans non dans
-(is / is not available as English). Augmented assignments: += -= *= /= //= %= **= &= |= ^= <<= >>=.
-Boolean operators `et`, `ou`, `non` short-circuit and return operands like Python.
+est, non est. Augmented assignments: += -= *= /= //= %= **= &= |= ^= <<= >>=.
+Boolean `et`, `ou`, `non` short-circuit and return operands like Python.
 
 Slicing: liste[debut:fin:pas], chaine[...], tuple[...]. Negative indices work.
 
 --------------------------------------------------------------------------------
-4. BUILT-IN FUNCTIONS (French primary / English alias)
+4. BUILT-IN FUNCTIONS (French primary / accepted English alias)
 --------------------------------------------------------------------------------
 
-  afficher / print          print values separated by spaces
-  saisir / input            read a line from stdin
+  afficher / print          print values separated by spaces; kwargs sep/separateur,
+                            end/fin (e.g. afficher(x, fin=""))
+  saisir / input            read a line from stdin (optional prompt argument)
   longueur / len            length of string, list, tuple, dict, set, range
-  intervalle / range        range(start, stop, step)
+  intervalle / range        range(stop), range(start, stop), range(start, stop, step)
   liste / list              build a list
   tuple                     build a tuple
-  dictionnaire / dict       build a dict
+  dictionnaire / dict       build a dict from pairs or keyword arguments
   ensemble / set            build a set
   chaine / str              convert to string
+  repr                      representation string
   entier / int              convert to integer
   decimal / float           convert to float
   booleen / bool            convert to boolean
-  type                      type name of a value
+  type                      type name of a value (e.g. "entier", "chaine", "liste")
   enumerer / enumerate      enumerate(iterable, start=0)
   zipper / zip              zip(iterables...)
   mapper / map              map(function, iterable)
   filtrer / filter          filter(function, iterable)
-  trier / sorted            sorted(iterable, key=..., inverse=...)
-  inverser / reversed       reversed(iterable)
-  somme / sum               sum(iterable, start)
-  maximum / max             max(values or iterable)
-  minimum / min             min(values or iterable)
+  trier / sorted            sorted(iterable, key=..., inverse=...) (alias reverse)
+  inverser / reversed       reversed(iterable) -> list
+  somme / sum               sum(iterable, start=0)
+  maximum / max             max(values or iterable, key=..., default=...)
+  minimum / min             min(values or iterable, key=..., default=...)
   absolu / abs              absolute value
-  arrondir / round          round(number, digits)
-  tous / all                all(iterable)
-  certains / aucun          any(iterable)
+  arrondir / round          round(number, digits=None)
+  puissance / pow           pow(a, b)
+  tous / all                all(iterable) -> true if every item is truthy
+  certains / any            any(iterable) -> true if at least one item is truthy
+  aucun                    NOT any: true if NO item is truthy (French "aucun")
   suivant / next            next(iterator, default)
   iter / iterer             get an iterator
-  ouvrir / open             open a file (returns file object)
-  aide / help, sortir / exit, quitter
-  puissance / pow           pow(a, b, mod=None)
-  divmod                    divmod(a, b)
-  caractere / chr, ordinal / ord
-  super                     super() in methods
-  estinstance / isinstance  isinstance(value, type)
-  identite                  id(value)
+  divmod                    divmod(a, b) -> (quotient, remainder)
+  caractere / chr           chr(code)
+  ordinal / ord             ord(single_char)
+  ouvrir / open             open(path, mode="r") for "r", "w", "a"
+  super                     super() inside a method
+  estinstance / isinstance  estinstance(value, Classe) for user classes;
+                            estinstance(value, type(x)) checks a type name.
+                            NOTE: estinstance(1, entier) is False (not a class).
+  aide / help               print short help
+  sortir / exit / quitter   exit the program (optional code)
 
-Note: `print(..., sep=..., end=...)` keyword arguments follow Python; in Frython
-`afficher` supports `fin=` (end) and `sep=`.
+Keyword arguments:
+  afficher(x, sep=" ", fin="\n")   (aliases: separateur, separateur accentue; end)
+  trier(x, inverse=Vrai, key=...)  (alias: reverse, cle)
+  maximum/minimum(x, key=..., default=...)
 
 --------------------------------------------------------------------------------
-5. METHODS
+5. METHODS (French primary / English alias; extra French aliases in parentheses)
 --------------------------------------------------------------------------------
 
-List methods (French / English):
-  ajouter / append      ajouter_tout / extend     inserer / insert
-  retirer / pop         supprimer / remove         vider / clear
-  trier / sort          inverser / reverse        indice / index
-  compter / count       copier / copy
+List methods:
+  ajouter / append       etendre / extend (ajouter_tout)   inserer / insert
+  extraire / pop         retirer / remove                  vider / clear
+  trier / sort           inverser / reverse                indice / index
+  compter / count        copier / copy
+  liste.trier() and liste.trier(key=..., inverse=Vrai) are supported.
+  NOTE: pop is `extraire`; remove is `retirer`; extend is `etendre`.
 
-Sort: `liste.trier()` and `trier(liste, inverse=Vrai, key=...)`.
-Keyword for reverse is `inverse` (alias `reverse`).
-
-String methods (French / English):
-  majuscule / upper     minuscule / lower          capitaliser / capitalize
-  titre / title         nettoyer / strip           decouper / split
-  joindre / join        remplacer / replace        trouver / find
-  commence_par / startswith   finit_par / endswith  formater / format
-  est_numerique / isdigit     est_alpha / isalpha   compter / count
-  centrer / center      justifier_a_gauche / ljust justifier_a_droite / rjust
-  zipper? (no)          encoder / encode
+String methods:
+  majuscule / upper       minuscule / lower        capitaliser / capitalize
+  titrer / title (titre)  remplacer / replace      diviser / split (decouper)
+  joindre / join          supprimer_espaces / strip (nettoyer)
+  commencer_par / startswith (commence_par)
+  finir_par / endswith (finit_par)
+  trouver / find          compter / count          indice / index
+  est_alpha / isalpha     est_digit / isdigit      est_alphanum / isalnum
+  est_espace / isspace    est_majuscule / isupper  est_minuscule / islower
+  est_numerique / isnumeric
+  centrer / center        aligner_gauche / ljust (justifier_a_gauche)
+  aligner_droite / rjust (justifier_a_droite)
+  encoder / encode
+  NOTE: there is no `.format`/`.formater` method. Use f-strings instead.
 
 Dict methods:
   obtenir / get, cles / keys, valeurs / values, elements / items,
-  mettre_a_jour / update, retirer / pop, supprimer / remove? (use `del d[cle]`),
-  vider / clear, copier / copy, defini / setdefault
+  mettre_a_jour / update, extraire / pop (retirer), vider / clear,
+  copier / copy, definir_defaut / setdefault (defini).
 
 Set methods:
-  ajouter / add, retirer / discard or remove, union, intersection,
-  difference, vider / clear, copier / copy.
+  ajouter / add, retirer / remove, union, intersection, difference,
+  vider / clear, copier / copy.
+  Membership tests: `x dans ensemble`, `x non dans ensemble`.
 
-File objects (from `ouvrir(chemin, mode="r")`):
-  lire / read, lire_ligne / readline, lire_lignes / readlines,
-  ecrire / write, ecrire_lignes / writelines, fermer / close.
-Use `avec ouvrir(...) comme f:` or plain `f = ouvrir(...)`.
+File objects (from `f = ouvrir(chemin, mode)`):
+  lire / read             lire_ligne / readline
+  ecrire / write          fermer / close
+  Modes: "r" (read text), "w" (write/truncate), "a" (append).
+  There is NO `avec`/`with` block and NO lire_lignes/ecrire_lignes method:
+  open with `f = ouvrir(...)` and call `f.fermer()` when done.
 
 --------------------------------------------------------------------------------
 6. CLASSES, FUNCTIONS, EXCEPTIONS
@@ -187,8 +210,9 @@ Classes:
 Dunder methods supported: __init__, __str__, __repr__, __len__, __getitem__,
 __setitem__, __contains__, __iter__, __next__, __call__, __eq__, __lt__ etc.
 
-Closures: nested `déf`, `nonlocal`, `global`, `lambda` are supported (these modules
-run in the interpreter's tree-walk mode; simple modules run in the fast bytecode VM).
+Closures: nested `déf`, `nonlocal`, `global`, `lambda` are supported (modules using
+classes, closures, lambda, global/nonlocal or decorators run in tree-walk mode;
+simple modules run in the fast bytecode VM).
 
 Exceptions:
   essayer:
@@ -199,73 +223,96 @@ Exceptions:
       ...
   sinon:
       ...
-  finalement:
+  enfin:
       ...
   lever ErreurValeur("message")
   affirmer condition, "message"
 
-Canonical French error names (English aliases accepted):
+Error names (French canonical; English aliases accepted):
   Erreur / Exception, ErreurValeur / ValueError, ErreurType / TypeError,
   ErreurNom / NameError, ErreurIndex / IndexError, ErreurCle / KeyError,
   ErreurDivisionZero / ZeroDivisionError, ErreurFichier / FileNotFoundError,
   ErreurPermission / PermissionError, ErreurAttribut / AttributeError,
   ErreurRecursion / RecursionError, ErreurSyntaxe / SyntaxError,
-  ErreurAssertion / AssertionError, ErreurImport / ImportError / ModuleNotFoundError,
-  ErreurDebordement / OverflowError, ErreurArret / StopIteration,
-  ErreurFinFichier / EOFError, InterruptionClavier / KeyboardInterrupt,
-  ErreurOS / OSError, ErreurRuntime / RuntimeError, ErreurTimeout / TimeoutError,
-  ErreurUnicode / UnicodeError.
-Error objects expose `.message` and `.type`.
+  ErreurAssertion / AssertionError, ErreurImport / ImportError /
+  ModuleNotFoundError, ErreurDebordement / OverflowError, ErreurArret /
+  StopIteration, ErreurFinFichier / EOFError, InterruptionClavier /
+  KeyboardInterrupt, ErreurOS / OSError, ErreurRuntime / RuntimeError,
+  ErreurTimeout / TimeoutError, ErreurUnicode / UnicodeError.
 
 --------------------------------------------------------------------------------
 7. MODULES
 --------------------------------------------------------------------------------
 
-  importer mathematiques            (alias: math)   mathématiques functions: racine, pi, e, cos, sin, tan, log, log10, exp, plancher, plafond, factorielle, pgcd, arrondir, hypot, etc. (English names also accepted)
-  importer aleatoire                (alias: random) graine, entier (randint), choix (choice), melanger (shuffle), aleatoire (random), uniforme (uniform)
-  importer temps                    (alias: time)   heure, temps, dormir (sleep), chronometre / perf_counter
-  importer systeme                  (alias: sys)    arguments (argv), sortie (exit), version, plateforme, chemin (path)
-  depuis mathematiques importer racine, pi
+  importer mathematiques           (aliases: mathématiques, math)
+  importer aleatoire               (aliases: aléatoire, random)
+  importer temps                   (alias: time)
+  importer systeme                 (aliases: système, sys)
+  de mathematiques importer racine_carree, pi
+  de aleatoire importer entier
   importer mathematiques comme math
 
+math (mathematiques):
+  Constants: pi, e, tau, inf, nan
+  Functions: racine_carree (racine, sqrt), cos (cosinus), sin (sinus),
+  tan (tangente), acos (arc_cosinus), asin (arc_sinus), atan (arc_tangente),
+  atan2, log (logarithme, optional base), log10, exp (exponentielle),
+  plancher (floor), plafond (ceil), puissance (pow), hypot, fabs (valeur_absolue,
+  absolu).  NOT available: factorielle, pgcd, arrondir (use global `arrondir`).
+
+random (aleatoire):
+  aleatoire (random), entier (randint, inclusive bounds), choisir (choice, choix),
+  melanger (shuffle), uniforme (uniform), graine (seed).
+
+time (temps):
+  temps (time), dormir (sleep), chrono (perf_counter).
+
+sys (systeme):
+  arguments (argv), sortie (exit, sortir).
+
+Only these four modules exist. `functools`, `os`, `json`, etc. are NOT available.
+
 --------------------------------------------------------------------------------
-8. COMPREHENSIONS, GENERATORS, MISC
+8. COMPREHENSIONS, MISC
 --------------------------------------------------------------------------------
 
   carres = [x * x pour x dans intervalle(10)]
   pairs  = [x pour x dans intervalle(20) si x % 2 == 0]
   d      = {x: x * 2 pour x dans intervalle(5)}
   e      = {x % 5 pour x dans intervalle(20)}
-  générateur syntaxe `(x pour x dans ...)` is accepted in calls and parentheses and
-  evaluated eagerly as a list/comprehension (no lazy yield/generator functions).
-  `rendement` (yield) is not supported.
+  Generator-expression syntax `(x pour x dans ...)` in calls is accepted and
+  evaluated eagerly as a list. `rendement` (yield) is NOT supported.
 
-  Multi-line blocks use 4-space indentation. Comments start with #.
-  Statements on one line separated by ; are allowed. REPL supports multi-line blocks.
+  Multi-line blocks use indentation (4 spaces). Comments start with #.
+  Statements on one line separated by ; are allowed.
 
 --------------------------------------------------------------------------------
-9. COMPARISON WITH PYTHON — TRANSLATION RULES FOR CODE GENERATION
+9. PYTHON -> FRYTHON TRANSLATION TABLE
 --------------------------------------------------------------------------------
 
-To turn Python into Frython:
   if -> si; elif -> sinonsi; else -> sinon; while -> tantque; for -> pour; in -> dans
   break -> casser; continue -> continuer; pass -> passer; def -> déf; return -> retourner
   class -> classe; self -> soi; True -> Vrai; False -> Faux; None -> Rien
-  and -> et; or -> ou; not -> non; try -> essayer; except -> sauf; finally -> finalement
-  raise -> lever; assert -> affirmer; import -> importer; from -> depuis; as -> comme
+  and -> et; or -> ou; not -> non; is -> est; try -> essayer; except -> sauf
+  finally -> enfin (or finalement); raise -> lever; assert -> affirmer; del -> supprimer
+  import -> importer; from -> de (or depuis); as -> comme
   print -> afficher; len -> longueur; range -> intervalle; input -> saisir
   list -> liste; dict -> dictionnaire; set -> ensemble; str -> chaine; int -> entier
   float -> decimal; bool -> booleen; sum -> somme; min -> minimum; max -> maximum
   sorted -> trier; reversed -> inverser; enumerate -> enumerer; zip -> zipper
-  map -> mapper; filter -> filtrer; any -> certains; all -> tous; abs -> absolu
-  round -> arrondir; open -> ouvrir; isinstance -> estinstance; next -> suivant
-  list.append -> ajouter; list.sort -> trier; list.pop -> retirer; list.remove -> supprimer
-  list.extend -> etendre; list.insert -> inserer; list.index -> indice; list.count -> compter
-  str.upper -> majuscule; str.lower -> minuscule; str.strip -> nettoyer; str.split -> decouper
-  str.join -> joindre; str.replace -> remplacer; str.startswith -> commence_par
-  str.endswith -> finit_par; str.find -> trouver; str.count -> compter
+  map -> mapper; filter -> filtrer; any -> certains (attention: aucun = not any);
+  all -> tous; abs -> absolu; round -> arrondir; open -> ouvrir; next -> suivant
+  list.append -> ajouter; list.sort -> trier; list.pop -> extraire; list.remove -> retirer
+  list.extend -> etendre (or ajouter_tout); list.insert -> inserer; list.index -> indice
+  list.count -> compter; list.clear -> vider; list.copy -> copier
+  str.upper -> majuscule; str.lower -> minuscule; str.strip -> supprimer_espaces (nettoyer)
+  str.split -> diviser (decouper); str.join -> joindre; str.replace -> remplacer
+  str.startswith -> commencer_par (commence_par); str.endswith -> finir_par (finit_par)
+  str.find -> trouver; str.count -> compter; str.title -> titrer (titre)
+  str.ljust -> aligner_gauche (justifier_a_gauche); str.rjust -> aligner_droite
   dict.get -> obtenir; dict.keys -> cles; dict.values -> valeurs; dict.items -> elements
-  dict.update -> mettre_a_jour; dict.pop -> retirer; set.add -> ajouter
+  dict.update -> mettre_a_jour; dict.pop -> extraire; dict.setdefault -> definir_defaut
+  set.add -> ajouter; set.remove -> retirer
   math -> mathematiques; random -> aleatoire; time -> temps; sys -> systeme
   ValueError -> ErreurValeur; TypeError -> ErreurType; NameError -> ErreurNom
   IndexError -> ErreurIndex; KeyError -> ErreurCle; ZeroDivisionError -> ErreurDivisionZero
@@ -273,13 +320,17 @@ To turn Python into Frython:
   RecursionError -> ErreurRecursion; AssertionError -> ErreurAssertion
   sorted(x, reverse=True) -> trier(x, inverse=Vrai)
   print(x, end="") -> afficher(x, fin="")
+  functools.wraps -> remove it (not available); decorators still work.
+
+NOTE: English keyword aliases (if, for, while, def, return, class, self, try, from, ...)
+are accepted by Frython, but prefer French in French answers.
 
 --------------------------------------------------------------------------------
 10. PERFORMANCE AND EXECUTION MODEL
 --------------------------------------------------------------------------------
 
-Frython 2.1 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal)
-to a compact bytecode executed by a stack VM in Rust:
+Frython 2.1 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
+decorators) to a compact bytecode executed by a stack VM in Rust:
   - variables become numeric slots (locals on the value stack, globals in a slot array)
   - Values are 16-byte enums; ints are unboxed i64
   - simple function calls reuse stack frames (no heap allocation per call)
