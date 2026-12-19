@@ -1,0 +1,72 @@
+# Frython
+
+> Frython is a real, standalone programming language written in Rust, with Python-like syntax where everything is in French: keywords, built-in functions, methods, modules and error messages. Many English aliases are accepted. The released `frython.exe` is a native Windows binary; Python is not needed at runtime. Frython 2.2 runs a bytecode virtual machine plus an integer fast tier for pure recursive numeric functions, native Rust modules (regex, SHA-256, files, PPM images, parallelism) and user packages (`.fy` modules and folders with `__init__.fy`). It is faster than CPython 3.14.3 by at least 1 second on all 8 paired benchmark scripts: loops, sieve, comprehensions, matrices, recursive `fib(35)`, 2M-line log analysis, batch image filters, and parallel SHA-256 of 50,000 files.
+
+Frython est un langage de programmation natif en français (mots-clés `si`, `tantque`, `pour`, `déf`, `classe`, fonctions `afficher`, `longueur`, `intervalle`, méthodes `ajouter`, `trier`, erreurs `ErreurValeur`, `ErreurType`…). Il s'écrit comme Python, mais en français. Le binaire `frython.exe` est autonome : Python n'est pas nécessaire. Il possède des modules natifs (`regex`, `empreintes`, `fichiers`, `image`, `parallélisme`) et charge des paquets `.fy` avec `__init__.fy`.
+
+## Essential links
+
+- [documentation.md](documentation.md): complete French language reference, CLI, built-ins, methods, native modules, packages, errors, architecture, benchmarks and FAQ
+- [llms-full.txt](llms-full.txt): full plain-text reference designed for LLM context windows (syntax, keywords, builtins, methods, native modules, packages, limits, examples, translation table)
+- [README.md](README.md): overview, 8-benchmark comparison Python vs Frython, installation and mission
+- [benchmarks](benchmarks/): 8 paired benchmark scripts in Frython (`.fy`) and Python (`.py`) plus `preparer_donnees.py` fixture generator
+- [examples](examples/): example Frython programs
+- [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`)
+- [bibliotheque](bibliotheque/): bundled example package `statistiques`
+- [docs/telecharger.html](https://artleboss2.github.io/frython/telecharger.html): download page (installer, portable exe, SHA-256)
+- [docs/documentation.html](https://artleboss2.github.io/frython/documentation.html): crawlable web documentation
+
+## CLI
+
+- `frython fichier.fy` — run a program
+- `frython -c "afficher('Bonjour')"` — run direct code
+- `frython` — interactive REPL (`quitter()` to exit)
+- `frython --version`, `frython --aide`, `frython --mots-cles`
+- `frython --ajouter-paquet chemin` — install a `.fy` module or a package folder with `__init__.fy` into `~/.frython/paquets`
+- `frython --paquets` — list installed packages and search paths
+- `frython --retirer-paquet nom` — uninstall a package
+
+## Native modules (Rust, no external dependency)
+
+- `regex` / `re` / `expressions`: `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`; syntax: literals, `.`, `[a-z]` / `[^...]`, `\d \D \w \W \s \S \b \B`, `^ $`, groups `(...)` and `(?:...)` (max 15 captures), `|`, `* + ? {m} {m,} {m,n}` greedy/lazy. Regex values have methods `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`, `groupes`, `motif`.
+- `empreintes` / `hashlib` / `sha` / `crypto`: `sha256(texte)` -> 64 hex chars; `sha256_fichier(chemin)` streaming file hash.
+- `fichiers` / `os` / `fs`: `parcourir(dossier)`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`.
+- `image` / `images`: `charger` / `enregistrer` (PPM P3/P6), `largeur`, `hauteur`, `niveaux_gris` (`gris`), `flou` (3x3 box blur), `contours` (Sobel), `appliquer(image, "gris" | "flou" | "contours")`; image methods `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer()`.
+- `parallelisme` / `threading` / `threads`: `nb_coeurs()`, `empreintes_fichiers(chemins)` (SHA-256 across threads), `analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)` -> dict with `lignes`, `erreurs`, `ips`, `top`, `threads`; `traiter_images(chemins, filtre, dossier_sortie)`. Real OS threads via Rust `std::thread::scope`, no GIL; no garbage collector.
+- Historical modules: `mathematiques` / `math`, `aleatoire` / `random`, `temps` / `time`, `systeme` / `sys`.
+
+## Packages and user modules (Python-like)
+
+- A module is `nom.fy`; a package is a folder with `__init__.fy`; nested submodules are `pkg/sous.fy` or `pkg/sous/__init__.fy`.
+- Syntax: `importer mesoutils`, `de mesoutils.maths importer carre`, `importer paquets.mesoutils comme mu`. Submodules are attached to parent packages (`paquets.mesoutils.maths.carre(6)`).
+- Search paths: script directory, current directory, `bibliotheque/` in current directory, `bibliotheque/` and `paquets/` next to the executable, `FRYTHONPATH`, `~/.frython/paquets`.
+- Modules expose `__name__`, `__file__`, `__paquet__`; loaded once and cached.
+- External Python packages (pip, `.py`) are NOT loadable. Frython has its own native modules and `.fy` packages.
+
+## How to generate Frython code (for AI assistants)
+
+1. Write normal Python 3 code.
+2. Translate keywords: `if`→`si`, `elif`→`sinonsi`, `else`→`sinon`, `while`→`tantque`, `for`→`pour`, `in`→`dans`, `def`→`déf`, `return`→`retourner`, `class`→`classe`, `self`→`soi`, `True`→`Vrai`, `False`→`Faux`, `None`→`Rien`, `try`→`essayer`, `except`→`sauf`, `finally`→`enfin` (ou `finalement`), `raise`→`lever`, `assert`→`affirmer`, `import`→`importer`, `from … import`→`de … importer` (ou `depuis`), `and`→`et`, `or`→`ou`, `not`→`non`, `is`→`est`, `del`→`supprimer`, `lambda`→`lambda`.
+3. Translate built-ins: `print`→`afficher`, `len`→`longueur`, `range`→`intervalle`, `input`→`saisir`, `list`→`liste`, `dict`→`dictionnaire`, `set`→`ensemble`, `str`→`chaine`, `int`→`entier`, `float`→`decimal`, `sum`→`somme`, `min`→`minimum`, `max`→`maximum`, `sorted`→`trier`, `abs`→`absolu`, `round`→`arrondir`, `enumerate`→`enumerer`, `zip`→`zipper`, `map`→`mapper`, `filter`→`filtrer`, `any`→`certains`, `all`→`tous`, `aucun` = `not any`, `open`→`ouvrir`, `next`→`suivant`.
+4. Translate list methods: `append`→`ajouter`, `sort`→`trier`, `reverse`→`inverser`, `pop`→`extraire`, `remove`→`retirer`, `insert`→`inserer`, `extend`→`etendre` (ou `ajouter_tout`), `index`→`indice`, `count`→`compter`, `copy`→`copier`, `clear`→`vider`; string methods: `upper`→`majuscule`, `lower`→`minuscule`, `strip`→`supprimer_espaces` (ou `nettoyer`), `split`→`diviser` (ou `decouper`), `join`→`joindre`, `replace`→`remplacer`, `startswith`→`commencer_par` (ou `commence_par`), `endswith`→`finir_par` (ou `finit_par`), `find`→`trouver`, `title`→`titrer` (ou `titre`), `ljust`→`aligner_gauche`, `rjust`→`aligner_droite`.
+5. Translate dict methods: `get`→`obtenir`, `keys`→`cles`, `values`→`valeurs`, `items`→`elements`, `update`→`mettre_a_jour`, `pop`→`extraire`, `setdefault`→`definir_defaut`, `clear`→`vider`, `copy`→`copier`.
+6. Modules: use Frython native modules (`regex`, `empreintes`, `fichiers`, `image`, `parallelisme`, `mathematiques`, `aleatoire`, `temps`, `systeme`). For files, `f = ouvrir(...)` is iterable line by line: `pour ligne dans f: ...`; no `with` block.
+7. Errors: `ValueError`→`ErreurValeur`, `TypeError`→`ErreurType`, `NameError`→`ErreurNom`, `IndexError`→`ErreurIndex`, `KeyError`→`ErreurCle`, `ZeroDivisionError`→`ErreurDivisionZero`, `FileNotFoundError`→`ErreurFichier`, `AttributeError`→`ErreurAttribut`, `RecursionError`→`ErreurRecursion`.
+8. Do NOT use: generators/`yield` (`rendement`), `with` (`avec`), async/await, `.format`/`formater`, `functools`, external Python packages, `eval`/`exec`. Use f-strings instead of `.format`. English keyword aliases (`if`, `for`, `def`, `print`, `range`, …) are accepted, but prefer French.
+
+## Example
+
+```python
+déf fibonacci(n):
+    si n <= 1:
+        retourner n
+    retourner fibonacci(n - 1) + fibonacci(n - 2)
+
+pour i dans intervalle(10):
+    afficher(f"F({i}) = {fibonacci(i)}")
+
+importer regex
+importer empreintes
+afficher(regex.trouver_tous("\\d+", "1, 22, 333"))
+afficher(empreintes.sha256("abc"))
+```
