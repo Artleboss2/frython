@@ -248,6 +248,25 @@ pub struct BoundFn {
     pub func: Rc<Function>,
 }
 
+pub struct MethodFn {
+    pub recv: Value,
+    pub name: Rc<str>,
+}
+
+#[derive(Clone, Copy)]
+pub struct RangeV {
+    pub start: i64,
+    pub stop: i64,
+    pub step: i64,
+}
+
+#[derive(Clone, Copy)]
+pub struct SliceV {
+    pub start: Option<i64>,
+    pub stop: Option<i64>,
+    pub step: Option<i64>,
+}
+
 pub enum IterState {
     List { items: Vec<Value>, idx: usize },
     ListRef { list: Rc<RefCell<Vec<Value>>>, idx: usize },
@@ -268,6 +287,8 @@ pub struct Function {
     pub closure: EnvRef,
     pub n_locals: usize,
     pub is_fast: bool,
+    pub simple_params: bool,
+    pub code: Option<Rc<crate::vm::Code>>,
 }
 
 pub struct Class {
@@ -347,18 +368,18 @@ pub enum Value {
     Tuple(Rc<Vec<Value>>),
     Dict(Rc<RefCell<DictData>>),
     Set(Rc<RefCell<DictData>>),
-    Range(i64, i64, i64),
+    Range(Rc<RangeV>),
     Iter(Rc<RefCell<IterState>>),
     Func(Rc<Function>),
     Builtin(Rc<str>),
     Bound(Rc<BoundFn>),
-    Method { recv: Box<Value>, name: Rc<str> },
+    Method(Rc<MethodFn>),
     Class(Rc<Class>),
     Instance(Rc<Instance>),
     Super(Rc<SuperProxy>),
     Module(Rc<str>),
     Exc(Rc<Exception>),
-    Slice(Option<i64>, Option<i64>, Option<i64>),
+    Slice(Rc<SliceV>),
     File(Rc<RefCell<FileObj>>),
     TypeName(Rc<str>),
 }
@@ -381,7 +402,7 @@ impl Value {
             Value::Set(_) => "ensemble",
             Value::Range(..) => "intervalle",
             Value::Iter(_) => "itérateur",
-            Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method { .. } => "fonction",
+            Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method(_) => "fonction",
             Value::Class(_) => "classe",
             Value::Instance(_) => "objet",
             Value::Super(_) => "super",
