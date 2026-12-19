@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://artleboss2.github.io/frython/sitemap.xml
