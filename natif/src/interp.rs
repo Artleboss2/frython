@@ -34,6 +34,9 @@ pub struct Interpreter {
     pub gslots: Vec<Value>,
     pub frames: Vec<Vec<Value>>,
     pub frame_pool: Vec<Vec<Value>>,
+    pub vstack: Vec<Value>,
+    pub vm_bases: Vec<usize>,
+    pub mode_stack: Vec<u8>,
 }
 
 pub const BUILTINS: &[&str] = &[
@@ -87,6 +90,9 @@ impl Interpreter {
             gslots: Vec::new(),
             frames: Vec::new(),
             frame_pool: Vec::new(),
+            vstack: Vec::with_capacity(64),
+            vm_bases: Vec::new(),
+            mode_stack: Vec::new(),
         }
     }
 
@@ -121,9 +127,15 @@ impl Interpreter {
             let resolved = crate::resolver::resolve_module(stmts);
             self.fast = true;
             self.fast_globals = resolved.global_map;
+            let base = resolved.globals.len();
             self.gslots = resolved.globals;
             self.frames.clear();
-            self.exec_block(&resolved.stmts, &globals)
+            if let Some(code) = crate::vm::compile_module(&resolved.stmts, base) {
+                self.gslots.resize(base + code.n_globals_extra, Value::None);
+                self.run_vm(&code, &globals)
+            } else {
+                self.exec_block(&resolved.stmts, &globals)
+            }
         } else {
             self.fast = false;
             self.exec_block(&stmts, &globals)
@@ -140,7 +152,7 @@ impl Interpreter {
         self.exec_block(stmts, &globals)
     }
 
-    fn set_binding(&mut self, env: &EnvRef, name: &str, val: Value) {
+    pub(crate) fn set_binding(&mut self, env: &EnvRef, name: &str, val: Value) {
         if self.fast {
             if let Some(&i) = self.fast_globals.get(name) {
                 if i < self.gslots.len() {
@@ -179,7 +191,7 @@ impl Interpreter {
         Ok(Flow::Normal)
     }
 
-    fn exec_stmt(&mut self, stmt: &Stmt, env: &EnvRef) -> Result<Flow, Value> {
+    pub(crate) fn exec_stmt(&mut self, stmt: &Stmt, env: &EnvRef) -> Result<Flow, Value> {
         match stmt {
             Stmt::Expr(e) => {
                 self.eval(e, env)?;
@@ -292,7 +304,7 @@ impl Interpreter {
                 let mut methods: FxMap<Rc<str>, Value> = FxMap::default();
                 let mut attrs: FxMap<Rc<str>, Value> = FxMap::default();
                 for (k, v) in snapshot {
-                    if matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method { .. }) {
+                    if matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method(_)) {
                         methods.insert(k, v);
                     } else if let Value::Str(_) = &v {
                         // chaîne de documentation : ignorée
@@ -403,13 +415,7 @@ impl Interpreter {
                                 _ => return self.err("ErreurAttribut", "suppression d'attribut impossible"),
                             }
                         }
-                        Target::Local(i) => {
-                            if let Some(frame) = self.frames.last_mut() {
-                                if *i < frame.len() {
-                                    frame[*i] = Value::None;
-                                }
-                            }
-                        }
+                        Target::Local(i) => self.local_set(*i, Value::None),
                         Target::Global(i) => {
                             if *i < self.gslots.len() {
                                 self.gslots[*i] = Value::None;
@@ -476,6 +482,7 @@ impl Interpreter {
     }
 
     pub fn make_function(&self, name: String, params: &[Param], body: Option<&[Stmt]>, lambda: Option<&Expr>, closure: EnvRef, n_locals: usize, is_fast: bool) -> Value {
+        let simple_params = params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none());
         Value::Func(Rc::new(Function {
             name: Rc::from(name.as_str()),
             params: Rc::new(params.to_vec()),
@@ -484,7 +491,37 @@ impl Interpreter {
             closure,
             n_locals,
             is_fast,
+            simple_params,
+            code: None,
         }))
+    }
+
+    /// Lit une variable locale selon le mode de trame courant (pile ou dictionnaire).
+    #[inline]
+    pub fn local_get(&self, i: usize) -> Value {
+        if let Some(&1) = self.mode_stack.last() {
+            if let Some(&b) = self.vm_bases.last() {
+                return self.vstack.get(b + i).cloned().unwrap_or(Value::None);
+            }
+        }
+        self.frames.last().and_then(|f| f.get(i)).cloned().unwrap_or(Value::None)
+    }
+
+    #[inline]
+    pub fn local_set(&mut self, i: usize, v: Value) {
+        if let Some(&1) = self.mode_stack.last() {
+            if let Some(&b) = self.vm_bases.last() {
+                if b + i < self.vstack.len() {
+                    self.vstack[b + i] = v;
+                    return;
+                }
+            }
+        }
+        if let Some(frame) = self.frames.last_mut() {
+            if i < frame.len() {
+                frame[i] = v;
+            }
+        }
     }
 
     fn load_target(&mut self, t: &Target, env: &EnvRef) -> Result<Value, Value> {
@@ -492,7 +529,7 @@ impl Interpreter {
             Target::Name(n) => env
                 .get(n)
                 .ok_or_else(|| self.make_exc("ErreurNom", format!("le nom « {} » n'est pas défini", n))),
-            Target::Local(i) => Ok(self.frames.last().and_then(|f| f.get(*i)).cloned().unwrap_or(Value::None)),
+            Target::Local(i) => Ok(self.local_get(*i)),
             Target::Global(i) => Ok(self.gslots.get(*i).cloned().unwrap_or(Value::None)),
             Target::Index(o, i) => {
                 let ov = self.eval(o, env)?;
@@ -514,11 +551,7 @@ impl Interpreter {
                 Ok(())
             }
             Target::Local(i) => {
-                if let Some(frame) = self.frames.last_mut() {
-                    if *i < frame.len() {
-                        frame[*i] = val;
-                    }
-                }
+                self.local_set(*i, val);
                 Ok(())
             }
             Target::Global(i) => {
@@ -571,7 +604,7 @@ impl Interpreter {
             Expr::Name(n) => env
                 .get(n)
                 .ok_or_else(|| self.make_exc("ErreurNom", format!("le nom « {} » n'est pas défini", n))),
-            Expr::Local(i) => Ok(self.frames.last().and_then(|f| f.get(*i)).cloned().unwrap_or(Value::None)),
+            Expr::Local(i) => Ok(self.local_get(*i)),
             Expr::Global(i) => Ok(self.gslots.get(*i).cloned().unwrap_or(Value::None)),
             Expr::List(items) => {
                 let mut out = Vec::with_capacity(items.len());
@@ -727,7 +760,11 @@ impl Interpreter {
                         }
                     }
                 };
-                Ok(Value::Slice(f(self, a, env)?, f(self, b, env)?, f(self, c, env)?))
+                Ok(Value::Slice(Rc::new(SliceV {
+                    start: f(self, a, env)?,
+                    stop: f(self, b, env)?,
+                    step: f(self, c, env)?,
+                })))
             }
             Expr::Lambda(params, body) => Ok(self.make_function("<lambda>".into(), params, None, Some(body), env.clone(), 0, false)),
             Expr::FString(parts) => {
@@ -902,7 +939,7 @@ impl Interpreter {
             Value::Func(func) => self.call_function(func, args, kwargs, None),
             Value::Bound(b) => self.call_function(&b.func, args, kwargs, Some(b.recv.clone())),
             Value::Builtin(name) => self.call_builtin(name, args, kwargs),
-            Value::Method { recv, name } => self.call_method(recv, name, args, kwargs),
+            Value::Method(m) => self.call_method(&m.recv, &m.name, args, kwargs),
             Value::Class(cls) => self.instantiate(cls, args, kwargs),
             other => self.err("ErreurType", format!("l'objet de type « {} » n'est pas appelable", other.type_name())),
         }
@@ -1077,18 +1114,55 @@ impl Interpreter {
     }
 
     fn call_fast_function(&mut self, func: &Rc<Function>, args: &[Value], kwargs: &[(String, Value)], recv: Option<Value>) -> Result<Value, Value> {
+        if self.call_stack.len() >= self.recursion_limit {
+            return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+        }
+        let global_env = self.globals.clone();
+        // Chemin ultra-rapide : fonction compilée simple, arguments déjà sur la pile.
+        if func.simple_params && kwargs.is_empty() && recv.is_none() {
+            if let Some(code) = &func.code {
+                if !code.uses_frames() && args.len() == func.params.len() {
+                    let arg_start = self.vstack.len();
+                    for a in args {
+                        self.vstack.push(a.clone());
+                    }
+                    for _ in args.len()..code.n_locals {
+                        self.vstack.push(Value::None);
+                    }
+                    return self.vm_run_stack_frame(func, code, &global_env, arg_start);
+                }
+            }
+        }
         let params = &func.params;
         let mut frame = self.frame_pool.pop().unwrap_or_default();
         frame.resize(func.n_locals, Value::None);
         for slot in frame.iter_mut() {
             *slot = Value::None;
         }
+        let simple = recv.is_none()
+            && kwargs.is_empty()
+            && params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none());
+        if simple {
+            if args.len() != params.len() {
+                return self.err(
+                    "ErreurType",
+                    format!(
+                        "la fonction « {} » attend {} argument(s), {} reçu(s)",
+                        func.name,
+                        params.len(),
+                        args.len()
+                    ),
+                );
+            }
+            for (i, a) in args.iter().enumerate() {
+                frame[i] = a.clone();
+            }
+        } else {
         let first_normal = params.iter().position(|p| p.kind == ParamKind::Normal);
         let mut pos_idx = 0usize;
         let mut used_kw: Vec<String> = Vec::new();
         let mut varargs_idx: Option<usize> = None;
         let mut kwargs_idx: Option<usize> = None;
-        let global_env = self.globals.clone();
         for (i, p) in params.iter().enumerate() {
             match p.kind {
                 ParamKind::VarArgs => varargs_idx = Some(i),
@@ -1149,25 +1223,36 @@ impl Interpreter {
                 }
             }
         }
+        }
         self.call_stack.push(func.name.clone());
         self.frames.push(frame);
+        self.mode_stack.push(0);
         let pushed_self = if let Some(Value::Instance(inst)) = &recv {
             self.self_stack.push((recv.clone().unwrap(), inst.class.clone()));
             true
         } else {
             false
         };
-        let body = func.body.as_ref().unwrap();
-        let result = match self.exec_block(body, &global_env) {
-            Ok(Flow::Return(v)) => Ok(v),
-            Ok(_) => Ok(Value::None),
-            Err(e) => Err(e),
+        let result = if let Some(code) = &func.code {
+            match self.run_vm(code, &global_env) {
+                Ok(Flow::Return(v)) => Ok(v),
+                Ok(_) => Ok(Value::None),
+                Err(e) => Err(e),
+            }
+        } else {
+            let body = func.body.as_ref().unwrap();
+            match self.exec_block(body, &global_env) {
+                Ok(Flow::Return(v)) => Ok(v),
+                Ok(_) => Ok(Value::None),
+                Err(e) => Err(e),
+            }
         };
         if let Some(frame) = self.frames.pop() {
             if self.frame_pool.len() < 256 {
                 self.frame_pool.push(frame);
             }
         }
+        self.mode_stack.pop();
         self.call_stack.pop();
         if pushed_self {
             self.self_stack.pop();
@@ -1193,7 +1278,7 @@ impl Interpreter {
                 let keys: Vec<Value> = d.borrow().entries.iter().map(|(k, _)| k.clone()).collect();
                 Ok(Rc::new(RefCell::new(IterState::Dict { keys, idx: 0 })))
             }
-            Value::Range(a, b, s) => Ok(Rc::new(RefCell::new(IterState::Range { cur: *a, stop: *b, step: *s }))),
+            Value::Range(r) => Ok(Rc::new(RefCell::new(IterState::Range { cur: r.start, stop: r.stop, step: r.step }))),
             _ => self.err("ErreurType", format!("l'objet de type « {} » n'est pas itérable", v.type_name())),
         }
     }
@@ -1396,7 +1481,7 @@ impl Interpreter {
                 _ => self.err("ErreurAttribut", format!("un type n'a pas d'attribut « {} »", name)),
             },
             Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) => {
-                Ok(Value::Method { recv: Box::new(obj.clone()), name: Rc::from(name) })
+                Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
             }
             _ => self.err(
                 "ErreurAttribut",
@@ -1488,27 +1573,27 @@ impl Interpreter {
     }
 
     pub fn get_index(&mut self, obj: &Value, idx: &Value) -> Result<Value, Value> {
-        if let Value::Slice(a, b, c) = idx {
-            let step = c.unwrap_or(1);
+        if let Value::Slice(sl) = idx {
+            let step = sl.step.unwrap_or(1);
             match obj {
                 Value::List(l) => {
                     let items = l.borrow();
-                    let ids = self.slice_indices(items.len(), *a, *b, step)?;
+                    let ids = self.slice_indices(items.len(), sl.start, sl.stop, step)?;
                     Ok(list_val(ids.into_iter().map(|i| items[i].clone()).collect()))
                 }
                 Value::Tuple(t) => {
-                    let ids = self.slice_indices(t.len(), *a, *b, step)?;
+                    let ids = self.slice_indices(t.len(), sl.start, sl.stop, step)?;
                     Ok(tuple_val(ids.into_iter().map(|i| t[i].clone()).collect()))
                 }
                 Value::Str(s) => {
                     let chars: Vec<char> = s.chars().collect();
-                    let ids = self.slice_indices(chars.len(), *a, *b, step)?;
+                    let ids = self.slice_indices(chars.len(), sl.start, sl.stop, step)?;
                     let out: String = ids.into_iter().map(|i| chars[i]).collect();
                     Ok(Value::str(out))
                 }
-                Value::Range(start, stop, s) => {
-                    let all: Vec<Value> = self.collect(&Value::Range(*start, *stop, *s))?;
-                    let ids = self.slice_indices(all.len(), *a, *b, step)?;
+                Value::Range(_) => {
+                    let all: Vec<Value> = self.collect(obj)?;
+                    let ids = self.slice_indices(all.len(), sl.start, sl.stop, step)?;
                     Ok(list_val(ids.into_iter().map(|i| all[i].clone()).collect()))
                 }
                 _ => self.err("ErreurType", format!("l'objet de type « {} » n'accepte pas de tranche", obj.type_name())),
@@ -1542,10 +1627,10 @@ impl Interpreter {
                         }
                     }
                 }
-                Value::Range(start, stop, s) => {
-                    let len = range_len(*start, *stop, *s);
+                Value::Range(r) => {
+                    let len = range_len(r.start, r.stop, r.step);
                     let i = self.as_index(idx, len)?;
-                    Ok(Value::Int(*start + i as i64 * *s))
+                    Ok(Value::Int(r.start + i as i64 * r.step))
                 }
                 _ => self.err("ErreurType", format!("l'objet de type « {} » n'est pas indexable", obj.type_name())),
             }
@@ -1608,7 +1693,7 @@ impl Interpreter {
             Value::Tuple(t) => !t.is_empty(),
             Value::Dict(d) => d.borrow().len() != 0,
             Value::Set(d) => d.borrow().len() != 0,
-            Value::Range(a, b, s) => range_len(*a, *b, *s) != 0,
+            Value::Range(r) => range_len(r.start, r.stop, r.step) != 0,
             _ => true,
         }
     }
@@ -1622,7 +1707,7 @@ impl Interpreter {
         }
     }
 
-    fn apply_unary(&mut self, op: UnOp, v: Value) -> Result<Value, Value> {
+    pub(crate) fn apply_unary(&mut self, op: UnOp, v: Value) -> Result<Value, Value> {
         match op {
             UnOp::Not => Ok(Value::Bool(!self.truthy(&v))),
             UnOp::Neg => match v {
@@ -1879,7 +1964,7 @@ impl Interpreter {
         }
     }
 
-    fn apply_compare(&mut self, op: CmpOp, a: &Value, b: &Value) -> Result<bool, Value> {
+    pub(crate) fn apply_compare(&mut self, op: CmpOp, a: &Value, b: &Value) -> Result<bool, Value> {
         match op {
             CmpOp::Lt | CmpOp::Le | CmpOp::Gt | CmpOp::Ge => {
                 if let (Value::Int(x), Value::Int(y)) = (a, b) {
@@ -2020,9 +2105,9 @@ impl Interpreter {
                 }
                 Ok(xd.index.keys().all(|k| yd.index.contains_key(k)))
             }
-            (Value::Range(a1, b1, c1), Value::Range(a2, b2, c2)) => {
-                let v1: Vec<Value> = self.collect(&Value::Range(*a1, *b1, *c1))?;
-                let v2: Vec<Value> = self.collect(&Value::Range(*a2, *b2, *c2))?;
+            (Value::Range(r1), Value::Range(r2)) => {
+                let v1: Vec<Value> = self.collect(&Value::Range(r1.clone()))?;
+                let v2: Vec<Value> = self.collect(&Value::Range(r2.clone()))?;
                 if v1.len() != v2.len() {
                     return Ok(false);
                 }
@@ -2097,9 +2182,9 @@ impl Interpreter {
                 let Some(k) = key_of(item) else { return Ok(false) };
                 Ok(d.borrow().contains(&k))
             }
-            Value::Range(a, b, s) => {
+            Value::Range(r) => {
                 let Some(n) = Self::int_of(item) else { return Ok(false) };
-                let (a, b, s) = (*a, *b, *s);
+                let (a, b, s) = (r.start, r.stop, r.step);
                 if s > 0 {
                     Ok(n >= a && n < b && (n - a) % s == 0)
                 } else {
@@ -2185,11 +2270,11 @@ impl Interpreter {
                     format!("{{{}}}", parts.join(", "))
                 }
             }
-            Value::Range(a, b, c) => format!("intervalle({}, {}, {})", a, b, c),
+            Value::Range(r) => format!("intervalle({}, {}, {})", r.start, r.stop, r.step),
             Value::Iter(_) => "<itérateur>".to_string(),
             Value::Func(f) => format!("<fonction {}>", f.name),
             Value::Builtin(n) => format!("<fonction native {}>", n),
-            Value::Bound(_) | Value::Method { .. } => "<méthode>".to_string(),
+            Value::Bound(_) | Value::Method(_) => "<méthode>".to_string(),
             Value::Class(c) => format!("<classe {}>", c.name),
             Value::Instance(inst) => {
                 let mut method = if repr {
@@ -2222,9 +2307,9 @@ impl Interpreter {
                     e.message.clone()
                 }
             }
-            Value::Slice(a, b, c) => {
-                let f = |x: &Option<i64>| x.map(|n| n.to_string()).unwrap_or_default();
-                format!("tranche({}:{}:{})", f(a), f(b), f(c))
+            Value::Slice(sl) => {
+                let f = |x: Option<i64>| x.map(|n| n.to_string()).unwrap_or_default();
+                format!("tranche({}:{}:{})", f(sl.start), f(sl.stop), f(sl.step))
             }
             Value::File(f) => format!("<fichier {}>", f.borrow().path),
             Value::TypeName(n) => n.to_string(),
