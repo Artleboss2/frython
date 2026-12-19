@@ -162,10 +162,10 @@ afficher("  Choisis ta classe:")
 afficher("  [1] Guerrier (robuste)  [2] Mage (puissant)  [3] Voleur (rapide)")
 choix_classe = saisir("  Choix → ")
 classes = {"1": "guerrier", "2": "mage", "3": "voleur"}
-classe = classes.obtenir(choix_classe, "guerrier")
+classe_joueur = classes.obtenir(choix_classe, "guerrier")
 
-joueur = Personnage(nom, classe)
-afficher(f"\n  Bienvenue, {nom} le {classe.capitaliser()} !")
+joueur = Personnage(nom, classe_joueur)
+afficher(f"\n  Bienvenue, {nom} le {classe_joueur.capitaliser()} !")
 joueur.statut()
 
 monstre_idx = 0
