@@ -7,6 +7,7 @@ mod lexer;
 mod parser;
 mod resolver;
 mod value;
+mod vm;
 
 use ast::Stmt;
 use interp::Interpreter;
