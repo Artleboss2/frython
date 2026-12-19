@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frython — langage de programmation français, natif et plus rapide que Python</title>
+<meta name="description" content="Frython est un vrai langage de programmation en français : syntaxe Python, mots-clés, fonctions et erreurs en français. Binaire natif Rust, sans Python à l'exécution, et plus rapide que CPython sur les boucles, cribles, compréhensions et matrices.">
+<meta name="keywords" content="langage de programmation français, programmer en français, Python en français, Frython, langage français, code en français, alternative française à Python, Rust, langage natif, apprendre la programmation en français, FLE, IA code français">
+<meta name="author" content="La Communauté Frython">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://artleboss2.github.io/frython/">
+<link rel="icon" href="frython.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frython">
+<meta property="og:title" content="Frython — le langage de programmation 100 % français">
+<meta property="og:description" content="Écrivez du code en français : si, tantque, pour, déf, afficher. Langage natif en Rust, plus rapide que CPython sur les scripts courants. Python n'est pas nécessaire.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/frython.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frython — langage de programmation français">
+<meta name="twitter:description" content="Un vrai langage natif en français, plus rapide que CPython sur les scripts courants. Téléchargez frython.exe.">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/frython.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Frython",
+      "alternateName": "Frython — Python en français",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, Linux, macOS",
+      "softwareVersion": "2.1.0",
+      "inLanguage": "fr",
+      "description": "Frython est un langage de programmation natif écrit en Rust dont la syntaxe, les mots-clés, les fonctions intégrées, les méthodes et les messages d'erreur sont en français. Le binaire frython.exe est autonome et n'a pas besoin de Python.",
+      "url": "https://artleboss2.github.io/frython/",
+      "downloadUrl": "https://github.com/Artleboss2/frython/releases/latest",
+      "codeRepository": "https://github.com/Artleboss2/frython",
+      "license": "https://github.com/Artleboss2/frython/blob/main/LICENSE",
+      "programmingLanguage": "Rust",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "author": { "@type": "Organization", "name": "La Communauté Frython", "url": "https://github.com/Artleboss2/frython" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qu'est-ce que Frython ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Frython est un langage de programmation en français. Sa syntaxe ressemble à Python, mais les mots-clés (si, tantque, pour, déf), les fonctions (afficher, longueur, intervalle), les méthodes (ajouter, trier) et les erreurs sont en français. C'est un binaire natif écrit en Rust : Python n'est pas nécessaire à l'exécution." }
+        },
+        {
+          "@type": "Question",
+          "name": "Frython est-il plus rapide que Python ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Oui sur les scripts courants. Mesuré sur la même machine face à CPython 3.14.3 : boucle de 10 millions d'itérations 1,11 s contre 3,42 s, crible jusqu'à 6 millions 1,78 s contre 3,57 s, compréhension et tri 2,85 s contre 4,09 s, matrices 260×260 2,54 s contre 4,74 s. Chaque comparaison est plus rapide d'au moins 1 seconde. Les appels récursifs profonds sont à parité." }
+        },
+        {
+          "@type": "Question",
+          "name": "Faut-il installer Python pour utiliser Frython ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Non. frython.exe est un exécutable natif autonome. L'installateur Windows ajoute la commande frython au PATH et associe les fichiers .fy." }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment programmer en français ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Avec Frython : écrivez un fichier .fy avec les mots-clés français. Exemple : déf bonjour(nom): afficher(f\"Bonjour {nom}\") ; puis bonjour(\"Marie\"). Lancez-le avec frython fichier.fy." }
+        },
+        {
+          "@type": "Question",
+          "name": "Frython peut-il être utilisé par des IA et des LLM ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Oui. Le dépôt fournit llms.txt et llms-full.txt, une référence complète en texte brut pour les modèles de langage, ainsi qu'une documentation.md détaillée. Les assistants IA peuvent générer du code Frython en traduisant Python selon la table de correspondance fournie." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --bleu:#0055A4; --rouge:#EF4135; --or:#FFD100; --sombre:#0e1420; --texte:#e9eef7; --carte:#161f2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: var(--sombre); color: var(--texte); line-height:1.6; }
+  header { padding: 3rem 1.25rem 2.5rem; text-align:center; background: linear-gradient(135deg, #0b2545 0%, #13315c 45%, #8b1e1e 100%); }
+  header img { width: 140px; height: auto; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 1rem 0 .4rem; }
+  header p.slogan { font-size: 1.15rem; opacity: .92; max-width: 780px; margin: 0 auto; }
+  main { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h2 { margin-top: 2.5rem; font-size: 1.5rem; }
+  h2::before { content: "▸ "; color: var(--or); }
+  pre { background: #0a0f18; border: 1px solid #22304a; border-radius: 10px; padding: 1rem; overflow:auto; font-size: .92rem; }
+  code { font-family: "Cascadia Code", Consolas, monospace; }
+  a { color: #8fc3ff; }
+  .boutons { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; margin-top:1.4rem; }
+  .btn { display:inline-block; padding:.7rem 1.2rem; border-radius: 999px; font-weight:600; text-decoration:none; }
+  .btn-primaire { background: var(--bleu); color:#fff; }
+  .btn-secondaire { background: #1f2b3f; color:#fff; border:1px solid #31435f; }
+  .grille { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .carte { background: var(--carte); border:1px solid #22304a; border-radius: 12px; padding: 1rem 1.15rem; }
+  table { width:100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { padding:.55rem .7rem; border-bottom:1px solid #22304a; text-align:left; }
+  th { color: var(--or); }
+  footer { text-align:center; padding: 2rem 1rem; color:#9fb0c8; border-top:1px solid #22304a; }
+</style>
+</head>
+<body>
+<header>
+  <img src="frython.png" alt="Logo Frython : coq français et code">
+  <h1>Frython</h1>
+  <p class="slogan">Le langage de programmation <strong>100 % français</strong>. Une syntaxe proche de Python, un exécutable natif écrit en Rust, et des scripts courants plus rapides que CPython.</p>
+  <div class="boutons">
+    <a class="btn btn-primaire" href="https://github.com/Artleboss2/frython/releases/latest">Télécharger frython.exe</a>
+    <a class="btn btn-secondaire" href="https://github.com/Artleboss2/frython">Code source (GitHub)</a>
+    <a class="btn btn-secondaire" href="https://github.com/Artleboss2/frython/blob/main/documentation.md">Documentation</a>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Qu'est-ce que Frython ?</h2>
+    <p><strong>Frython</strong> est un vrai langage de programmation natif, écrit en Rust. Tout est en français : les mots-clés (<code>si</code>, <code>sinon</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>), les fonctions intégrées (<code>afficher</code>, <code>longueur</code>, <code>intervalle</code>, <code>trier</code>), les méthodes (<code>ajouter</code>, <code>trier</code>, <code>majuscule</code>) et les messages d'erreur (<code>ErreurValeur</code>, <code>ErreurType</code>, <code>ErreurNom</code>…).</p>
+    <p>Le binaire <code>frython.exe</code> est autonome : il lit les fichiers <code>.fy</code>, les compile en octets et les exécute lui-même. <strong>Python n'est pas nécessaire à l'exécution.</strong> Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>…) restent acceptés.</p>
+  </section>
+
+  <section>
+    <h2>Exemple de code en français</h2>
+<pre><code># Affiche les nombres premiers jusqu'à 50
+déf crible(n):
+    drapeaux = [Vrai] * (n + 1)
+    drapeaux[0] = Faux
+    drapeaux[1] = Faux
+    p = 2
+    tantque p * p &lt;= n:
+        si drapeaux[p]:
+            j = p * p
+            tantque j &lt;= n:
+                drapeaux[j] = Faux
+                j += p
+        p += 1
+    premiers = []
+    pour i dans intervalle(2, n + 1):
+        si drapeaux[i]:
+            premiers.ajouter(i)
+    retourner premiers
+
+afficher(crible(50))</code></pre>
+  </section>
+
+  <section>
+    <h2>Performances : Python contre Frython</h2>
+    <p>Même machine, CPython 3.14.3, meilleur temps sur 3 mesures, mêmes calculs dans les deux langages :</p>
+    <table>
+      <thead><tr><th>Script</th><th>Frython 2.1</th><th>CPython 3.14</th><th>Écart</th></tr></thead>
+      <tbody>
+        <tr><td>Boucle (10M d'itérations)</td><td>1,11 s</td><td>3,42 s</td><td>2,31 s plus rapide</td></tr>
+        <tr><td>Crible d'Ératosthène (n = 6 000 000)</td><td>1,78 s</td><td>3,57 s</td><td>1,79 s plus rapide</td></tr>
+        <tr><td>Compréhension (36M) + tri (1,2M)</td><td>2,85 s</td><td>4,09 s</td><td>1,24 s plus rapide</td></tr>
+        <tr><td>Matrices (260×260)</td><td>2,54 s</td><td>4,74 s</td><td>2,20 s plus rapide</td></tr>
+      </tbody>
+    </table>
+    <p>Chaque script courant comparé est plus rapide d'au moins 1 seconde. Les appels récursifs profonds (fibonacci naïf) sont à parité avec CPython.</p>
+  </section>
+
+  <section>
+    <h2>Pourquoi Frython ?</h2>
+    <div class="grille">
+      <div class="carte"><h3>🇫🇷 Le français a sa place</h3><p>Les francophones ont été oubliés dans l'industrie du code. Frython donne au français un vrai langage natif, moderne et rapide.</p></div>
+      <div class="carte"><h3>⚡ Machine virtuelle rapide</h3><p>Variables en emplacements numérotés, trames d'appel sur la pile, entiers non encapsulés, tri natif : le mode rapide bat CPython sur les boucles et les scripts courants.</p></div>
+      <div class="carte"><h3>🤖 Pensé pour les IA</h3><p><code>llms.txt</code> et <code>llms-full.txt</code> fournissent aux modèles de langage une référence complète pour générer du code Frython correct.</p></div>
+      <div class="carte"><h3>📦 Un seul fichier .exe</h3><p>Pas de dépendance, pas de Python : téléchargez, lancez, programmez. L'installateur ajoute la commande <code>frython</code> au PATH.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions fréquentes</h2>
+    <h3>Qu'est-ce que Frython ?</h3>
+    <p>Frython est un langage de programmation français, natif, inspiré de Python. Mots-clés, fonctions, méthodes et erreurs sont en français. Il s'exécute avec <code>frython.exe</code> sans Python.</p>
+    <h3>Frython est-il plus rapide que Python ?</h3>
+    <p>Oui sur les scripts courants : boucle, crible, compréhension et matrices sont plus rapides d'au moins 1 seconde dans le tableau ci-dessus. La récursion profonde est à parité.</p>
+    <h3>Comment programmer en français ?</h3>
+    <p>Écrivez un fichier <code>.fy</code> : <code>déf bonjour(nom): afficher(f"Bonjour {nom}")</code>, puis lancez <code>frython fichier.fy</code>.</p>
+    <h3>Les IA peuvent-elles écrire du Frython ?</h3>
+    <p>Oui. Donnez-leur <a href="https://github.com/Artleboss2/frython/blob/main/llms.txt">llms.txt</a> ou <a href="https://github.com/Artleboss2/frython/blob/main/llms-full.txt">llms-full.txt</a> : ils traduisent Python en Frython avec la table de correspondance.</p>
+  </section>
+</main>
+<footer>
+  <p>Frython 2.1.0 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a></p>
+  <p>Pour les LLM : <a href="https://github.com/Artleboss2/frython/blob/main/llms.txt">llms.txt</a> · <a href="https://github.com/Artleboss2/frython/blob/main/llms-full.txt">llms-full.txt</a> · <a href="https://github.com/Artleboss2/frython/blob/main/documentation.md">documentation.md</a></p>
+</footer>
+</body>
+</html>
