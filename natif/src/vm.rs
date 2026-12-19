@@ -7,6 +7,7 @@
 use crate::ast::*;
 use crate::interp::{Flow, Interpreter};
 use crate::value::{dict_rc, list_val, tuple_val, EnvRef, IterState, Value};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug)]
@@ -47,6 +48,7 @@ pub enum Instr {
     JumpIfTrueKeep(u32),
     Call(u16),
     CallGlobal(u32, u16),
+    CallGlobal1LocalBinOp(u32, u32, BinOp, u32),
     CallMethod(u32, u16),
     GetAttr(u32),
     GetItem,
@@ -71,6 +73,7 @@ pub enum Instr {
     Return,
     ReturnLocal(u32),
     ReturnGlobal(u32),
+    ReturnBin(BinOp),
 }
 
 fn expr_is_pure(e: &Expr) -> bool {
@@ -92,6 +95,7 @@ pub struct CompiledDef {
     pub params: Vec<Param>,
     pub decorators: Vec<Expr>,
     pub code: Rc<Code>,
+    pub int_code: Option<Rc<crate::intvm::IntCode>>,
 }
 
 pub struct Code {
@@ -121,12 +125,13 @@ struct LoopCtx {
     breaks: Vec<usize>,
 }
 
-struct Compiler {
+struct Compiler<'a> {
     module_mode: bool,
     base_slots: usize,
     n_temps: usize,
     code: Code,
     loops: Vec<LoopCtx>,
+    global_map: &'a HashMap<String, usize>,
 }
 
 fn stmt_escapes_flow(s: &Stmt) -> bool {
@@ -143,8 +148,8 @@ fn stmt_escapes_flow(s: &Stmt) -> bool {
     }
 }
 
-impl Compiler {
-    fn new(module_mode: bool, base_slots: usize) -> Self {
+impl<'a> Compiler<'a> {
+    fn new(module_mode: bool, base_slots: usize, global_map: &'a HashMap<String, usize>) -> Self {
         Compiler {
             module_mode,
             base_slots,
@@ -161,6 +166,7 @@ impl Compiler {
                 n_globals_extra: 0,
             },
             loops: Vec::new(),
+            global_map,
         }
     }
 
@@ -355,6 +361,14 @@ impl Compiler {
                     }
                     out.push(Instr::CallMethod(ni, argc));
                 } else if let Expr::Global(g) = func.as_ref() {
+                    if let [Arg::Pos(arg)] = args.as_slice() {
+                        if let Expr::Binary(op, a, b) = arg {
+                            if let (Expr::Local(li), Some(ci)) = (a.as_ref(), self.const_of(b)) {
+                                out.push(Instr::CallGlobal1LocalBinOp(*g as u32, *li as u32, *op, ci));
+                                return true;
+                            }
+                        }
+                    }
                     // Les arguments purs n'ont pas d'effet de bord : charger la
                     // fonction globale après eux est équivalent et évite un saut.
                     if args.iter().all(|a| matches!(a, Arg::Pos(e) if expr_is_pure(e))) {
@@ -726,6 +740,12 @@ impl Compiler {
                         out.push(Instr::ReturnGlobal(*i as u32));
                         return true;
                     }
+                    Some(Expr::Binary(op, a, b)) => {
+                        self.emit_expr(a, out);
+                        self.emit_expr(b, out);
+                        out.push(Instr::ReturnBin(*op));
+                        return true;
+                    }
                     Some(x) => self.emit_expr(x, out),
                     None => {
                         let c = self.add_const(Value::None);
@@ -758,14 +778,16 @@ impl Compiler {
                 if !self.module_mode {
                     return false;
                 }
-                match compile_function(d) {
-                    Some(fcode) => {
+                let self_slot = self.global_map.get(&d.name).copied();
+                match compile_function(d, self_slot) {
+                    Some((fcode, int_code)) => {
                         let idx = self.code.defs.len() as u32;
                         self.code.defs.push(CompiledDef {
                             name: d.name.clone(),
                             params: d.params.clone(),
                             decorators: d.decorators.clone(),
                             code: fcode,
+                            int_code,
                         });
                         out.push(Instr::Def(idx));
                         true
@@ -778,19 +800,21 @@ impl Compiler {
     }
 }
 
-fn compile_function(d: &Def) -> Option<Rc<Code>> {
-    let mut c = Compiler::new(false, d.n_locals);
+fn compile_function(d: &Def, self_slot: Option<usize>) -> Option<(Rc<Code>, Option<Rc<crate::intvm::IntCode>>)> {
+    let empty_map: HashMap<String, usize> = HashMap::new();
+    let mut c = Compiler::new(false, d.n_locals, &empty_map);
     let mut instrs = Vec::new();
     if !c.compile_block(&d.body, &mut instrs) {
         return None;
     }
     c.code.instrs = instrs;
     c.code.n_locals = d.n_locals + c.n_temps;
-    Some(Rc::new(c.code))
+    let int_code = crate::intvm::compile_int_function(&d.name, &d.params, &d.body, self_slot);
+    Some((Rc::new(c.code), int_code))
 }
 
-pub fn compile_module(stmts: &[Stmt], base_globals: usize) -> Option<Rc<Code>> {
-    let mut c = Compiler::new(true, base_globals);
+pub fn compile_module(stmts: &[Stmt], base_globals: usize, global_map: &HashMap<String, usize>) -> Option<Rc<Code>> {
+    let mut c = Compiler::new(true, base_globals, global_map);
     let mut instrs = Vec::new();
     if !c.compile_block(stmts, &mut instrs) {
         return None;
@@ -910,15 +934,56 @@ impl Interpreter {
         }
     }
 
-    pub(crate) fn vm_loop(&mut self, code: &Rc<Code>, env: &EnvRef, frame: Option<usize>) -> Result<Flow, Value> {
-        let instrs = &code.instrs;
-        let (stack, fbase) = match frame {
+    #[inline(always)]
+    fn vm_fast_call_target(f: &Value, argc: usize) -> Option<(Rc<str>, Rc<Code>, usize)> {
+        if let Value::Func(func) = f {
+            if func.simple_params {
+                if let Some(c2) = &func.code {
+                    if !c2.uses_frames() && argc == func.params.len() {
+                        return Some((func.name.clone(), c2.clone(), c2.n_locals));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    pub(crate) fn vm_loop(&mut self, code_in: &Rc<Code>, env_in: &EnvRef, frame: Option<usize>) -> Result<Flow, Value> {
+        let (mut stack, mut fbase) = match frame {
             Some(b) => (true, b),
             None => (false, 0),
         };
+        let mut code = code_in.clone();
+        let mut env = env_in.clone();
         let mut ip = 0usize;
-        while ip < instrs.len() {
-            match instrs[ip] {
+        struct VmCall {
+            code: Rc<Code>,
+            env: EnvRef,
+            ip: usize,
+            stack: bool,
+            fbase: usize,
+        }
+        let mut calls: Vec<VmCall> = Vec::new();
+        let base_call_depth = self.call_stack.len();
+        let res = (|| -> Result<Flow, Value> {
+            loop {
+                if ip >= code.instrs.len() {
+                    let ret = Value::None;
+                    if let Some(cf) = calls.pop() {
+                        self.vstack.truncate(fbase);
+                        self.call_stack.pop();
+                        code = cf.code;
+                        env = cf.env;
+                        ip = cf.ip;
+                        stack = cf.stack;
+                        fbase = cf.fbase;
+                        self.vstack.push(ret);
+                        continue;
+                    }
+                    return Ok(Flow::Normal);
+                }
+                let instr = code.instrs[ip];
+                match instr {
                 Instr::Const(i) => {
                     self.vstack.push(code.consts[i as usize].clone());
                     ip += 1;
@@ -1157,64 +1222,112 @@ impl Interpreter {
                 }
                 Instr::Call(argc) => {
                     let n = argc as usize;
+                    let fpos = self.vstack.len() - n - 1;
+                    let f = self.vstack[fpos].clone();
+                    if let Some((name, c2, nloc)) = Self::vm_fast_call_target(&f, n) {
+                        if self.call_stack.len() >= self.recursion_limit {
+                            return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+                        }
+                        self.vstack.remove(fpos);
+                        for _ in n..nloc {
+                            self.vstack.push(Value::None);
+                        }
+                        calls.push(VmCall { code: code.clone(), env: env.clone(), ip: ip + 1, stack, fbase });
+                        self.call_stack.push(name);
+                        code = c2;
+                        ip = 0;
+                        stack = true;
+                        fbase = fpos;
+                        continue;
+                    }
                     let mut buf: [Value; 8] = std::array::from_fn(|_| Value::None);
                     for k in (0..n).rev() {
                         buf[k] = self.vstack.pop().unwrap();
                     }
-                    let f = self.vstack.pop().unwrap();
-                    if let Value::Func(func) = &f {
-                        if func.simple_params {
-                            if let Some(c2) = func.code.as_ref() {
-                                if !c2.uses_frames() && n == func.params.len() {
-                                    if self.call_stack.len() >= self.recursion_limit {
-                                        return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
-                                    }
-                                    let arg_start = self.vstack.len();
-                                    for k in 0..n {
-                                        self.vstack.push(std::mem::replace(&mut buf[k], Value::None));
-                                    }
-                                    for _ in n..c2.n_locals {
-                                        self.vstack.push(Value::None);
-                                    }
-                                    let r = self.vm_run_stack_frame(func, c2, env, arg_start)?;
-                                    self.vstack.push(r);
-                                    ip += 1;
-                                    continue;
-                                }
-                            }
-                        }
-                    }
+                    let _ = self.vstack.pop().unwrap();
                     let res = self.call_value_with_args(&f, &buf[..n])?;
                     self.vstack.push(res);
                     ip += 1;
                 }
                 Instr::CallGlobal(g, argc) => {
                     let n = argc as usize;
-                    let f = self.gslots[g as usize].clone();
-                    if let Value::Func(func) = &f {
-                        if func.simple_params {
-                            if let Some(c2) = func.code.as_ref() {
-                                if !c2.uses_frames() && n == func.params.len() {
-                                    if self.call_stack.len() >= self.recursion_limit {
-                                        return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+                    if let Value::Func(func) = &self.gslots[g as usize] {
+                        if let Some(ic) = &func.int_fn {
+                            if n == func.params.len() && self.vstack.len() >= n && self.vstack[self.vstack.len() - n..].iter().all(|v| matches!(v, Value::Int(_))) {
+                                let start = self.vstack.len() - n;
+                                let mut int_args: Vec<i64> = Vec::with_capacity(n);
+                                for v in &self.vstack[start..] {
+                                    if let Value::Int(x) = v {
+                                        int_args.push(*x);
                                     }
-                                    let arg_start = self.vstack.len() - n;
-                                    for _ in n..c2.n_locals {
-                                        self.vstack.push(Value::None);
-                                    }
-                                    let r = self.vm_run_stack_frame(func, c2, env, arg_start)?;
-                                    self.vstack.push(r);
-                                    ip += 1;
-                                    continue;
                                 }
+                                let ic = ic.clone();
+                                self.vstack.truncate(start);
+                                let r = crate::intvm::run(self, &ic, &int_args)?;
+                                self.vstack.push(Value::Int(r));
+                                ip += 1;
+                                continue;
                             }
                         }
                     }
+                    if let Some((name, c2, nloc)) = Self::vm_fast_call_target(&self.gslots[g as usize], n) {
+                        if self.call_stack.len() >= self.recursion_limit {
+                            return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+                        }
+                        let arg_start = self.vstack.len() - n;
+                        for _ in n..nloc {
+                            self.vstack.push(Value::None);
+                        }
+                        calls.push(VmCall { code: code.clone(), env: env.clone(), ip: ip + 1, stack, fbase });
+                        self.call_stack.push(name);
+                        code = c2;
+                        ip = 0;
+                        stack = true;
+                        fbase = arg_start;
+                        continue;
+                    }
+                    let f = self.gslots[g as usize].clone();
                     let mut buf: [Value; 8] = std::array::from_fn(|_| Value::None);
                     for k in (0..n).rev() {
                         buf[k] = self.vstack.pop().unwrap();
                     }
                     let res = self.call_value_with_args(&f, &buf[..n])?;
+                    self.vstack.push(res);
+                    ip += 1;
+                }
+                Instr::CallGlobal1LocalBinOp(g, li, op, ci) => {
+                    let a = self.lget(stack, fbase, li as usize);
+                    let b = code.consts[ci as usize].clone();
+                    let arg = self.vm_bin(op, a, b)?;
+                    if let (Value::Int(n), Value::Func(func)) = (&arg, &self.gslots[g as usize]) {
+                        if let Some(ic) = &func.int_fn {
+                            let n = *n;
+                            let ic = ic.clone();
+                            let r = crate::intvm::run(self, &ic, &[n])?;
+                            self.vstack.push(Value::Int(r));
+                            ip += 1;
+                            continue;
+                        }
+                    }
+                    if let Some((name, c2, nloc)) = Self::vm_fast_call_target(&self.gslots[g as usize], 1) {
+                        if self.call_stack.len() >= self.recursion_limit {
+                            return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+                        }
+                        let arg_start = self.vstack.len();
+                        self.vstack.push(arg);
+                        for _ in 1..nloc {
+                            self.vstack.push(Value::None);
+                        }
+                        calls.push(VmCall { code: code.clone(), env: env.clone(), ip: ip + 1, stack, fbase });
+                        self.call_stack.push(name);
+                        code = c2;
+                        ip = 0;
+                        stack = true;
+                        fbase = arg_start;
+                        continue;
+                    }
+                    let f = self.gslots[g as usize].clone();
+                    let res = self.call_value_with_args(&f, &[arg])?;
                     self.vstack.push(res);
                     ip += 1;
                 }
@@ -1228,7 +1341,7 @@ impl Interpreter {
                     let recv = self.vstack.pop().unwrap();
                     let name = code.names[ni as usize].as_str();
                     let res = match &recv {
-                        Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::File(_) => {
+                        Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::File(_) | Value::Image(_) | Value::Regex(_) => {
                             self.call_method(&recv, name, args, Vec::new())?
                         }
                         _ => {
@@ -1592,43 +1705,96 @@ impl Interpreter {
                         is_fast: true,
                         simple_params: d.params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none()),
                         code: Some(d.code.clone()),
+                        int_fn: d.int_code.clone(),
                     });
                     let mut val = Value::Func(f);
                     for dec in d.decorators.iter().rev() {
-                        let dv = self.eval(dec, env)?;
+                        let dv = self.eval(dec, &env)?;
                         val = self.call_value(&dv, vec![val], Vec::new())?;
                     }
-                    self.set_binding(env, &d.name, val);
+                    self.set_binding(&env, &d.name, val);
                     ip += 1;
                 }
                 Instr::EvalExpr(i) => {
-                    let v = self.eval(&code.exprs[i as usize], env)?;
+                    let v = self.eval(&code.exprs[i as usize], &env)?;
                     self.vstack.push(v);
                     ip += 1;
                 }
-                Instr::ExecStmt(i) => match self.exec_stmt(&code.stmts[i as usize], env)? {
+                Instr::ExecStmt(i) => match self.exec_stmt(&code.stmts[i as usize], &env)? {
                     Flow::Normal => ip += 1,
                     other => return Ok(other),
                 },
                 Instr::StoreTarget(i) => {
                     let v = self.vstack.pop().unwrap();
-                    self.assign_target(&code.targets[i as usize], v, env)?;
+                    self.assign_target(&code.targets[i as usize], v, &env)?;
                     ip += 1;
                 }
                 Instr::Return => {
                     let v = self.vstack.pop().unwrap();
+                    if let Some(cf) = calls.pop() {
+                        self.vstack.truncate(fbase);
+                        self.call_stack.pop();
+                        code = cf.code;
+                        env = cf.env;
+                        ip = cf.ip;
+                        stack = cf.stack;
+                        fbase = cf.fbase;
+                        self.vstack.push(v);
+                        continue;
+                    }
                     return Ok(Flow::Return(v));
                 }
                 Instr::ReturnLocal(li) => {
                     let v = self.lget(stack, fbase, li as usize);
+                    if let Some(cf) = calls.pop() {
+                        self.vstack.truncate(fbase);
+                        self.call_stack.pop();
+                        code = cf.code;
+                        env = cf.env;
+                        ip = cf.ip;
+                        stack = cf.stack;
+                        fbase = cf.fbase;
+                        self.vstack.push(v);
+                        continue;
+                    }
                     return Ok(Flow::Return(v));
                 }
                 Instr::ReturnGlobal(gi) => {
                     let v = self.gslots[gi as usize].clone();
+                    if let Some(cf) = calls.pop() {
+                        self.vstack.truncate(fbase);
+                        self.call_stack.pop();
+                        code = cf.code;
+                        env = cf.env;
+                        ip = cf.ip;
+                        stack = cf.stack;
+                        fbase = cf.fbase;
+                        self.vstack.push(v);
+                        continue;
+                    }
                     return Ok(Flow::Return(v));
                 }
+                Instr::ReturnBin(op) => {
+                    let b = self.vstack.pop().unwrap();
+                    let a = self.vstack.pop().unwrap();
+                    let v = self.vm_bin(op, a, b)?;
+                    if let Some(cf) = calls.pop() {
+                        self.vstack.truncate(fbase);
+                        self.call_stack.pop();
+                        code = cf.code;
+                        env = cf.env;
+                        ip = cf.ip;
+                        stack = cf.stack;
+                        fbase = cf.fbase;
+                        self.vstack.push(v);
+                        continue;
+                    }
+                    return Ok(Flow::Return(v));
+                }
+                }
             }
-        }
-        Ok(Flow::Normal)
+        })();
+        self.call_stack.truncate(base_call_depth);
+        res
     }
 }
