@@ -1,4 +1,4 @@
-# 📚 Documentation Frython 2.1
+# 📚 Documentation Frython 2.1.1
 
 > Le langage de programmation **100 % français**, natif et rapide.
 > Mots-clés, fonctions intégrées, méthodes, modules et erreurs en français.
@@ -63,12 +63,12 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.1.0.exe` — installe Frython pour l'utilisateur courant, ajoute `frython.exe` au `PATH` et associe les fichiers `.fy` à Frython. **Python n'est pas nécessaire.**
+- `Frython-Setup-2.1.1.exe` — installe Frython pour l'utilisateur courant, ajoute `frython.exe` au `PATH` et associe les fichiers `.fy` à Frython. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 
 ```powershell
 frython --version
-# Frython 2.1.0 — Python en français 🐓 (natif, sans Python)
+# Frython 2.1.1 — Python en français 🐓 (natif, sans Python)
 frython bonjour.fy
 ```
 
@@ -89,7 +89,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.1.0.exe`.
+Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.1.1.exe`.
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -321,15 +321,17 @@ afficher(contenu)
 | `lambda` | `lambda` | fonction anonyme |
 | `essayer` | `try` | essayer |
 | `sauf` | `except` | attraper une erreur |
-| `finalement` | `finally` | toujours exécuté |
+| `enfin` (alias `finalement`) | `finally` | toujours exécuté |
 | `lever` | `raise` | lever une erreur |
 | `affirmer` | `assert` | assertion |
 | `importer` | `import` | importer un module |
-| `depuis` | `from` | depuis un module |
+| `de` (alias `depuis`) | `from` | depuis un module |
 | `comme` | `as` | alias |
 | `global`, `nonlocal` | idem | portée des variables |
 | `et`, `ou`, `non` | `and`, `or`, `not` | opérateurs logiques |
 | `Vrai`, `Faux`, `Rien` | `True`, `False`, `None` | valeurs spéciales |
+
+**Alias anglais acceptés** : `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `pass`, `def`, `return`, `class`, `self`, `True`, `False`, `None`, `and`, `or`, `not`, `is`, `import`, `from`, `as`, `try`, `except`, `finally`, `raise`, `assert`, `del`. Les mots `avec`/`with`, `rendement`/`yield`, `asynchrone`/`async` et `attendre`/`await` sont reconnus par le lexeur mais rejetés (non pris en charge).
 
 ---
 
@@ -349,11 +351,14 @@ afficher(contenu)
 | `trier`, `inverser` | `sorted`, `reversed` | tri / inversion |
 | `somme`, `maximum`, `minimum` | `sum`, `max`, `min` | agrégats |
 | `absolu`, `arrondir`, `puissance` | `abs`, `round`, `pow` | maths simples |
-| `tous`, `certains`, `aucun` | `all`, `any` | quantificateurs |
+| `tous` | `all` | vrai si tous les éléments sont vrais |
+| `certains` (`any`) | `any` | vrai si au moins un élément est vrai |
+| `aucun` | — | vrai si **aucun** élément n'est vrai (négation de `certains`) |
 | `suivant`, `iter`, `iterer` | `next`, `iter` | itérateurs |
 | `ouvrir`, `aide`, `sortir`, `quitter` | `open`, `help`, `exit` | fichiers et système |
 | `divmod`, `caractere`, `ordinal` | `divmod`, `chr`, `ord` | divers |
-| `super`, `estinstance`, `identite` | `super`, `isinstance`, `id` | objets |
+| `repr`, `puissance` | `repr`, `pow` | représentation, puissance |
+| `super`, `estinstance` | `super`, `isinstance` | `estinstance(x, Classe)` ou `estinstance(x, type(x))` |
 
 `trier(liste, inverse=Vrai, key=...)` accepte le mot-clé `inverse` (alias `reverse`).
 
@@ -361,15 +366,15 @@ afficher(contenu)
 
 ## 8. Méthodes des types natifs
 
-**Listes** : `ajouter` (`append`), `ajouter_tout` (`extend`), `inserer` (`insert`), `retirer` (`pop`), `supprimer` (`remove`), `vider` (`clear`), `trier` (`sort`), `inverser` (`reverse`), `indice` (`index`), `compter` (`count`), `copier` (`copy`).
+**Listes** : `ajouter` (`append`), `etendre` (`extend`, alias `ajouter_tout`), `inserer` (`insert`), `retirer` (`remove`), `extraire` (`pop`), `vider` (`clear`), `trier` (`sort`), `inverser` (`reverse`), `indice` (`index`), `compter` (`count`), `copier` (`copy`).
 
-**Chaînes** : `majuscule` (`upper`), `minuscule` (`lower`), `capitaliser` (`capitalize`), `titre` (`title`), `nettoyer` (`strip`), `decouper` (`split`), `joindre` (`join`), `remplacer` (`replace`), `trouver` (`find`), `commence_par` (`startswith`), `finit_par` (`endswith`), `formater` (`format`), `est_numerique` (`isdigit`), `est_alpha` (`isalpha`), `compter` (`count`), `centrer` (`center`), `justifier_a_gauche` (`ljust`), `justifier_a_droite` (`rjust`), `encoder` (`encode`).
+**Chaînes** : `majuscule` (`upper`), `minuscule` (`lower`), `capitaliser` (`capitalize`), `titrer` (`title`, alias `titre`), `remplacer` (`replace`), `diviser` (`split`, alias `decouper`), `joindre` (`join`), `supprimer_espaces` (`strip`, alias `nettoyer`), `commencer_par` (`startswith`, alias `commence_par`), `finir_par` (`endswith`, alias `finit_par`), `trouver` (`find`), `compter` (`count`), `indice` (`index`), `est_alpha` (`isalpha`), `est_digit` (`isdigit`), `est_alphanum` (`isalnum`), `est_espace` (`isspace`), `est_majuscule` (`isupper`), `est_minuscule` (`islower`), `est_numerique` (`isnumeric`), `centrer` (`center`), `aligner_gauche` (`ljust`, alias `justifier_a_gauche`), `aligner_droite` (`rjust`, alias `justifier_a_droite`), `encoder` (`encode`). Il n'y a pas de méthode `formater`/`format` : utilisez les f-strings.
 
-**Dictionnaires** : `obtenir` (`get`), `cles` (`keys`), `valeurs` (`values`), `elements` (`items`), `mettre_a_jour` (`update`), `retirer` (`pop`), `vide`/`clear`, `copier` (`copy`), `defini` (`setdefault`).
+**Dictionnaires** : `obtenir` (`get`), `cles` (`keys`), `valeurs` (`values`), `elements` (`items`), `mettre_a_jour` (`update`), `extraire` (`pop`, alias `retirer`), `vider` (`clear`), `copier` (`copy`), `definir_defaut` (`setdefault`, alias `defini`).
 
-**Ensembles** : `ajouter` (`add`), `retirer` (`discard`/`remove`), `union`, `intersection`, `difference`, `vider` (`clear`), `copier` (`copy`).
+**Ensembles** : `ajouter` (`add`), `retirer` (`remove`), `union`, `intersection`, `difference`, `vider` (`clear`), `copier` (`copy`).
 
-**Fichiers** : `lire` (`read`), `lire_ligne` (`readline`), `lire_lignes` (`readlines`), `ecrire` (`write`), `ecrire_lignes` (`writelines`), `fermer` (`close`).
+**Fichiers** : `lire` (`read`), `lire_ligne` (`readline`), `ecrire` (`write`), `fermer` (`close`). Modes de `ouvrir` : `"r"` (lecture), `"w"` (écriture), `"a"` (ajout). Il n'y a ni bloc `avec`/`with`, ni méthodes `lire_lignes`/`ecrire_lignes` : écrivez `f = ouvrir(...)`, puis `f.fermer()`.
 
 ---
 
@@ -377,16 +382,18 @@ afficher(contenu)
 
 | Frython | Alias anglais | Contenu principal |
 |---|---|---|
-| `mathematiques` | `math` | `pi`, `e`, `racine` (`sqrt`), `cos`, `sin`, `tan`, `log`, `log10`, `exp`, `plancher` (`floor`), `plafond` (`ceil`), `factorielle`, `pgcd` (`gcd`), `hypot`, `arrondir`… |
-| `aleatoire` | `random` | `graine` (`seed`), `entier` (`randint`), `choix` (`choice`), `melanger` (`shuffle`), `aleatoire` (`random`), `uniforme` (`uniform`) |
-| `temps` | `time` | `heure` (`time`), `dormir` (`sleep`), `chronometre` (`perf_counter`) |
-| `systeme` | `sys` | `arguments` (`argv`), `sortie` (`exit`), `version`, `plateforme` (`platform`), `chemin` (`path`) |
+| `mathematiques` (ou `mathématiques`) | `math` | constantes `pi`, `e`, `tau`, `inf`, `nan` ; fonctions `racine_carree` (alias `racine`, `sqrt`), `cos`/`cosinus`, `sin`/`sinus`, `tan`/`tangente`, `acos`/`arc_cosinus`, `asin`/`arc_sinus`, `atan`/`arc_tangente`, `atan2`, `log`/`logarithme` (base optionnelle), `log10`, `exp`/`exponentielle`, `plancher` (`floor`), `plafond` (`ceil`), `puissance` (`pow`), `hypot`, `fabs` (`valeur_absolue`, `absolu`) |
+| `aleatoire` (ou `aléatoire`) | `random` | `graine` (`seed`), `entier` (`randint`), `choisir` (`choice`, alias `choix`), `melanger` (`shuffle`), `aleatoire` (`random`), `uniforme` (`uniform`) |
+| `temps` | `time` | `temps` (`time`), `dormir` (`sleep`), `chrono` (`perf_counter`) |
+| `systeme` (ou `système`) | `sys` | `arguments` (`argv`), `sortie` (`exit`, `sortir`) |
+
+Seuls ces quatre modules existent : `functools`, `os`, `json`, etc. ne sont pas disponibles. Il n'y a pas de `factorielle`, `pgcd` dans `mathematiques` (utilisez `arrondir` global ou `**`/`//`).
 
 ```python
 importer mathematiques comme math
-afficher(math.racine(16), math.pi)
+afficher(math.racine_carree(16), math.pi)
 
-depuis aleatoire importer entier
+de aleatoire importer entier
 afficher(entier(1, 6))
 ```
 
@@ -437,9 +444,9 @@ grille = [(x, y) pour x dans intervalle(3) pour y dans intervalle(3)]
 
 - Les compréhensions de liste, d'ensemble et de dictionnaire sont prises en charge.
 - La syntaxe génératrice `(x pour x dans ...)` et les appels `f(x pour x dans ...)` sont acceptés et évalués comme des listes (pas de générateurs paresseux).
-- `rendement` (yield) n'est pas pris en charge et produit une erreur explicite.
+- `rendement` (yield), `avec` (with), `asynchrone`/`attendre` (async/await) ne sont pas pris en charge et produisent une erreur explicite.
 - L'opérateur `non dans` (`not in`) est accepté.
-- `aucun` est l'équivalent français de `any` (négation de « aucun ») ; `certains` est un alias.
+- `certains` (alias `any`) est vrai si au moins un élément est vrai ; `aucun` est vrai si aucun élément n'est vrai (négation de `certains`).
 
 ---
 
@@ -524,16 +531,16 @@ Frython est conçu pour être facile à apprendre et à générer par les modèl
 | `class` / `self` | `classe` / `soi` |
 | `True` / `False` / `None` | `Vrai` / `Faux` / `Rien` |
 | `and` / `or` / `not` | `et` / `ou` / `non` |
-| `try` / `except` / `finally` / `raise` | `essayer` / `sauf` / `finalement` / `lever` |
-| `assert` / `import` / `from … import` / `as` | `affirmer` / `importer` / `depuis … importer` / `comme` |
+| `try` / `except` / `finally` / `raise` | `essayer` / `sauf` / `enfin` (ou `finalement`) / `lever` |
+| `assert` / `import` / `from … import` / `as` | `affirmer` / `importer` / `de … importer` (ou `depuis`) / `comme` |
 | `print` / `len` / `range` / `input` | `afficher` / `longueur` / `intervalle` / `saisir` |
 | `list` / `dict` / `set` / `str` / `int` / `float` | `liste` / `dictionnaire` / `ensemble` / `chaine` / `entier` / `decimal` |
 | `sum` / `min` / `max` / `sorted` / `reversed` | `somme` / `minimum` / `maximum` / `trier` / `inverser` |
 | `enumerate` / `zip` / `map` / `filter` | `enumerer` / `zipper` / `mapper` / `filtrer` |
-| `any` / `all` / `abs` / `round` / `open` | `certains` / `tous` / `absolu` / `arrondir` / `ouvrir` |
-| `list.append` / `list.sort` / `list.pop` | `ajouter` / `trier` / `retirer` |
-| `str.upper` / `str.lower` / `str.strip` / `str.split` / `str.join` | `majuscule` / `minuscule` / `nettoyer` / `decouper` / `joindre` |
-| `dict.get` / `dict.keys` / `dict.values` / `dict.items` | `obtenir` / `cles` / `valeurs` / `elements` |
+| `any` / `all` / `abs` / `round` / `open` | `certains` (alias `any`) / `aucun` (négation de `any`) / `tous` / `absolu` / `arrondir` / `ouvrir` |
+| `list.append` / `list.sort` / `list.pop` / `list.remove` / `list.extend` | `ajouter` / `trier` / `extraire` / `retirer` / `etendre` (ou `ajouter_tout`) |
+| `str.upper` / `str.lower` / `str.strip` / `str.split` / `str.join` | `majuscule` / `minuscule` / `supprimer_espaces` (ou `nettoyer`) / `diviser` (ou `decouper`) / `joindre` |
+| `dict.get` / `dict.keys` / `dict.values` / `dict.items` / `dict.pop` / `dict.setdefault` | `obtenir` / `cles` / `valeurs` / `elements` / `extraire` / `definir_defaut` |
 | `math` / `random` / `time` / `sys` | `mathematiques` / `aleatoire` / `temps` / `systeme` |
 | `ValueError` / `TypeError` / `NameError` / `IndexError` / `KeyError` | `ErreurValeur` / `ErreurType` / `ErreurNom` / `ErreurIndex` / `ErreurCle` |
 | `sorted(x, reverse=True)` / `print(x, end="")` | `trier(x, inverse=Vrai)` / `afficher(x, fin="")` |
@@ -575,7 +582,7 @@ La syntaxe est celle de Python ; les alias anglais (`def`, `print`, `range`, `fo
 `mathematiques`/`math`, `aleatoire`/`random`, `temps`/`time`, `systeme`/`sys`. Les bibliothèques tierces Python ne sont pas chargeables (le binaire n'embarque pas Python).
 
 **Quelles fonctionnalités ne sont pas prises en charge ?**
-`rendement` (yield), les générateurs paresseux, `eval`/`exec`, `avec` (with) comme mot-clé (utilisez `ouvrir`/`fermer`), et l'import de paquets Python externes.
+`rendement` (yield), les générateurs paresseux, `eval`/`exec`, `avec` (with), `asynchrone`/`attendre` (async/await), la méthode `formater`/`format`, et l'import de paquets Python externes (seuls `mathematiques`/`math`, `aleatoire`/`random`, `temps`/`time`, `systeme`/`sys` existent). Utilisez `ouvrir`/`fermer` et les f-strings.
 
 **Les IA peuvent-elles écrire du Frython ?**
 Oui : fournissez `llms.txt` ou `llms-full.txt` à votre assistant. Le code Frython est du Python avec la table de traduction français ci-dessus.
