@@ -1462,7 +1462,7 @@ impl Interpreter {
                 b.closed = true;
                 Ok(Value::None)
             }
-            "lignes" | "lines" => {
+            "lire_lignes" | "lignes" | "lines" => {
                 let b = f.borrow();
                 if b.closed {
                     return self.err("ErreurValeur", "lecture sur un fichier fermé");
