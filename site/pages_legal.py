@@ -111,7 +111,7 @@ def build_404_and_redirects():
     <div class="feature-grid">
       <a class="spotlight-card" href="docs/" style="text-decoration:none"><div class="feature-icon">{icon('book', 20)}</div><h3>Documentation</h3><p>Toute la référence Frython {VERSION} : syntaxe, modules natifs, paquets, CLI et architecture.</p></a>
       <a class="spotlight-card" href="blog/" style="text-decoration:none"><div class="feature-icon">{icon('file', 20)}</div><h3>Blog &amp; changelog</h3><p>Notes de version, articles d'ingénierie et tutoriels pour prendre Frython en main.</p></a>
-      <a class="spotlight-card" href="community/" style="text-decoration:none"><div class="feature-icon">{icon('users', 20)}</div><h3>Communauté</h3><p>Issues GitHub, contribution, gouvernance et canaux officiels réellement disponibles.</p></a>
+      <a class="spotlight-card" href="community/" style="text-decoration:none"><div class="feature-icon">{icon('users', 20)}</div><h3>Communauté</h3><p>Issues et Discussions GitHub, contribution, gouvernance et GitHub Sponsors.</p></a>
     </div>
   </div>
 </section>"""
