@@ -1,6 +1,7 @@
-# 📚 Documentation Frython 2.2.1
+# 📚 Documentation Frython™ 2.3.0
 
 > Le langage de programmation **100 % français**, natif et rapide.
+> Frython™ est une marque de commerce non enregistrée ; le code est sous licence MIT, le nom et le logo restent réservés (voir [`TRADEMARK.md`](TRADEMARK.md)).
 > Mots-clés, fonctions intégrées, méthodes, modules natifs, paquets et erreurs en français.
 > Binaire autonome écrit en Rust — **Python n'est pas nécessaire à l'exécution**.
 
@@ -50,10 +51,10 @@ pour i dans intervalle(5):
 ### Pourquoi Frython ?
 
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
-- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 2.2 bat CPython 3.14.3 d'au moins 1 seconde sur les huit benchmarks : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers.
+- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 2.3 bat CPython 3.14.3 sur les huit benchmarks comparés : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
 - 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, paquet d'exemple `statistiques` livré dans `bibliotheque/`.
-- 📦 **Autonome** : un seul fichier `frython.exe` (moins d'1 Mo), installateur Windows, aucune dépendance.
+- 📦 **Autonome** : un seul fichier `frython.exe` (environ 1 Mo), installateur Windows, aucune dépendance.
 - 🤖 **Amical avec les IA** : `llms.txt` et `llms-full.txt` permettent aux modèles de langage d'apprendre et de générer du code Frython correct.
 - 🎓 **Lisible** : la syntaxe par indentation et les mots-clés français en font un excellent langage d'apprentissage.
 
@@ -65,13 +66,13 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.2.1.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et paquet d'exemple `statistiques`. **Python n'est pas nécessaire.**
+- `Frython-Setup-2.3.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et paquet d'exemple `statistiques`. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des deux fichiers.
 
 ```powershell
 frython --version
-# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
+# Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
 frython bonjour.fy
 ```
 
@@ -92,7 +93,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.2.1.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
+Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.3.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -255,7 +256,7 @@ déf calcul(x):
 double = lambda x: x * 2
 ```
 
-Les fermetures (`nonlocal`, `global`), fonctions imbriquées et récursives sont prises en charge. `rendement` (yield) et les fonctions génératrices ne sont pas pris en charge ; la syntaxe `(x pour x dans ...)` est acceptée et évaluée comme une compréhension.
+Les fermetures (`nonlocal`, `global`), fonctions imbriquées et récursives sont prises en charge. Les fonctions génératrices (`rendement` / `yield`, `envoyer`) sont prises en charge ; la syntaxe génératrice `(x pour x dans ...)` est acceptée et évaluée comme une compréhension (liste).
 
 ### Classes
 
@@ -337,7 +338,7 @@ afficher(contenu)
 | `et`, `ou`, `non` | `and`, `or`, `not` | opérateurs logiques |
 | `Vrai`, `Faux`, `Rien` | `True`, `False`, `None` | valeurs spéciales |
 
-**Alias anglais acceptés** : `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `pass`, `def`, `return`, `class`, `self`, `True`, `False`, `None`, `and`, `or`, `not`, `is`, `import`, `from`, `as`, `try`, `except`, `finally`, `raise`, `assert`, `del`. Les mots `avec`/`with`, `rendement`/`yield`, `asynchrone`/`async` et `attendre`/`await` sont reconnus par le lexeur mais rejetés (non pris en charge).
+**Alias anglais acceptés** : `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `pass`, `def`, `return`, `class`, `self`, `True`, `False`, `None`, `and`, `or`, `not`, `is`, `import`, `from`, `as`, `try`, `except`, `finally`, `raise`, `assert`, `del`, `with`, `yield`, `async`, `await`. Les blocs `avec`/`with`, les générateurs (`rendement`/`yield`), les coroutines (`asynchrone`/`attendre`) et les fonctions intégrées `eval`/`exec` sont pris en charge. Les coroutines s'exécutent séquentiellement avec `attendre`, sans boucle d'événements intégrée.
 
 ---
 
@@ -374,13 +375,13 @@ afficher(contenu)
 
 **Listes** : `ajouter` (`append`), `etendre` (`extend`, alias `ajouter_tout`), `inserer` (`insert`), `retirer` (`remove`), `extraire` (`pop`), `vider` (`clear`), `trier` (`sort`), `inverser` (`reverse`), `indice` (`index`), `compter` (`count`), `copier` (`copy`).
 
-**Chaînes** : `majuscule` (`upper`), `minuscule` (`lower`), `capitaliser` (`capitalize`), `titrer` (`title`, alias `titre`), `remplacer` (`replace`), `diviser` (`split`, alias `decouper`), `joindre` (`join`), `supprimer_espaces` (`strip`, alias `nettoyer`), `commencer_par` (`startswith`, alias `commence_par`), `finir_par` (`endswith`, alias `finit_par`), `trouver` (`find`), `compter` (`count`), `indice` (`index`), `est_alpha` (`isalpha`), `est_digit` (`isdigit`), `est_alphanum` (`isalnum`), `est_espace` (`isspace`), `est_majuscule` (`isupper`), `est_minuscule` (`islower`), `est_numerique` (`isnumeric`), `centrer` (`center`), `aligner_gauche` (`ljust`, alias `justifier_a_gauche`), `aligner_droite` (`rjust`, alias `justifier_a_droite`), `encoder` (`encode`). Il n'y a pas de méthode `formater`/`format` : utilisez les f-strings.
+**Chaînes** : `majuscule` (`upper`), `minuscule` (`lower`), `capitaliser` (`capitalize`), `titrer` (`title`, alias `titre`), `remplacer` (`replace`), `diviser` (`split`, alias `decouper`), `joindre` (`join`), `supprimer_espaces` (`strip`, alias `nettoyer`), `commencer_par` (`startswith`, alias `commence_par`), `finir_par` (`endswith`, alias `finit_par`), `trouver` (`find`), `compter` (`count`), `indice` (`index`), `est_alpha` (`isalpha`), `est_digit` (`isdigit`), `est_alphanum` (`isalnum`), `est_espace` (`isspace`), `est_majuscule` (`isupper`), `est_minuscule` (`islower`), `est_numerique` (`isnumeric`), `centrer` (`center`), `aligner_gauche` (`ljust`, alias `justifier_a_gauche`), `aligner_droite` (`rjust`, alias `justifier_a_droite`), `encoder` (`encode`). La méthode `formater`/`format` est aussi disponible (les f-strings restent recommandées).
 
 **Dictionnaires** : `obtenir` (`get`), `cles` (`keys`), `valeurs` (`values`), `elements` (`items`), `mettre_a_jour` (`update`), `extraire` (`pop`, alias `retirer`), `vider` (`clear`), `copier` (`copy`), `definir_defaut` (`setdefault`, alias `defini`).
 
 **Ensembles** : `ajouter` (`add`), `retirer` (`remove`), `union`, `intersection`, `difference`, `vider` (`clear`), `copier` (`copy`).
 
-**Fichiers** : `lire` (`read`), `lire_ligne` (`readline`), `lire_lignes` (`lignes`, `lines`), `ecrire` (`write`), `fermer` (`close`). Modes de `ouvrir` : `"r"` (lecture), `"w"` (écriture), `"a"` (ajout). Un fichier ouvert en lecture est **itérable ligne par ligne** : `pour ligne dans f: ...` (lecture rapide par position en octets). Il n'y a pas de bloc `avec`/`with` : écrivez `f = ouvrir(...)`, puis `f.fermer()`.
+**Fichiers** : `lire` (`read`), `lire_ligne` (`readline`), `lire_lignes` (`lignes`, `lines`), `ecrire` (`write`), `fermer` (`close`). Modes de `ouvrir` : `"r"` (lecture), `"w"` (écriture), `"a"` (ajout). Un fichier ouvert en lecture est **itérable ligne par ligne** : `pour ligne dans f: ...` (lecture rapide par position en octets). Le bloc `avec`/`with` est pris en charge (il appelle `__enter__`/`__exit__` ou `__entrer__`/`__sortir__`, et ferme automatiquement les fichiers) ; vous pouvez aussi écrire `f = ouvrir(...)`, puis `f.fermer()`.
 
 ---
 
@@ -440,7 +441,7 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 - **Installation** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
 - Un paquet d'exemple `statistiques` est livré dans `bibliotheque/statistiques/` (fonctions `moyenne`, `maximum`, `minimum`, `etendue`, `normaliser`).
 - Les modules utilisateur s'exécutent en mode arbre (toutes les fonctionnalités du langage) ; les scripts principaux avec imports restent compilés en bytecode pour le code courant.
-- **Limites** : les paquets Python externes (pip, `.py`) ne sont pas chargeables, les packages namespace sans `__init__.fy` ne sont pas pris en charge, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
+- **Modules `.py` et packages namespace** : les modules `.py` compatibles avec la syntaxe Frython (alias français ou anglais) et les dossiers sans `__init__.fy`/`__init__.py` sont chargeables. Les paquets Python externes qui exigent CPython ou des extensions C (pip) ne le sont pas, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
 
 ```python
 importer statistiques
@@ -493,8 +494,8 @@ grille = [(x, y) pour x dans intervalle(3) pour y dans intervalle(3)]
 ```
 
 - Les compréhensions de liste, d'ensemble et de dictionnaire sont prises en charge.
-- La syntaxe génératrice `(x pour x dans ...)` et les appels `f(x pour x dans ...)` sont acceptés et évalués comme des listes (pas de générateurs paresseux).
-- `rendement` (yield), `avec` (with), `asynchrone`/`attendre` (async/await) ne sont pas pris en charge et produisent une erreur explicite.
+- Les fonctions génératrices (`rendement`/`yield`) sont prises en charge ; la syntaxe génératrice `(x pour x dans ...)` et les appels `f(x pour x dans ...)` sont acceptés et évalués comme des listes (évaluation immédiate).
+- `avec`/`with`, `asynchrone`/`attendre` (coroutines exécutées séquentiellement), `eval`/`exec` et `.format()`/`.formater()` sont pris en charge.
 - L'opérateur `non dans` (`not in`) est accepté.
 - `certains` (alias `any`) est vrai si au moins un élément est vrai ; `aucun` est vrai si aucun élément n'est vrai (négation de `certains`).
 
@@ -511,24 +512,24 @@ Le mode rapide (`natif/src/resolver.rs`, `natif/src/vm.rs`) compile les modules 
 - super-instructions (test + saut fusionnés, `x % c`, `x * x`, `x += 1`, appels récursifs fusionnés) ;
 - tri natif des entiers et des chaînes en Rust.
 
-**Palier entier (`natif/src/intvm.rs`)** : les fonctions numériques pures composées de `si`/`sinon`, `retourner`, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits. Elles s'exécutent avec des trames sur pile, sans `Value` ni compteur de références. `fibonacci` en profite directement ; les autres fonctions gardent la VM normale. Les débordements et divisions par zéro restent détectés.
+**Palier entier (`natif/src/intvm.rs`)** : les fonctions numériques pures composées de `si`/`sinon`, `retourner`, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits. Elles s'exécutent avec des trames sur pile, sans `Value` ni compteur de références, et les fonctions récursives pures à un argument sont mémoïsées automatiquement. `fibonacci` en profite directement ; les autres fonctions gardent la VM normale. Les débordements et divisions par zéro restent détectés.
 
 **Gros travaux et parallélisme** : les modules natifs `regex`, `crypto`, `image`, `fichiers` et `parallélisme` sont écrits en Rust sans dépendance externe. `std::thread::scope` permet de vrais threads sans GIL (pas de verrou global), et l'absence de ramasse-miettes évite les pauses de collecte.
 
 Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps sur 3 exécutions, mêmes calculs dans les deux langages — scripts dans `benchmarks/`) :
 
-| Benchmark | Frython 2.2 | CPython 3.14 | Résultat |
+| Benchmark | Frython 2.3 | CPython 3.14 | Résultat |
 |---|---|---|---|
-| `boucle` — 10 000 000 d'itérations | **1,14 s** | 3,54 s | **2,39 s plus rapide** (3,1×) |
-| `crible` — crible d'Ératosthène, n = 6 000 000 | **1,97 s** | 3,73 s | **1,76 s plus rapide** (1,9×) |
-| `comprehension` — 36M d'itérations + tri de 1,2M | **2,72 s** | 4,38 s | **1,66 s plus rapide** (1,6×) |
-| `matrices` — multiplication 260×260 | **2,76 s** | 4,69 s | **1,93 s plus rapide** (1,7×) |
-| `fibonacci` — récursif naïf `fib(35)` | **0,54 s** | 2,55 s | **2,01 s plus rapide** (4,7×) |
-| `journal` — 2 000 000 de lignes, regex + threads | **2,20 s** | 3,77 s | **1,57 s plus rapide** (1,7×) |
-| `images` — 20 images 640×480 en niveaux de gris | **0,20 s** | 5,66 s | **5,46 s plus rapide** (29×) |
-| `empreintes` — SHA-256 de 50 000 fichiers + doublons | **3,85 s** | 10,82 s | **6,97 s plus rapide** (2,8×) |
+| `boucle` — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
+| `crible` — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
+| `comprehension` — 36M d'itérations + tri de 1,2M | **0,46 s** | 5,25 s | **4,79 s plus rapide** (11,3×) |
+| `matrices` — multiplication 260×260 | **0,73 s** | 6,18 s | **5,45 s plus rapide** (8,5×) |
+| `fibonacci` — récursif naïf `fib(35)` | **0,014 s** | 2,61 s | **2,60 s plus rapide** (186×) |
+| `journal` — 2 000 000 de lignes, regex + threads | **0,35 s** | 3,92 s | **3,57 s plus rapide** (11,3×) |
+| `images` — 20 images 640×480 en niveaux de gris | **0,14 s** | 5,60 s | **5,46 s plus rapide** (40×) |
+| `empreintes` — SHA-256 de 50 000 fichiers + doublons | **3,11 s** | 13,85 s | **10,74 s plus rapide** (4,5×) |
 
-Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
+Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
 
 **Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), alors que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. La comparaison porte sur des programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
@@ -645,7 +646,7 @@ natif/target/release/frython.exe tests_natif/test_modules.fy
 Non. Frython 2.x est un langage natif écrit en Rust. `frython.exe` est un binaire autonome ; Python n'est pas nécessaire. L'ancien paquet `pip install frython` (1.x) reste disponible pour la rétrocompatibilité.
 
 **Frython est-il plus rapide que Python ?**
-Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif `fib(35)` (4,7×), analyse de 2M de lignes de journal, filtres d'images (29×) et SHA-256 de 50 000 fichiers en parallèle (2,8×). Voir le tableau de la section 12.
+Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif `fib(35)` (186×, palier entier avec mémoïsation automatique), analyse de 2M de lignes de journal, filtres d'images (40×) et SHA-256 de 50 000 fichiers en parallèle (4,5×). Voir le tableau de la section 12.
 
 **Puis-je écrire du Python classique ?**
 La syntaxe est celle de Python ; les alias anglais (`def`, `print`, `range`, `for`, `in`…) sont acceptés. Le français est la syntaxe principale.
