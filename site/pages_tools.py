@@ -41,7 +41,7 @@ def build_docs():
       </div>
       <header class="doc-intro">
         <div class="eyebrow">Documentation · version {VERSION}</div>
-        <h1>Référence Frython</h1>
+        <h1>Référence Frython™</h1>
         <p class="lead">Tout le langage, la bibliothèque standard, les modules natifs Rust, les paquets <code>.fy</code> et la ligne de commande — la référence exacte de Frython {VERSION}, sans fonctionnalité inventée.</p>
         <div class="page-hero-meta">
           <span class="badge badge-success">Stable {VERSION}</span>
@@ -67,21 +67,21 @@ def build_docs():
     jsonld = {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        "headline": "Documentation Frython " + VERSION,
-        "description": "Référence complète du langage Frython : syntaxe, fonctions intégrées, méthodes, modules natifs, paquets, erreurs, architecture et benchmarks.",
+        "headline": "Documentation Frython™ " + VERSION,
+        "description": "Référence complète du langage Frython™ : syntaxe, fonctions intégrées, méthodes, modules natifs, paquets, erreurs, architecture et benchmarks.",
         "inLanguage": "fr-FR",
         "url": SITE + "docs/",
         "author": {"@type": "Person", "name": "Arthur Godart"},
         "about": {"@type": "SoftwareApplication", "name": "Frython", "softwareVersion": VERSION},
     }
     page = layout(
-        title=f"Documentation Frython {VERSION} — référence du langage, des modules et du CLI",
-        desc="Référence complète de Frython 2.2.1 : syntaxe française, types, fonctions, classes, exceptions, modules natifs regex/empreintes/fichiers/image/parallélisme, paquets .fy, CLI, erreurs, architecture et benchmarks.",
+        title=f"Documentation Frython™ {VERSION} — référence du langage, des modules et du CLI",
+        desc=f"Référence complète de Frython™ {VERSION} : syntaxe française, types, fonctions, classes, exceptions, modules natifs regex/empreintes/fichiers/image/parallélisme, paquets .fy, CLI, erreurs, architecture et benchmarks.",
         path="docs/", rel="../", active="docs", body=body, jsonld=jsonld,
     )
     write("docs/index.html", page)
 
-    add("docs", "Documentation", "Référence Frython 2.2.1", "Langage, bibliothèque standard, modules natifs Rust, paquets .fy, CLI, erreurs et architecture.", "docs/", body="documentation référence langage frython 2.2.1", tags="docs documentation référence")
+    add("docs", "Documentation", "Référence Frython 2.3.0", "Langage, bibliothèque standard, modules natifs Rust, paquets .fy, CLI, erreurs et architecture.", "docs/", body="documentation référence langage frython 2.3.0", tags="docs documentation référence")
     for s in SECTIONS:
         add("docs", "Documentation › " + s["toc"], s["title"], excerpt(s["html"], 155), "docs/#" + s["id"], body=strip_html(s["html"]), tags="docs " + s["toc"])
 
@@ -178,8 +178,8 @@ def build_playground():
         "description": "Éditeur Frython en ligne : sous-ensemble du langage exécuté localement dans le navigateur.",
     }
     page = layout(
-        title="Playground Frython — essayer le langage dans le navigateur",
-        desc="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).",
+        title="Playground Frython™ — essayer le langage dans le navigateur",
+        desc="Éditeur Frython™ en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).",
         path="playground/", rel="../", active="playground", body=body, jsonld=jsonld,
         page_js='<script src="{rel}assets/js/playground.js?v=' + asset_rev("assets/js/playground.js") + '" defer></script>',
     )
