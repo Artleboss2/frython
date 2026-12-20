@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground Frython — essayer le langage dans le navigateur</title>
+<meta name="description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://artleboss2.github.io/frython/playground/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frython">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Playground Frython — essayer le langage dans le navigateur">
+<meta property="og:description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<meta property="og:url" content="https://artleboss2.github.io/frython/playground/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playground Frython — essayer le langage dans le navigateur">
+<meta name="twitter:description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=fdaad5f5">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Playground Frython","url":"https://artleboss2.github.io/frython/playground/","applicationCategory":"DeveloperApplication","operatingSystem":"Tout navigateur moderne","inLanguage":"fr-FR","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Éditeur Frython en ligne : sous-ensemble du langage exécuté localement dans le navigateur."}</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../" aria-label="Frython — accueil">
+      <img src="../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../docs/">Docs</a><a href="../playground/" class="is-current" aria-current="page">Playground</a><a href="../packages/">Packages</a><a href="../blog/">Blog</a><a href="../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<div class="playground-page">
+  <div class="container-wide">
+    <div class="playground-head">
+      <div>
+        <div class="eyebrow">Éditeur en ligne</div>
+        <h1>Playground Frython</h1>
+        <p>Écrivez et exécutez un sous-ensemble du langage directement dans votre navigateur. Aucun code n'est envoyé à un serveur ; pour le compilateur complet et les modules natifs, installez <code>frython.exe</code>.</p>
+      </div>
+      <div class="page-hero-meta">
+        <span class="badge badge-success">Exécution locale</span>
+        <span class="badge">Sous-ensemble 2.2.1</span>
+      </div>
+    </div>
+
+    <div class="playground-shell">
+      <div class="pg-toolbar">
+        <select class="pg-select" id="pg-example" aria-label="Choisir un exemple"></select>
+        <select class="pg-select" id="pg-version" aria-label="Choisir une version">
+          <option value="stable">Stable 2.2.1</option>
+          <option value="nightly">Nightly (bientôt)</option>
+        </select>
+        <span class="pg-toolbar-spacer"></span>
+        <span class="pg-hint">Ctrl + Entrée pour exécuter</span>
+        <button class="btn btn-secondary btn-sm" type="button" id="pg-format"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-2.4z"/></svg> Formater</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="pg-share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 5.5-5.5"/></svg> Partager</button>
+        <button class="btn btn-primary btn-sm magnetic" type="button" id="pg-run"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg> Exécuter</button>
+      </div>
+      <div class="pg-ide" id="pg-ide">
+        <div class="pg-editor-wrap">
+          <div class="pg-gutter" id="pg-gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+          <textarea class="pg-editor" id="pg-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Éditeur de code Frython" placeholder="# Écrivez votre code Frython ici…"># Bonjour depuis le navigateur
+prenom = &quot;Frython&quot;
+age = 3
+
+afficher(f&quot;Bonjour {prenom} !&quot;)
+afficher(&quot;Langage natif en Rust, sans Python à l&#x27;exécution.&quot;)
+
+si age &gt;= 2:
+    afficher(&quot;Modules natifs et paquets disponibles.&quot;)
+</textarea>
+        </div>
+        <div class="pg-resizer" id="pg-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Redimensionner l'éditeur et la console" title="Glisser ou utiliser les flèches pour redimensionner"></div>
+        <div class="pg-console">
+          <div class="pg-console-head">
+            <strong>Console</strong>
+            <span class="pg-time" id="pg-time"></span>
+            <button type="button" id="pg-clear">Effacer</button>
+          </div>
+          <pre class="pg-output" id="pg-output" aria-live="polite" tabindex="0"></pre>
+        </div>
+      </div>
+      <div class="pg-status">
+        <div class="pg-status-left">
+          <span id="pg-status-text">Prêt</span>
+          <span id="pg-pos">Ln 1, Col 1</span>
+        </div>
+        <span>Mini-interpréteur JavaScript · sous-ensemble du langage</span>
+      </div>
+    </div>
+
+    <p class="playground-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><strong>Démonstration navigateur.</strong> Le Playground exécute un sous-ensemble de Frython (variables, conditions, boucles, fonctions, listes, f-strings, <code>regex</code>, <code>empreintes.sha256</code>, <code>parallelisme.nb_coeurs</code>). Les classes, exceptions, dictionnaires, ensembles, fichiers, images et threads ne sont pas disponibles ici : ils fonctionnent dans le vrai compilateur <code>frython.exe</code>. Le code de partage est encodé dans le fragment d'URL (#code=…), jamais envoyé au serveur.</span></p>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../assets/img/logo.png" alt="Frython" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v2.2.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../download/">Télécharger</a></li><li><a href="../playground/">Playground</a></li><li><a href="../packages/">Packages</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../docs/">Référence du langage</a></li><li><a href="../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../docs/#modules-natifs">Modules natifs</a></li><li><a href="../docs/#benchmarks">Benchmarks</a></li><li><a href="../llms.txt">llms.txt</a></li><li><a href="../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../community/">Rejoindre la communauté</a></li><li><a href="../community/#contribuer">Devenir contributeur</a></li><li><a href="../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../community/#gouvernance">Gouvernance</a></li><li><a href="../security/">Sécurité</a></li><li><a href="../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../community/#sponsors">Sponsors</a></li><li><a href="../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../legal/notice/">Mentions légales</a></li><li><a href="../legal/privacy/">Confidentialité</a></li><li><a href="../legal/cookies/">Cookies</a></li><li><a href="../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../legal/license/">Licence MIT</a></li><li><a href="../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython · Code source sous <a href="../legal/license/">licence MIT</a></span>
+      <div class="legal-links"><a href="../legal/notice/">Mentions légales</a><a href="../legal/privacy/">Confidentialité</a><a href="../legal/cookies/">Cookies</a><a href="../legal/terms/">Conditions d&#x27;utilisation</a><a href="../legal/license/">Licence</a><a href="../legal/trademarks/">Marques</a><a href="../security/">Sécurité</a><a href="../legal/code-of-conduct/">Code de conduite</a><a href="../legal/accessibility/">Accessibilité</a><a href="../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../legal/cookies/">politique de cookies</a> et <a href="../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../";</script>
+<script src="../assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="../assets/js/site.js?v=f08453b1" defer></script>
+<script src="../assets/js/playground.js?v=672d9782" defer></script>
+</body>
+</html>
