@@ -15,6 +15,7 @@ REPO = "https://github.com/Artleboss2/frython"
 ISSUES = REPO + "/issues"
 DISCUSSIONS = REPO + "/discussions"
 SPONSORS = "https://github.com/sponsors/Artleboss2"
+SPONSOR_BUTTON = '<iframe src="https://github.com/sponsors/Artleboss2/button" title="Sponsor Artleboss2" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>'
 RELEASES = REPO + "/releases"
 RELEASE_TAG = REPO + "/releases/tag/v" + VERSION
 DL_SETUP = RELEASE_TAG.replace("/tag/", "/download/") + "/Frython-Setup-" + VERSION + ".exe"
@@ -501,6 +502,10 @@ def footer(rel):
           <span class="badge">v{VERSION}</span>
         </div>
         <div class="footer-status"><span class="dot dot-pulse"></span> Vercel · en ligne</div>
+        <div class="footer-sponsor">
+          <span class="footer-sponsor-label">Soutenir Frython™</span>
+          <span class="sponsor-embed">{SPONSOR_BUTTON}</span>
+        </div>
       </div>
       {cols_html}
     </div>
