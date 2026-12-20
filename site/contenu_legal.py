@@ -53,7 +53,7 @@ PAGES.append(L(
     None,
     [
         S("editeur", "1. Éditeur du site", f"""
-<p>Le site officiel Frython, accessible à l'adresse <a href="https://artleboss2.github.io/frython/">artleboss2.github.io/frython/</a>, est édité dans le cadre du projet open source <strong>Frython</strong>.</p>
+<p>Le site officiel Frython, accessible à l'adresse <a href="https://frython.vercel.app/">frython.vercel.app</a> (miroir : <a href="https://artleboss2.github.io/frython/">artleboss2.github.io/frython/</a>), est édité dans le cadre du projet open source <strong>Frython</strong>.</p>
 <ul>
   <li><strong>Éditeur :</strong> Arthur Godart (pseudonyme GitHub : <a href="https://github.com/Artleboss2" target="_blank" rel="noopener">Artleboss2</a>), développeur et mainteneur du projet, agissant à titre personnel.</li>
   <li><strong>Forme juridique :</strong> aucun société, association ou fondation n'a été constituée à ce jour pour porter le projet. Frython est un projet open source individuel, publié sous licence MIT.</li>
@@ -64,11 +64,12 @@ PAGES.append(L(
 <p>Le nom de domaine <code>frython.dev</code> n'est pas exploité par le projet pour ce site. Toute adresse présentée comme officielle sur un autre domaine doit être vérifiée auprès du dépôt GitHub.</p>
 """),
         S("hebergement", "2. Hébergement", """
-<p>Le site est un ensemble de pages statiques hébergé par <strong>GitHub Pages</strong>, un service de GitHub, Inc. :</p>
+<p>Le site est un ensemble de pages statiques hébergé principalement par <strong>Vercel, Inc.</strong> et en miroir par <strong>GitHub Pages</strong>, un service de GitHub, Inc. :</p>
 <ul>
-  <li><strong>Hébergeur :</strong> GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</li>
-  <li><strong>Site de l'hébergeur :</strong> <a href="https://github.com" target="_blank" rel="noopener">github.com</a> — politique de confidentialité : <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>.</li>
-  <li><strong>Code source du site :</strong> le dossier <code>docs/</code> du dépôt <a href="{REPO}" target="_blank" rel="noopener">Artleboss2/frython</a>, servi par GitHub Pages depuis la branche <code>main</code>.</li>
+  <li><strong>Hébergeur principal :</strong> Vercel, Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</li>
+  <li><strong>Site de l'hébergeur principal :</strong> <a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a> — politique de confidentialité : <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel Privacy Policy</a>.</li>
+  <li><strong>Hébergeur miroir :</strong> GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — <a href="https://github.com" target="_blank" rel="noopener">github.com</a> — politique de confidentialité : <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>.</li>
+  <li><strong>Code source du site :</strong> le dossier <code>docs/</code> du dépôt <a href="{REPO}" target="_blank" rel="noopener">Artleboss2/frython</a>, servi depuis la branche <code>main</code> par Vercel et par GitHub Pages.</li>
 </ul>
 <p><strong>Registre de packages :</strong> aucun serveur de registre communautaire n'est en production à ce jour. Les binaires et sources du langage sont distribués via <a href="{RELEASES}" target="_blank" rel="noopener">GitHub Releases</a>, hébergé par GitHub, Inc. Lorsqu'un registre sera ouvert, la présente section identifiera précisément son hébergeur et les éventuels sous-traitants.</p>
 """.replace("{REPO}", REPO).replace("{RELEASES}", RELEASES)),
@@ -79,7 +80,7 @@ PAGES.append(L(
 """),
         S("responsabilite", "4. Responsabilité et liens externes", """
 <p>Les informations publiées sur ce site sont fournies à titre documentaire et peuvent évoluer sans préavis. Malgré le soin apporté à leur rédaction, l'éditeur ne peut garantir l'absence d'erreur, d'omission ou d'obsolescence, notamment concernant les mesures de performances qui dépendent de la machine et de la charge.</p>
-<p>Le site comporte des liens vers des ressources externes (GitHub, documentation Rust, GitHub Pages, etc.). L'éditeur n'exerce aucun contrôle sur ces contenus tiers et décline toute responsabilité quant à leur disponibilité, leur exactitude ou leur politique de confidentialité. L'ouverture d'un lien externe se fait sous la responsabilité de l'utilisateur.</p>
+<p>Le site comporte des liens vers des ressources externes (GitHub, documentation Rust, Vercel, GitHub Pages, etc.). L'éditeur n'exerce aucun contrôle sur ces contenus tiers et décline toute responsabilité quant à leur disponibilité, leur exactitude ou leur politique de confidentialité. L'ouverture d'un lien externe se fait sous la responsabilité de l'utilisateur.</p>
 <p>L'utilisation des binaires téléchargés et du code source s'effectue dans les conditions de la licence MIT, qui exclut toute garantie. Voir aussi les <a href="../terms/">conditions d'utilisation</a>.</p>
 """),
         S("contact-legal", "5. Contact légal", """
@@ -97,11 +98,11 @@ PAGES.append(L(
     "Politique de confidentialité",
     "Politique de confidentialité de Frython : données traitées, Playground exécuté dans le navigateur, stockage local, droits RGPD, Loi 25 et CCPA.",
     """<h2>Résumé en langage simple</h2>
-<p>Ce site est constitué de pages statiques. Nous n'avons ni compte utilisateur, ni base de données, ni outil d'analyse d'audience, ni newsletter, ni régie publicitaire. Le Playground exécute votre code <strong>dans votre navigateur</strong> : le code n'est envoyé à aucun serveur. Seules quelques préférences (code du Playground, système choisi) peuvent être enregistrées dans le <code>localStorage</code> de votre navigateur, et vous pouvez les effacer à tout moment. L'hébergeur GitHub Pages reçoit des journaux techniques (adresse IP, agent utilisateur) pour la sécurité et la livraison du site, selon sa propre politique.</p>""",
+<p>Ce site est constitué de pages statiques. Nous n'avons ni compte utilisateur, ni base de données, ni outil d'analyse d'audience, ni newsletter, ni régie publicitaire. Le Playground exécute votre code <strong>dans votre navigateur</strong> : le code n'est envoyé à aucun serveur. Seules quelques préférences (code du Playground, système choisi) peuvent être enregistrées dans le <code>localStorage</code> de votre navigateur, et vous pouvez les effacer à tout moment. Les hébergeurs Vercel et GitHub Pages reçoivent des journaux techniques (adresse IP, agent utilisateur) pour la sécurité et la livraison du site, selon leurs propres politiques.</p>""",
     [
         S("donnees", "1. Données collectées", f"""
 <h3>Site vitrine et documentation</h3>
-<p>Nous ne collectons aucune donnée personnelle via un formulaire, un compte ou un traceur. Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience. Comme tout site hébergé, l'hébergeur <strong>GitHub Pages</strong> peut journaliser automatiquement des données techniques (adresse IP, date et heure, page demandée, agent utilisateur, référent) pour assurer la sécurité, la prévention des abus et la disponibilité du service. Ces journaux relèvent de la politique de confidentialité de GitHub, Inc.</p>
+<p>Nous ne collectons aucune donnée personnelle via un formulaire, un compte ou un traceur. Le site ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience. Comme tout site hébergé, l'hébergeur principal <strong>Vercel, Inc.</strong> et l'hébergeur miroir <strong>GitHub Pages</strong> peuvent journaliser automatiquement des données techniques (adresse IP, date et heure, page demandée, agent utilisateur, référent) pour assurer la sécurité, la prévention des abus et la disponibilité du service. Ces journaux relèvent des politiques de confidentialité de Vercel, Inc. et de GitHub, Inc.</p>
 <p>Le compteur d'étoiles de la barre de navigation interroge l'API publique de GitHub (<code>api.github.com</code>) depuis votre navigateur ; cette requête transmet votre adresse IP à GitHub. Le résultat est mis en cache pour la session uniquement (<code>sessionStorage</code>).</p>
 <h3>Playground</h3>
 <p>Le Playground est une démonstration exécutée intégralement côté client par un interpréteur JavaScript. <strong>Le code que vous saisissez n'est jamais envoyé à un serveur Frython</strong> et n'est conservé dans aucune base de données. Les exemples et le code source du Playground sont téléchargés comme des fichiers statiques. Si la préférence locale est activée (par défaut), votre dernier code est enregistré dans le <code>localStorage</code> de votre navigateur sous la clé <code>frython_playground_code</code> ; il reste sur votre appareil jusqu'à ce que vous l'effaciez. Le bouton « Partager » encode le code dans le fragment d'URL (<code>#code=…</code>) : ce fragment n'est pas envoyé au serveur par le navigateur, mais il figure dans l'historique local et dans tout lien que vous copiez et transmettez vous-même.</p>
@@ -113,7 +114,7 @@ PAGES.append(L(
         S("finalites", "2. Finalités et bases légales", """
 <p>Lorsque des données sont traitées, les finalités et bases légales envisagées sont les suivantes :</p>
 """.replace("envisagées", "envisagées") + table(["Traitement", "Donnée", "Finalité", "Base légale"], [
-            ["Livraison et sécurité du site", "Journaux techniques (hébergeur GitHub)", "Disponibilité, sécurité, prévention des abus", "Intérêt légitime de l'hébergeur et du responsable de traitement"],
+            ["Livraison et sécurité du site", "Journaux techniques (hébergeurs Vercel et GitHub)", "Disponibilité, sécurité, prévention des abus", "Intérêt légitime de l'hébergeur et du responsable de traitement"],
             ["Préférences locales", "Code du Playground, système choisi, préférences", "Confort d'utilisation sur votre appareil", "Consentement (panneau de préférences) ; aucune donnée transmise"],
             ["Compteur d'étoiles GitHub", "Requête API publique", "Afficher le nombre d'étoiles du dépôt", "Intérêt légitime ; requête directe à GitHub, sans stockage côté Frython"],
             ["Futur registre de packages", "Compte, e-mail, journaux — non collectés aujourd'hui", "Publication de paquets, sécurité, prévention des abus", "À définir avant ouverture (contrat, intérêt légitime)"],
@@ -123,10 +124,11 @@ PAGES.append(L(
         S("sous-traitants", "3. Sous-traitants et transferts internationaux", """
 <p>Les prestataires techniques identifiés à ce jour sont limités à :</p>
 """ + table(["Prestataire", "Rôle", "Données concernées", "Garanties"], [
-            ["GitHub, Inc. (GitHub Pages et GitHub Releases)", "Hébergement des pages statiques, des sources et des binaires ; API publique des étoiles", "Journaux techniques, adresse IP, agent utilisateur", "GitHub General Privacy Statement et Data Protection Agreement ; transferts encadrés par les clauses contractuelles types de la Commission européenne"],
+            ["Vercel, Inc. (hébergement principal)", "Diffusion des pages statiques du site", "Journaux techniques, adresse IP, agent utilisateur", "Vercel Privacy Policy et Data Processing Addendum ; transferts vers les États-Unis encadrés par les clauses contractuelles types lorsqu'elles s'appliquent"],
+            ["GitHub, Inc. (GitHub Pages, miroir, et GitHub Releases)", "Hébergement miroir des pages statiques, des sources et des binaires ; API publique des étoiles", "Journaux techniques, adresse IP, agent utilisateur", "GitHub General Privacy Statement et Data Protection Agreement ; transferts encadrés par les clauses contractuelles types de la Commission européenne"],
             ["Aucun CDN, outil d'analyse, régie publicitaire ou service d'e-mailing", "—", "—", "—"],
         ]) + """
-<p>GitHub, Inc. est établi aux États-Unis. L'accès au site depuis l'Union européenne implique donc un transfert de données techniques vers les États-Unis, encadré par les engagements contractuels de GitHub (dont les clauses contractuelles types). Pour la Loi 25 (Québec) et le CCPA (Californie), GitHub agit comme fournisseur de services d'hébergement ; nous ne vendons aucune donnée au sens du CCPA.</p>
+<p>Vercel, Inc. et GitHub, Inc. sont établis aux États-Unis. L'accès au site depuis l'Union européenne implique donc un transfert de données techniques vers les États-Unis, encadré par les engagements contractuels de Vercel et de GitHub (dont les clauses contractuelles types lorsqu'elles s'appliquent). Pour la Loi 25 (Québec) et le CCPA (Californie), Vercel et GitHub agissent comme fournisseurs de services d'hébergement ; nous ne vendons aucune donnée au sens du CCPA.</p>
 """),
         S("conservation", "4. Durées de conservation", """
 <p>Frython ne conserve aucune donnée sur ses propres serveurs (il n'en exploite aucun). Les durées applicables sont :</p>
@@ -136,7 +138,7 @@ PAGES.append(L(
             ["<code>frython_playground_code</code>", "localStorage de votre navigateur", "Jusqu'à suppression (même procédure) — uniquement si les préférences locales sont activées"],
             ["<code>frython_stars</code>", "sessionStorage de votre navigateur", "Fin de l'onglet ou de la session de navigation"],
             ["Fragment d'URL <code>#code=…</code>", "Barre d'adresse et historique de votre navigateur", "Aussi longtemps que vous conservez le lien ou l'historique"],
-            ["Journaux techniques GitHub Pages", "Infrastructure de GitHub, Inc.", "Selon la politique de conservation de GitHub, hors du contrôle de Frython"],
+            ["Journaux techniques Vercel et GitHub Pages", "Infrastructure de Vercel, Inc. et de GitHub, Inc.", "Selon les politiques de conservation de Vercel et de GitHub, hors du contrôle de Frython"],
         ]) + """
 <p>Le code exécuté dans le Playground n'est pas conservé sur un serveur : il n'existe donc aucun délai de rétention serveur pour le Playground.</p>
 """),
@@ -147,7 +149,7 @@ PAGES.append(L(
 """.replace("{ISSUES}", ISSUES)),
         S("securite", "6. Sécurité des données", """
 <ul>
-  <li><strong>Chiffrement en transit :</strong> le site est servi exclusivement en HTTPS par GitHub Pages (TLS). Les téléchargements pointent vers GitHub Releases en HTTPS.</li>
+  <li><strong>Chiffrement en transit :</strong> le site est servi exclusivement en HTTPS par Vercel et GitHub Pages (TLS). Les téléchargements pointent vers GitHub Releases en HTTPS.</li>
   <li><strong>Minimalité :</strong> aucun serveur applicatif, aucune base de données, aucun compte utilisateur, aucun mot de passe et aucun cookie ne sont gérés par Frython sur ce site.</li>
   <li><strong>Playground :</strong> le code s'exécute dans le bac à sable du navigateur (interpréteur JavaScript), sans accès au système de fichiers ni au réseau depuis le code interprété. Aucun code n'est transmis à un serveur.</li>
   <li><strong>Intégrité des binaires :</strong> les fichiers publiés sont accompagnés d'empreintes SHA-256 dans <code>SHA256SUMS.txt</code> et sur la page <a href="../../download/">Téléchargements</a>.</li>
@@ -172,7 +174,7 @@ PAGES.append(L(
     [
         S("approche", "1. Notre approche « privacy-first »", """
 <p>Frython n'utilise aucun cookie publicitaire tiers, aucun pixel de suivi, aucun bouton de réseau social ni outil de mesure d'audience (pas de Google Analytics, Plausible, Matomo ou équivalent). Aucune bannière de consentement intrusive n'est donc nécessaire : rien n'est déposé sans votre action ou sans nécessité fonctionnelle, et le site reste entièrement utilisable si vous refusez les préférences locales.</p>
-<p>Les éléments de stockage décrits ci-dessous sont des technologies navigateur (<code>localStorage</code>, <code>sessionStorage</code>) et non des cookies HTTP : ils ne sont pas envoyés au serveur lors des requêtes. Leur finalité est le confort d'utilisation sur votre appareil. L'hébergement GitHub Pages peut, de son côté, traiter des journaux techniques serveur, comme expliqué dans la <a href="../privacy/">politique de confidentialité</a> ; cela ne relève pas d'un cookie déposé par ce site.</p>
+<p>Les éléments de stockage décrits ci-dessous sont des technologies navigateur (<code>localStorage</code>, <code>sessionStorage</code>) et non des cookies HTTP : ils ne sont pas envoyés au serveur lors des requêtes. Leur finalité est le confort d'utilisation sur votre appareil. L'hébergement Vercel et GitHub Pages peut, de son côté, traiter des journaux techniques serveur, comme expliqué dans la <a href="../privacy/">politique de confidentialité</a> ; cela ne relève pas d'un cookie déposé par ce site.</p>
 """),
         S("tableau", "2. Tableau exhaustif des stockages", """
 <p>Le tableau ci-dessous recense l'intégralité des clés utilisées par le site à la date du 20 décembre 2026. Aucune autre clé n'est écrite par les scripts du site.</p>
@@ -284,7 +286,8 @@ PAGES.append(L(
     ["JetBrains Mono (400, 500)", "Police auto-hébergée du code et des terminal", "SIL Open Font License 1.1", "JetBrains — <a href=\"https://fonts.google.com/specimen/JetBrains+Mono\" target=\"_blank\" rel=\"noopener\">Google Fonts</a>"],
     ["Rust (bibliothèque standard)", "Compilation du binaire natif", "MIT / Apache-2.0", "The Rust Project Developers — <a href=\"https://www.rust-lang.org\" target=\"_blank\" rel=\"noopener\">rust-lang.org</a>"],
     ["Inno Setup 6", "Création de l'installateur Windows (outil de build, non embarqué comme bibliothèque)", "Inno Setup License", "Jordan Russell — <a href=\"https://jrsoftware.org/isinfo.php\" target=\"_blank\" rel=\"noopener\">jrsoftware.org</a>"],
-    ["GitHub Pages", "Hébergement statique du site", "Conditions de service GitHub", "GitHub, Inc."],
+    ["Vercel", "Hébergement principal du site statique", "Conditions d'utilisation Vercel", "Vercel, Inc."],
+    ["GitHub Pages", "Hébergement miroir du site statique", "Conditions de service GitHub", "GitHub, Inc."],
 ])}
 <p>Le détail des attributions est également disponible dans le fichier <a href="../../NOTICE.txt">NOTICE.txt</a> publié avec le site. Les marques de tiers mentionnées appartiennent à leurs propriétaires respectifs. Pour signaler une omission ou un problème d'attribution : <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a>.</p>
 """.replace("{ISSUES}", ISSUES)),
@@ -384,7 +387,7 @@ PAGES.append(L(
   <li>le site statique, le Playground JavaScript et les scripts de génération du site ;</li>
   <li>le futur registre de packages et l'installateur Windows (Inno Setup) lorsqu'ils sont concernés.</li>
 </ul>
-<p><strong>Hors périmètre</strong> : vulnérabilités de l'hébergeur GitHub ou de l'API GitHub (à signaler à GitHub), de la chaîne d'outils Rust ou de Windows, ingénierie sociale, déni de service par surcharge de ressources sur le Playground local, et rapports générés automatiquement sans impact démontré.</p>
+<p><strong>Hors périmètre</strong> : vulnérabilités des hébergeurs Vercel ou GitHub, ou de l'API GitHub (à signaler à l'éditeur concerné), de la chaîne d'outils Rust ou de Windows, ingénierie sociale, déni de service par surcharge de ressources sur le Playground local, et rapports générés automatiquement sans impact démontré.</p>
 """),
         S("versions", "4. Versions maintenues", """
 <p>Seule la dernière version stable de la branche 2.2 reçoit des correctifs de sécurité. Les branches antérieures ne sont plus maintenues à ce jour.</p>
