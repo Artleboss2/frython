@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-SITE = "https://artleboss2.github.io/frython/"
+SITE = "https://frython.vercel.app/"
 VERSION = "2.2.1"
 REPO = "https://github.com/Artleboss2/frython"
 ISSUES = REPO + "/issues"
@@ -494,7 +494,7 @@ def footer(rel):
           <span class="badge">Rust natif</span>
           <span class="badge">v{VERSION}</span>
         </div>
-        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> Vercel · en ligne</div>
       </div>
       {cols_html}
     </div>
@@ -506,7 +506,7 @@ def footer(rel):
 </footer>"""
 
 
-def layout(*, title, desc, path, body, rel, active="", page_js="", extra_head="", jsonld=None, body_class="", noindex=False, canonical=None, og_type="website"):
+def layout(*, title, desc, path, body, rel, active="", page_js="", extra_head="", jsonld=None, body_class="", noindex=False, canonical=None, og_type="website", head_start=""):
     canonical_url = canonical or (SITE + path)
     robots = "noindex, follow" if noindex else "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     og_title = title if len(title) <= 70 else title.split("—")[0].strip()
@@ -520,7 +520,7 @@ def layout(*, title, desc, path, body, rel, active="", page_js="", extra_head=""
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add("js");</script>
+{head_start}<script>document.documentElement.classList.add("js");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
