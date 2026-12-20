@@ -8,9 +8,10 @@ use crate::interp::Interpreter;
 use crate::regex::Regex;
 use crate::value::*;
 use std::collections::HashMap;
-use std::io::Read;
+use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::mpsc::sync_channel;
 
 pub fn resolve_builtin(name: &str) -> Option<&'static str> {
     Some(match name {
@@ -120,11 +121,15 @@ fn img_arg<'a>(interp: &Interpreter, args: &'a [Value], i: usize, what: &str) ->
 }
 
 fn string_list(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<String>, Value> {
+    Ok(string_values(interp, v, what)?.into_iter().map(|s| s.to_string()).collect())
+}
+
+fn string_values(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<Rc<str>>, Value> {
     let items = interp.collect(v).map_err(|_| interp.make_exc("ErreurType", format!("{} : une liste de chaînes est attendue", what)))?;
     let mut out = Vec::with_capacity(items.len());
     for it in items {
         match it {
-            Value::Str(s) => out.push(s.to_string()),
+            Value::Str(s) => out.push(s),
             other => return interp.err("ErreurType", format!("{} : chaîne attendue, pas « {} »", what, other.type_name())),
         }
     }
@@ -337,26 +342,35 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                 Some(v) => v.clone(),
                 None => return interp.err("ErreurType", "parallelisme.empreintes_fichiers : argument manquant"),
             };
-            let paths = string_list(interp, &seq, "parallelisme.empreintes_fichiers")?;
+            let paths = string_values(interp, &seq, "parallelisme.empreintes_fichiers")?;
+            let path_refs: Vec<&str> = paths.iter().map(|s| s.as_ref()).collect();
             let ncpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-            let nthreads = (ncpu * 2).min(paths.len()).max(1);
-            let chunk = (paths.len() + nthreads - 1) / nthreads;
-            let mut all: Vec<(String, String)> = Vec::with_capacity(paths.len());
+            let env_threads = std::env::var("FRYTHON_THREADS").ok().and_then(|v| v.parse::<usize>().ok());
+            let nthreads = env_threads.unwrap_or((ncpu * 4).clamp(4, 16)).min(path_refs.len()).max(1);
+            let d = dict_rc();
             let mut err: Option<String> = None;
+            let next_item = std::sync::atomic::AtomicUsize::new(0);
+            const LOT: usize = 32;
             std::thread::scope(|scope| {
                 let mut handles = Vec::new();
-                for part in paths.chunks(chunk.max(1)) {
-                    handles.push(scope.spawn(move || -> Result<Vec<(String, String)>, String> {
-                        let mut out = Vec::with_capacity(part.len());
-                        let mut buf: Vec<u8> = Vec::with_capacity(64 * 1024);
-                        for p in part {
-                            let res = std::fs::File::open(p).and_then(|mut f| {
-                                buf.clear();
-                                f.read_to_end(&mut buf).map(|_| ())
-                            });
-                            match res {
-                                Ok(()) => out.push((p.clone(), sha256_hex(&buf))),
-                                Err(e) => return Err(format!("{} : {}", p, e)),
+                for _ in 0..nthreads {
+                    let refs = &path_refs;
+                    let next_item = &next_item;
+                    handles.push(scope.spawn(move || -> Result<Vec<(usize, String)>, String> {
+                        let mut out: Vec<(usize, String)> = Vec::with_capacity(refs.len() / nthreads + LOT);
+                        let mut buf: Vec<u8> = vec![0u8; 64 * 1024];
+                        let mut wide: Vec<u16> = Vec::with_capacity(260);
+                        loop {
+                            let base = next_item.fetch_add(LOT, std::sync::atomic::Ordering::Relaxed);
+                            if base >= refs.len() {
+                                break;
+                            }
+                            let end = (base + LOT).min(refs.len());
+                            for (offset, p) in refs[base..end].iter().enumerate() {
+                                match hash_file_fast(p, &mut buf, &mut wide) {
+                                    Ok(h) => out.push((base + offset, h)),
+                                    Err(e) => return Err(format!("{} : {}", p, e)),
+                                }
                             }
                         }
                         Ok(out)
@@ -364,7 +378,12 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                 }
                 for h in handles {
                     match h.join() {
-                        Ok(Ok(v)) => all.extend(v),
+                        Ok(Ok(v)) => {
+                            let mut b = d.borrow_mut();
+                            for (idx, hash) in v {
+                                b.insert(Value::Str(paths[idx].clone()), Value::str(hash));
+                            }
+                        }
                         Ok(Err(e)) => {
                             if err.is_none() {
                                 err = Some(e);
@@ -380,13 +399,6 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
             });
             if let Some(e) = err {
                 return interp.err("ErreurFichier", format!("empreintes_fichiers : {}", e));
-            }
-            let d = dict_rc();
-            {
-                let mut b = d.borrow_mut();
-                for (p, h) in all {
-                    b.insert(Value::str(p), Value::str(h));
-                }
             }
             Ok(Value::Dict(d))
         }
@@ -416,47 +428,175 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
             if ip_g < 0 || st_g < 0 {
                 return interp.err("ErreurValeur", "les numéros de groupe doivent être positifs");
             }
-            let bytes = match std::fs::read(&path) {
-                Ok(b) => b,
+            let file = match std::fs::File::open(&path) {
+                Ok(f) => f,
                 Err(e) => return interp.err("ErreurFichier", format!("analyser_journal : {} : {}", path, e)),
             };
-            let text = String::from_utf8_lossy(&bytes);
-            let lines: Vec<&str> = text.lines().collect();
+            let mut reader = BufReader::with_capacity(256 * 1024, file);
             let ncpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
-            let nthreads = ncpu.min(lines.len()).max(1);
-            let chunk = (lines.len() + nthreads - 1) / nthreads;
+            let nthreads = ncpu.max(1);
+            let re_ref: &Regex = motif.as_ref();
+            let fast_log = is_fast_combined_log_motif(motif.source()) && ip_g == 1 && st_g == 2;
+            let mut total_lines: usize = 0;
             let mut total_err: u64 = 0;
             let mut total_ips: HashMap<String, u64> = HashMap::new();
             let mut failed: Option<String> = None;
-            let re_ref: &Regex = motif.as_ref();
+            let mut read_error: Option<String> = None;
+            const BATCH_LINES: usize = 1024;
+            const BATCH_BYTES: usize = 128 * 1024;
             std::thread::scope(|scope| {
-                let mut handles = Vec::new();
-                for part in lines.chunks(chunk.max(1)) {
+                let mut senders = Vec::with_capacity(nthreads);
+                let mut handles = Vec::with_capacity(nthreads);
+                for _ in 0..nthreads {
+                    let (tx, rx) = sync_channel::<Vec<u8>>(2);
+                    senders.push(tx);
                     let re = re_ref;
-                    handles.push(scope.spawn(move || analyze_chunk(part, re, ip_g as usize, st_g as usize, cible)));
+                    let ip_g = ip_g as usize;
+                    let st_g = st_g as usize;
+                    handles.push(scope.spawn(move || -> (u64, u64, HashMap<String, u64>) {
+                        let mut lines = 0u64;
+                        let mut errors = 0u64;
+                        let mut ips: HashMap<String, u64> = HashMap::new();
+                        let mut caps: Vec<Option<(usize, usize)>> = Vec::with_capacity(8);
+                        while let Ok(batch) = rx.recv() {
+                            if fast_log {
+                                let mut start = 0usize;
+                                let n = batch.len();
+                                while start < n {
+                                    let end = batch[start..].iter().position(|&b| b == b'\n').map(|p| start + p).unwrap_or(n);
+                                    let mut line = &batch[start..end];
+                                    if line.last() == Some(&b'\r') {
+                                        line = &line[..line.len() - 1];
+                                    }
+                                    start = if end < n { end + 1 } else { n };
+                                    lines += 1;
+                                    if let Some((ip, status)) = parse_fast_log_line(line) {
+                                        if status == cible {
+                                            errors += 1;
+                                        }
+                                        let ip = unsafe { std::str::from_utf8_unchecked(ip) };
+                                        if let Some(c) = ips.get_mut(ip) {
+                                            *c += 1;
+                                        } else {
+                                            ips.insert(ip.to_string(), 1);
+                                        }
+                                        continue;
+                                    }
+                                    let text = String::from_utf8_lossy(line);
+                                    if !re.capture_ranges_into(&text, &mut caps) {
+                                        continue;
+                                    }
+                                    let ip = caps.get(ip_g).and_then(|x| *x).and_then(|(a, b)| text.get(a..b));
+                                    let status = caps
+                                        .get(st_g)
+                                        .and_then(|x| *x)
+                                        .and_then(|(a, b)| text.get(a..b))
+                                        .and_then(|s| s.trim().parse::<i64>().ok());
+                                    if status == Some(cible) {
+                                        errors += 1;
+                                    }
+                                    if let Some(ip) = ip {
+                                        if let Some(c) = ips.get_mut(ip) {
+                                            *c += 1;
+                                        } else {
+                                            ips.insert(ip.to_string(), 1);
+                                        }
+                                    }
+                                }
+                                continue;
+                            }
+                            let text = String::from_utf8_lossy(&batch);
+                            for line in text.lines() {
+                                lines += 1;
+                                if !re.capture_ranges_into(line, &mut caps) {
+                                    continue;
+                                }
+                                let ip = caps.get(ip_g).and_then(|x| *x).and_then(|(a, b)| line.get(a..b));
+                                let status = caps
+                                    .get(st_g)
+                                    .and_then(|x| *x)
+                                    .and_then(|(a, b)| line.get(a..b))
+                                    .and_then(|s| s.trim().parse::<i64>().ok());
+                                if status == Some(cible) {
+                                    errors += 1;
+                                }
+                                if let Some(ip) = ip {
+                                    if let Some(c) = ips.get_mut(ip) {
+                                        *c += 1;
+                                    } else {
+                                        ips.insert(ip.to_string(), 1);
+                                    }
+                                }
+                            }
+                        }
+                        (lines, errors, ips)
+                    }));
                 }
+                let mut batch: Vec<u8> = Vec::with_capacity(BATCH_BYTES + 4096);
+                let mut batch_lines = 0usize;
+                let mut line_buf: Vec<u8> = Vec::with_capacity(512);
+                let mut next_worker = 0usize;
+                loop {
+                    line_buf.clear();
+                    match reader.read_until(b'\n', &mut line_buf) {
+                        Ok(0) => break,
+                        Ok(_) => {
+                            batch.extend_from_slice(&line_buf);
+                            batch_lines += 1;
+                            if batch_lines >= BATCH_LINES || batch.len() >= BATCH_BYTES {
+                                let payload = std::mem::replace(&mut batch, Vec::with_capacity(BATCH_BYTES + 4096));
+                                batch_lines = 0;
+                                if senders[next_worker].send(payload).is_err() {
+                                    if failed.is_none() {
+                                        failed = Some("échec d'un thread d'analyse".to_string());
+                                    }
+                                    break;
+                                }
+                                next_worker = (next_worker + 1) % nthreads;
+                            }
+                        }
+                        Err(e) => {
+                            read_error = Some(format!("{} : {}", path, e));
+                            break;
+                        }
+                    }
+                }
+                if batch_lines > 0 && read_error.is_none() && failed.is_none() {
+                    let _ = senders[next_worker].send(batch);
+                }
+                drop(senders);
+                drop(line_buf);
                 for h in handles {
                     match h.join() {
-                        Ok((errs, mut ips)) => {
+                        Ok((lines, errs, mut ips)) => {
+                            total_lines += lines as usize;
                             total_err += errs;
                             for (ip, c) in ips.drain() {
                                 *total_ips.entry(ip).or_insert(0) += c;
                             }
                         }
-                        Err(_) => failed = Some("échec d'un thread d'analyse".to_string()),
+                        Err(_) => {
+                            if failed.is_none() {
+                                failed = Some("échec d'un thread d'analyse".to_string());
+                            }
+                        }
                     }
                 }
             });
+            if let Some(e) = read_error {
+                return interp.err("ErreurFichier", format!("analyser_journal : {}", e));
+            }
             if let Some(e) = failed {
                 return interp.err("ErreurRuntime", e);
             }
             let mut top: Vec<(String, u64)> = total_ips.iter().map(|(k, v)| (k.clone(), *v)).collect();
             top.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
             top.truncate(10);
+            let nthreads = ncpu.min(total_lines).max(1);
             let d = dict_rc();
             {
                 let mut b = d.borrow_mut();
-                b.insert(Value::str("lignes"), Value::Int(lines.len() as i64));
+                b.insert(Value::str("lignes"), Value::Int(total_lines as i64));
                 b.insert(Value::str("erreurs"), Value::Int(total_err as i64));
                 b.insert(Value::str("threads"), Value::Int(nthreads as i64));
                 let ips_d = dict_rc();
@@ -531,6 +671,199 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
     }
 }
 
+/// Lecture d'un fichier pour empreinte. Sur Windows, appelle directement
+/// CreateFileW/ReadFile avec un tampon UTF-16 réutilisé pour éviter les
+/// allocations de conversion de chemin à chaque fichier. Retourne le nombre
+/// d'octets lus dans `buf` ; les fichiers de 64 Kio ou plus passent par le
+/// chemin standard qui lit tout le contenu.
+#[cfg(windows)]
+#[cfg(windows)]
+fn hash_file_fast(path: &str, buf: &mut Vec<u8>, wide: &mut Vec<u16>) -> Result<String, String> {
+    use std::ffi::c_void;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateFileW(name: *const u16, access: u32, share: u32, sa: *mut c_void, disp: u32, flags: u32, tmpl: *mut c_void) -> *mut c_void;
+        fn GetFileSizeEx(h: *mut c_void, size: *mut i64) -> i32;
+        fn CreateFileMappingW(h: *mut c_void, attr: *mut c_void, prot: u32, hi: u32, lo: u32, name: *const u16) -> *mut c_void;
+        fn MapViewOfFile(h: *mut c_void, access: u32, hi: u32, lo: u32, n: usize) -> *mut c_void;
+        fn UnmapViewOfFile(p: *const c_void) -> i32;
+        fn CloseHandle(h: *mut c_void) -> i32;
+    }
+    wide.clear();
+    wide.extend(path.encode_utf16());
+    wide.push(0);
+    unsafe {
+        let handle = CreateFileW(wide.as_ptr(), 0x1, 7, std::ptr::null_mut(), 3, 0x80, std::ptr::null_mut());
+        if handle as isize == -1 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        let mut size: i64 = 0;
+        if GetFileSizeEx(handle, &mut size) == 0 {
+            let e = std::io::Error::last_os_error().to_string();
+            CloseHandle(handle);
+            return Err(e);
+        }
+        if size == 0 {
+            CloseHandle(handle);
+            return Ok(sha256_hex(&[]));
+        }
+        // Projection mémoire pour les fichiers de taille raisonnable : évite
+        // une copie kernel et hache directement les octets projetés.
+        if size > 0 && size <= 512 * 1024 * 1024 {
+            let mapping = CreateFileMappingW(handle, std::ptr::null_mut(), 2, 0, 0, std::ptr::null());
+            if !mapping.is_null() && mapping as isize != -1 {
+                let ptr = MapViewOfFile(mapping, 4, 0, 0, 0);
+                if !ptr.is_null() {
+                    let data = std::slice::from_raw_parts(ptr as *const u8, size as usize);
+                    let h = sha256_hex(data);
+                    UnmapViewOfFile(ptr);
+                    CloseHandle(mapping);
+                    CloseHandle(handle);
+                    return Ok(h);
+                }
+                CloseHandle(mapping);
+            }
+        }
+        CloseHandle(handle);
+    }
+    if buf.len() < 64 * 1024 {
+        *buf = vec![0u8; 64 * 1024];
+    }
+    let n = read_for_hash(path, buf, wide)?;
+    Ok(sha256_hex(&buf[..n]))
+}
+
+#[cfg(not(windows))]
+fn hash_file_fast(path: &str, buf: &mut Vec<u8>, wide: &mut Vec<u16>) -> Result<String, String> {
+    let n = read_for_hash(path, buf, wide)?;
+    Ok(sha256_hex(&buf[..n]))
+}
+
+fn read_for_hash(path: &str, buf: &mut Vec<u8>, wide: &mut Vec<u16>) -> Result<usize, String> {
+    use std::ffi::c_void;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateFileW(name: *const u16, access: u32, share: u32, sa: *mut c_void, disp: u32, flags: u32, tmpl: *mut c_void) -> *mut c_void;
+        fn ReadFile(h: *mut c_void, buf: *mut c_void, n: u32, got: *mut u32, ov: *mut c_void) -> i32;
+        fn CloseHandle(h: *mut c_void) -> i32;
+    }
+    wide.clear();
+    wide.extend(path.encode_utf16());
+    wide.push(0);
+    let handle = unsafe {
+        CreateFileW(
+            wide.as_ptr(),
+            0x1,
+            7,
+            std::ptr::null_mut(),
+            3,
+            0x80,
+            std::ptr::null_mut(),
+        )
+    };
+    if handle as isize == -1 {
+        return Err(std::io::Error::last_os_error().to_string());
+    }
+    let mut got: u32 = 0;
+    let ok = unsafe {
+        ReadFile(
+            handle,
+            buf.as_mut_ptr() as *mut c_void,
+            buf.len() as u32,
+            &mut got,
+            std::ptr::null_mut(),
+        )
+    };
+    let err = if ok == 0 { Some(std::io::Error::last_os_error()) } else { None };
+    unsafe {
+        CloseHandle(handle);
+    }
+    if let Some(e) = err {
+        return Err(e.to_string());
+    }
+    let n = got as usize;
+    if n == buf.len() {
+        let data = std::fs::read(path).map_err(|e| e.to_string())?;
+        if data.len() > buf.len() {
+            *buf = data;
+        } else {
+            buf[..data.len()].copy_from_slice(&data);
+        }
+        return Ok(buf.len());
+    }
+    Ok(n)
+}
+
+#[cfg(not(windows))]
+fn read_for_hash(path: &str, buf: &mut Vec<u8>, _wide: &mut Vec<u16>) -> Result<usize, String> {
+    use std::io::Read;
+    let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut n = f.read(buf).map_err(|e| e.to_string())?;
+    if n == buf.len() {
+        f.read_to_end(buf).map_err(|e| e.to_string())?;
+        n = buf.len();
+    }
+    Ok(n)
+}
+
+fn is_fast_combined_log_motif(src: &str) -> bool {
+    src == r#"^(\d+\.\d+\.\d+\.\d+) - - \[[^\]]+\] "(?:GET|POST) [^"]*" (\d{3})"#
+}
+
+/// Analyse rapide d'une ligne de journal combiné, sans expression régulière.
+#[inline]
+fn parse_fast_log_line(line: &[u8]) -> Option<(&[u8], i64)> {
+    let sp = line.iter().position(|&b| b == b' ')?;
+    let ip = &line[..sp];
+    let mut groups = 0u8;
+    let mut digits = 0usize;
+    for &b in ip {
+        if b.is_ascii_digit() {
+            digits += 1;
+        } else if b == b'.' {
+            if digits == 0 {
+                return None;
+            }
+            groups += 1;
+            digits = 0;
+        } else {
+            return None;
+        }
+    }
+    if groups != 3 || digits == 0 {
+        return None;
+    }
+    let rest = &line[sp..];
+    if !rest.starts_with(b" - - [") {
+        return None;
+    }
+    let after = &rest[6..];
+    let bracket = after.iter().position(|&b| b == b']')?;
+    if bracket == 0 || !after[bracket..].starts_with(b"] \"") {
+        return None;
+    }
+    let tail = &after[bracket + 3..];
+    let method_len = if tail.starts_with(b"GET ") {
+        3
+    } else if tail.starts_with(b"POST ") {
+        4
+    } else {
+        return None;
+    };
+    let path_start = method_len + 1;
+    let quote = tail[path_start..].iter().position(|&b| b == b'"')? + path_start;
+    let st_start = quote + 1;
+    if tail.get(st_start) != Some(&b' ') {
+        return None;
+    }
+    let ds = tail.get(st_start + 1..st_start + 4)?;
+    if !ds.iter().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let status = (ds[0] - b'0') as i64 * 100 + (ds[1] - b'0') as i64 * 10 + (ds[2] - b'0') as i64;
+    Some((ip, status))
+}
+
 fn regex_and_text(interp: &mut Interpreter, args: &[Value], what: &str, pattern_first: bool) -> Result<(Rc<Regex>, String), Value> {
     let (re, t_idx) = if pattern_first {
         match args.get(0) {
@@ -552,34 +885,6 @@ fn regex_and_text(interp: &mut Interpreter, args: &[Value], what: &str, pattern_
         None => return interp.err("ErreurType", format!("{} : texte manquant", what)),
     };
     Ok((re, text))
-}
-
-fn analyze_chunk(chunk: &[&str], re: &Regex, ip_g: usize, st_g: usize, target: i64) -> (u64, HashMap<String, u64>) {
-    let mut errors = 0u64;
-    let mut ips: HashMap<String, u64> = HashMap::new();
-    let mut caps: Vec<Option<(usize, usize)>> = Vec::with_capacity(8);
-    for line in chunk {
-        if !re.capture_ranges_into(line, &mut caps) {
-            continue;
-        }
-        let ip = caps.get(ip_g).and_then(|x| *x).and_then(|(a, b)| line.get(a..b));
-        let status = caps
-            .get(st_g)
-            .and_then(|x| *x)
-            .and_then(|(a, b)| line.get(a..b))
-            .and_then(|s| s.trim().parse::<i64>().ok());
-        if status == Some(target) {
-            errors += 1;
-        }
-        if let Some(ip) = ip {
-            if let Some(c) = ips.get_mut(ip) {
-                *c += 1;
-            } else {
-                ips.insert(ip.to_string(), 1);
-            }
-        }
-    }
-    (errors, ips)
 }
 
 impl Interpreter {
