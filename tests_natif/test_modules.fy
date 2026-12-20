@@ -101,6 +101,34 @@ affirmer(res["ips"]["10.0.0.2"] == 2)
 affirmer(res["top"][0][0] == "10.0.0.1")
 affirmer(res["top"][0][1] == 2)
 
+# Analyse de journal par lots (plus de 1024 lignes) et cas limites
+journal_long = fichiers.joindre(base, "long.log")
+lignes_long = []
+pour i dans intervalle(0, 2500):
+    si i % 5 == 0:
+        lignes_long.append("10.0.0.9 - - [x] \"GET /absent HTTP/1.1\" 404 1")
+    sinon:
+        lignes_long.append("10.0.0.1 - - [x] \"GET /ok HTTP/1.1\" 200 1")
+fichiers.ecrire_texte(journal_long, "\n".joindre(lignes_long) + "\n")
+res_long = parallelisme.analyser_journal(journal_long, motif, 1, 2, 404)
+affirmer(res_long["lignes"] == 2500)
+affirmer(res_long["erreurs"] == 500)
+affirmer(res_long["ips"]["10.0.0.9"] == 500)
+affirmer(res_long["ips"]["10.0.0.1"] == 2000)
+affirmer(res_long["top"][0][0] == "10.0.0.1")
+journal_crlf = fichiers.joindre(base, "crlf.log")
+fichiers.ecrire_texte(journal_crlf, "10.0.0.1 - - [x] \"GET /a HTTP/1.1\" 404 1\r\n10.0.0.2 - - [x] \"GET /b HTTP/1.1\" 200 2\r\n")
+res_crlf = parallelisme.analyser_journal(journal_crlf, motif, 1, 2, 404)
+affirmer(res_crlf["lignes"] == 2)
+affirmer(res_crlf["erreurs"] == 1)
+journal_vide = fichiers.joindre(base, "vide.log")
+fichiers.ecrire_texte(journal_vide, "")
+res_vide = parallelisme.analyser_journal(journal_vide, motif, 1, 2, 404)
+affirmer(res_vide["lignes"] == 0)
+affirmer(res_vide["erreurs"] == 0)
+affirmer(longueur(res_vide["ips"]) == 0)
+affirmer(longueur(res_vide["top"]) == 0)
+
 # Traitement d'images en parallèle
 images = []
 pour i dans intervalle(0, 4):
