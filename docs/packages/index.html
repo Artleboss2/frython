@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages Frython — modules natifs, paquet statistiques et registre en préparation</title>
+<meta name="description" content="Catalogue officiel Frython 2.2.1 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d&#x27;installation, dépendances et historique.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://artleboss2.github.io/frython/packages/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frython">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Packages Frython">
+<meta property="og:description" content="Catalogue officiel Frython 2.2.1 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d&#x27;installation, dépendances et historique.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/packages/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Packages Frython">
+<meta name="twitter:description" content="Catalogue officiel Frython 2.2.1 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d&#x27;installation, dépendances et historique.">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=fdaad5f5">
+<script>window.FRYTHON_PACKAGES = {"statistiques":{"badge":"Vérifié · paquet officiel","name":"statistiques","summary":"Fonctions statistiques de base : moyenne, maximum, minimum, étendue et normalisation d'une liste de nombres.","version":"2.2.1","license":"MIT","status":"Paquet officiel livré avec l'installateur Windows et la bibliothèque (dossier __init__.fy).","install":"# Déjà livré avec l'installateur (dossier bibliotheque/statistiques)\n# Pour l'installer depuis les sources :\nfrython --ajouter-paquet .\\bibliotheque\\statistiques","api":"moyenne(valeurs), maximum(valeurs), minimum(valeurs), etendue(valeurs), normaliser(valeurs) — Les fonctions renvoient 0 ou Rien sur une liste vide lorsque c'est pertinent.","readme":["Paquet d'exemple fourni avec Frython pour illustrer les modules utilisateur en français.","Un paquet est un dossier contenant __init__.fy ; il s'importe avec <code>importer statistiques<\/code>.","Exemple : <code>afficher(statistiques.moyenne([2, 4, 6]))<\/code> affiche 4.","Fonctions : <code>moyenne<\/code>, <code>maximum<\/code>, <code>minimum<\/code>, <code>etendue<\/code>, <code>normaliser<\/code>."],"deps":"Aucune dépendance externe — paquet .fy autonome (dossier avec __init__.fy).","history":["2.2.1 (20 déc. 2026) — livré dans l'installateur Windows et la bibliothèque, sans changement d'API.","2.2.0 (19 déc. 2026) — ajout du paquet d'exemple statistiques avec le système de paquets .fy."],"report":"https://github.com/Artleboss2/frython/issues/new"},"regex":{"badge":"Vérifié · module natif","name":"regex","summary":"Moteur d'expressions régulières natif en Rust : compiler, chercher, correspondre, trouver_tous, remplacer, diviser. UTF-8 et accents pris en charge.","version":"2.2.1","license":"MIT","status":"Module natif intégré à frython.exe — aucune installation requise.","install":"importer regex\n\nm = regex.compiler(\"(\\\\d+)-(\\\\d+)\")\nafficher(m.chercher(\"bloc 12-34\"))","api":"compiler(motif), chercher(motif, texte), correspond(motif, texte), trouver_tous(motif, texte), remplacer(motif, texte, remplacement), diviser(motif, texte). Objets regex : .chercher(), .correspond(), .trouver_tous(), .remplacer(), .diviser(), propriétés .motif et .groupes. Alias : re, expressions.","readme":["Syntaxe : littéraux, <code>.<\/code>, classes <code>[a-z]<\/code>/<code>[^…]<\/code>, <code>\\d \\D \\w \\W \\s \\S \\b \\B<\/code>, ancres <code>^ $<\/code>, groupes <code>(…)<\/code> et <code>(?:…)<\/code> (15 captures max), alternatives <code>|<\/code>, quantificateurs <code>* + ? {m,n}<\/code> gourmands ou paresseux.","Les remplacements acceptent <code>$0<\/code>, <code>$1<\/code>, <code>$2<\/code>… et <code>$$<\/code> pour un dollar littéral ; les références multi-chiffres comme <code>$10<\/code> fonctionnent depuis la 2.2.1.","Depuis la 2.2.1, le texte non ASCII est traité par caractères : <code>regex.chercher(\".\", \"é\")<\/code> renvoie <code>\"é\"<\/code>.","Les groupes nommés de type <code>(?P&lt;nom&gt;…)<\/code> ne sont pas pris en charge."],"deps":"Aucune — module Rust compilé dans le binaire Frython.","history":["2.2.1 (20 déc. 2026) — regex UTF-8 (accents, classes, \\b), remplacements $10, propriétés .motif et .groupes.","2.2.0 (19 déc. 2026) — introduction du moteur regex natif en Rust."],"report":"https://github.com/Artleboss2/frython/issues/new"},"empreintes":{"badge":"Vérifié · module natif","name":"empreintes","summary":"SHA-256 natif (FIPS 180-4) pour les chaînes et les fichiers lus en flux. Alias : hashlib, sha, crypto.","version":"2.2.1","license":"MIT","status":"Module natif intégré à frython.exe — aucune installation requise.","install":"importer empreintes\nafficher(empreintes.sha256(\"abc\"))\n# ba7816bf...20015ad\n\nde empreintes importer sha256_fichier","api":"sha256(texte) → 64 caractères hexadécimaux ; sha256_fichier(chemin) → SHA-256 d'un fichier lu en flux. Alias du module : hashlib, sha, crypto.","readme":["Implémentation SHA-256 native en Rust, conforme FIPS 180-4, sans dépendance externe.","<code>sha256(texte)<\/code> renvoie une chaîne hexadécimale minuscule de 64 caractères.","<code>sha256_fichier(chemin)<\/code> lit le fichier en flux, adapté aux gros volumes.","Pour hacher 50 000 fichiers en parallèle, combinez-le avec <code>parallelisme.empreintes_fichiers<\/code>."],"deps":"Aucune — module Rust intégré au binaire Frython.","history":["2.2.1 (20 déc. 2026) — version alignée sur Frython 2.2.1.","2.2.0 (19 déc. 2026) — introduction de empreintes et du hachage en flux."],"report":"https://github.com/Artleboss2/frython/issues/new"},"fichiers":{"badge":"Vérifié · module natif","name":"fichiers","summary":"Parcours récursif, lecture et écriture de texte, création de dossiers, chemins et dossier temporaire. Alias : os, fs.","version":"2.2.1","license":"MIT","status":"Module natif intégré à frython.exe — aucune installation requise.","install":"importer fichiers\n\nphotos = [c pour c dans fichiers.parcourir(\"photos\") si fichiers.extension(c) == \"ppm\"]","api":"parcourir(dossier), lister(dossier), existe(chemin), taille(chemin), nom(chemin), extension(chemin), lire_texte(chemin), ecrire_texte(chemin, texte), creer_dossier(chemin), effacer(chemin), joindre(a, b), dossier_parent(chemin), dossier_temporaire(). Alias : os, fs.","readme":["<code>parcourir(dossier)<\/code> renvoie la liste triée de tous les fichiers, récursivement, sans suivre les liens symboliques de dossiers.","<code>lister(dossier)<\/code> renvoie les noms triés du dossier ; <code>effacer<\/code> accepte un fichier ou un dossier et ne produit pas d'erreur s'il n'existe pas.","Pour lire un fichier ligne par ligne, utilisez aussi <code>f = ouvrir(\"acces.log\")<\/code> puis <code>pour ligne dans f:<\/code>, avec <code>lire_lignes<\/code> disponible depuis la 2.2.1.","Fonctions natives conçues pour les scripts d'automatisation et les gros travaux (parcours de 50 000 fichiers, lots d'images)."],"deps":"Aucune — module Rust intégré au binaire Frython.","history":["2.2.1 (20 déc. 2026) — lire_lignes disponible sur les fichiers ; version alignée.","2.2.0 (19 déc. 2026) — introduction du module fichiers natif."],"report":"https://github.com/Artleboss2/frython/issues/new"},"image":{"badge":"Vérifié · module natif","name":"image","summary":"Lecture et écriture d'images PPM (P3/P6), niveaux de gris, flou boîte 3×3 et contours de Sobel, pixel par pixel, en Rust.","version":"2.2.1","license":"MIT","status":"Module natif intégré à frython.exe — aucune installation requise.","install":"importer image\n\nimg = image.charger(\"photo.ppm\")\nimage.enregistrer(image.niveaux_gris(img), \"photo_gris.ppm\")","api":"charger(chemin), enregistrer(image, chemin), largeur(image), hauteur(image), niveaux_gris(image) (alias gris), flou(image) (boîte 3×3), contours(image) (Sobel sur luminance), appliquer(image, \"gris\" | \"flou\" | \"contours\"). Méthodes : .largeur(), .hauteur(), .gris(), .flou(), .contours(), .enregistrer(chemin). Alias : images.","readme":["Formats pris en charge : PPM P3 (texte) et P6 (binaire, maxval 255) ; depuis la 2.2.1, les en-têtes P6 avec fins de ligne CRLF sont lus correctement.","Filtres fournis : niveaux de gris, flou boîte 3×3, contours de Sobel sur luminance.","Pour traiter un dossier entier sur tous les cœurs, utilisez <code>parallelisme.traiter_images(chemins, filtre, dossier_sortie)<\/code>.","Aucune dépendance à une bibliothèque d'images externe : tout est implémenté en Rust dans le binaire."],"deps":"Aucune — module Rust intégré au binaire Frython. Le traitement par lot peut utiliser parallelisme.","history":["2.2.1 (20 déc. 2026) — lecture PPM P6 avec en-tête CRLF, version alignée.","2.2.0 (19 déc. 2026) — introduction du module image natif (PPM, gris, flou, contours)."],"report":"https://github.com/Artleboss2/frython/issues/new"},"parallelisme":{"badge":"Vérifié · module natif","name":"parallelisme","summary":"Threads natifs Rust sans GIL : analyse de journaux, SHA-256 de fichiers et traitement d'images par lot sur tous les cœurs. Alias : threading, threads, parallel, multiprocessing.","version":"2.2.1","license":"MIT","status":"Module natif intégré à frython.exe — aucune installation requise.","install":"importer parallelisme\n\nresultat = parallelisme.analyser_journal(\"acces.log\", motif, 1, 2, 404)\nafficher(resultat[\"lignes\"], resultat[\"erreurs\"])","api":"nb_coeurs(), empreintes_fichiers(chemins) → dictionnaire chemin → SHA-256 ; analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404) → dictionnaire {lignes, erreurs, ips, top, threads} ; traiter_images(chemins, filtre, dossier_sortie) → nombre d'images traitées. Alias : threading, threads, parallel, multiprocessing.","readme":["Threads natifs via <code>std::thread::scope<\/code> de Rust, sans GIL : les cœurs travaillent réellement en parallèle.","<code>analyser_journal<\/code> applique un motif regex (groupes de capture numérotés) sur un fichier volumineux ; <code>top<\/code> contient les tuples <code>(ip, nombre)<\/code> triés par nombre décroissant puis IP.","Il n'existe pas d'API <code>Thread<\/code> générique : le multithread passe par ces fonctions natives.","Aucun ramasse-miettes : les valeurs sont libérées de façon déterministe."],"deps":"Aucune — module Rust intégré ; coopère avec regex, empreintes, fichiers et image.","history":["2.2.1 (20 déc. 2026) — version alignée ; documentation des limites précisée.","2.2.0 (19 déc. 2026) — introduction de parallelisme (journal, images, empreintes parallèles)."],"report":"https://github.com/Artleboss2/frython/issues/new"}};</script>
+
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../" aria-label="Frython — accueil">
+      <img src="../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../docs/">Docs</a><a href="../playground/">Playground</a><a href="../packages/" class="is-current" aria-current="page">Packages</a><a href="../blog/">Blog</a><a href="../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<section class="page-hero">
+  <div class="page-hero-bg" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Fil d'Ariane"><a href="../">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Packages</span></nav>
+    <h1>Registre de packages</h1>
+    <p class="lead">Le catalogue des briques Frython : modules natifs vérifiés et paquet officiel statistiques. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.</p>
+    <div class="page-hero-meta"><span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">6 entrées officielles</span><span class="badge badge-muted">Frython 2.2.1</span></div>
+  </div>
+</section>
+<div class="container">
+  <div class="callout callout-info"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Info</strong><p><strong>Ce catalogue est réel.</strong> Aucun paquet tiers n'est encore publié ni installable depuis ce site, et le registre communautaire n'est pas ouvert. Les six fiches ci-dessous décrivent uniquement les modules natifs et le paquet officiel <code>statistiques</code> livrés avec Frython 2.2.1. Les catégories Web, Base de données, GUI et Tests n'ont pas encore de paquet.</p></div></div>
+
+  <div class="pkg-toolbar">
+    <div class="pkg-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
+    <div class="search-filters" role="group" aria-label="Filtrer par catégorie"><button class="filter-pill is-active" type="button" data-pkg-filter="all">Tous</button><button class="filter-pill" type="button" data-pkg-filter="data">Data</button><button class="filter-pill" type="button" data-pkg-filter="crypto">Crypto</button><button class="filter-pill" type="button" data-pkg-filter="cli">CLI</button><button class="filter-pill" type="button" data-pkg-filter="web">Web</button><button class="filter-pill" type="button" data-pkg-filter="bdd">Base de données</button><button class="filter-pill" type="button" data-pkg-filter="gui">GUI</button><button class="filter-pill" type="button" data-pkg-filter="tests">Tests</button></div>
+  </div>
+  <div class="pkg-grid" data-reveal-group>
+    <button class="pkg-card reveal" type="button" data-pkg-open="statistiques" data-pkg-card data-category="data" data-search="statistiques moyenne maximum minimum etendue normaliser data paquet officiel statistiques.fy" aria-label="Voir le détail de statistiques">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">st</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · paquet officiel</span></div>
+  <h3>statistiques <span class="small muted">v2.2.1</span></h3>
+  <p>Fonctions statistiques de base : moyenne, maximum, minimum, étendue et normalisation d&#x27;une liste de nombres.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Inclus dans Frython</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button><button class="pkg-card reveal" type="button" data-pkg-open="regex" data-pkg-card data-category="data cli" data-search="regex re expressions régulières regex compiler chercher correspond trouver_tous remplacer diviser utf-8 accents data" aria-label="Voir le détail de regex">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">re</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · module natif</span></div>
+  <h3>regex <span class="small muted">v2.2.1</span></h3>
+  <p>Moteur d&#x27;expressions régulières natif en Rust : compiler, chercher, correspondre, trouver_tous, remplacer, diviser. UTF-8 et accents pris en charge.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Intégré (0 Ko à installer)</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button><button class="pkg-card reveal" type="button" data-pkg-open="empreintes" data-pkg-card data-category="crypto cli" data-search="empreintes hashlib sha crypto sha256 sha256_fichier hash empreinte fichier flux crypto" aria-label="Voir le détail de empreintes">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">em</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · module natif</span></div>
+  <h3>empreintes <span class="small muted">v2.2.1</span></h3>
+  <p>SHA-256 natif (FIPS 180-4) pour les chaînes et les fichiers lus en flux. Alias : hashlib, sha, crypto.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Intégré (0 Ko à installer)</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button><button class="pkg-card reveal" type="button" data-pkg-open="fichiers" data-pkg-card data-category="cli data" data-search="fichiers os fs parcourir lister existe taille nom extension lire_texte ecrire_texte creer_dossier effacer joindre dossier_parent dossier_temporaire" aria-label="Voir le détail de fichiers">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">fi</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · module natif</span></div>
+  <h3>fichiers <span class="small muted">v2.2.1</span></h3>
+  <p>Parcours récursif, lecture et écriture de texte, création de dossiers, chemins et dossier temporaire. Alias : os, fs.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Intégré (0 Ko à installer)</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button><button class="pkg-card reveal" type="button" data-pkg-open="image" data-pkg-card data-category="data" data-search="image images ppm charger enregistrer largeur hauteur niveaux_gris gris flou contours appliquer sobel pixel" aria-label="Voir le détail de image">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">im</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · module natif</span></div>
+  <h3>image <span class="small muted">v2.2.1</span></h3>
+  <p>Lecture et écriture d&#x27;images PPM (P3/P6), niveaux de gris, flou boîte 3×3 et contours de Sobel, pixel par pixel, en Rust.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Intégré (0 Ko à installer)</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button><button class="pkg-card reveal" type="button" data-pkg-open="parallelisme" data-pkg-card data-category="cli data" data-search="parallelisme threading threads parallel multiprocessing nb_coeurs empreintes_fichiers analyser_journal traiter_images threads gIL concurrence" aria-label="Voir le détail de parallelisme">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">pa</span><span class="badge badge-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié · module natif</span></div>
+  <h3>parallelisme <span class="small muted">v2.2.1</span></h3>
+  <p>Threads natifs Rust sans GIL : analyse de journaux, SHA-256 de fichiers et traitement d&#x27;images par lot sur tous les cœurs. Alias : threading, threads, parallel, multiprocessing.</p>
+  <div class="pkg-meta">
+    <span class="verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> Vérifié</span>
+    <span>MIT</span>
+    <span>Intégré (0 Ko à installer)</span>
+    <span>20 déc. 2026</span>
+  </div>
+</button>
+    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et le paquet officiel <code>statistiques</code> sont proposés.</div>
+  </div>
+  <p class="small muted mt-2">Cliquez sur une fiche pour afficher son README, sa commande d'installation, ses dépendances et son historique. Badge « Vérifié » : contenu officiel livré avec Frython 2.2.1, pas une validation de tiers.</p>
+
+  <section class="section" id="installer-paquet">
+    <div class="section-head">
+      <div class="eyebrow">Paquets .fy</div>
+      <h2>Un paquet, c'est un dossier avec <code>__init__.fy</code>.</h2>
+      <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
+    </div>
+    <div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">frython</span> <span class="tok-num">--ajouter-paquet</span> .\mon_paquet   <span class="tok-com"># dossier avec __init__.fy ou fichier .fy</span>
+<span class="tok-fn">frython</span> <span class="tok-num">--paquets</span>                       <span class="tok-com"># liste les paquets installés et les chemins</span>
+<span class="tok-fn">frython</span> <span class="tok-num">--retirer-paquet</span> mon_paquet     <span class="tok-com"># retire un enfant direct de ~/.frython/paquets</span></code></pre></div>
+    <div class="callout callout-warning"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17h.01"/></svg><div><strong>Attention</strong><p><strong>Limites.</strong> Pas de packages namespace sans <code>__init__.fy</code>, pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p></div></div>
+    <div class="two-col mt-3">
+      <div class="dl-card">
+        <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4.3 7.6 7.7 4.4 7.7-4.4M12 12v9"/></svg> Publier un paquet</h3>
+        <p>Le registre communautaire n'est pas encore ouvert : aucune publication ni compte développeur n'est disponible. En attendant, partagez votre module sur GitHub et signalez-le dans les <a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">issues</a>.</p>
+      </div>
+      <div class="dl-card">
+        <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17h.01"/></svg> Signaler un abus ou une faille</h3>
+        <p>Pour un problème de sécurité dans Frython ou l'un de ses modules, consultez la <a href="../security/">politique de sécurité</a> et évitez de publier un exploit dans une issue publique.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="pkg-modal" hidden>
+  <div class="pkg-modal" role="dialog" aria-modal="true" aria-label="Détail du paquet">
+    <button class="modal-close" type="button" data-pkg-close aria-label="Fermer le détail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="pkg-modal-body"></div>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../assets/img/logo.png" alt="Frython" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v2.2.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../download/">Télécharger</a></li><li><a href="../playground/">Playground</a></li><li><a href="../packages/">Packages</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../docs/">Référence du langage</a></li><li><a href="../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../docs/#modules-natifs">Modules natifs</a></li><li><a href="../docs/#benchmarks">Benchmarks</a></li><li><a href="../llms.txt">llms.txt</a></li><li><a href="../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../community/">Rejoindre la communauté</a></li><li><a href="../community/#contribuer">Devenir contributeur</a></li><li><a href="../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../community/#gouvernance">Gouvernance</a></li><li><a href="../security/">Sécurité</a></li><li><a href="../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../community/#sponsors">Sponsors</a></li><li><a href="../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../legal/notice/">Mentions légales</a></li><li><a href="../legal/privacy/">Confidentialité</a></li><li><a href="../legal/cookies/">Cookies</a></li><li><a href="../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../legal/license/">Licence MIT</a></li><li><a href="../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython · Code source sous <a href="../legal/license/">licence MIT</a></span>
+      <div class="legal-links"><a href="../legal/notice/">Mentions légales</a><a href="../legal/privacy/">Confidentialité</a><a href="../legal/cookies/">Cookies</a><a href="../legal/terms/">Conditions d&#x27;utilisation</a><a href="../legal/license/">Licence</a><a href="../legal/trademarks/">Marques</a><a href="../security/">Sécurité</a><a href="../legal/code-of-conduct/">Code de conduite</a><a href="../legal/accessibility/">Accessibilité</a><a href="../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../legal/cookies/">politique de cookies</a> et <a href="../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../";</script>
+<script src="../assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="../assets/js/site.js?v=f08453b1" defer></script>
+</body>
+</html>
