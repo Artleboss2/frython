@@ -314,4 +314,31 @@ affirmer arrondir(3.5) == 4
 affirmer absolu(-7) == 7
 affirmer arrondir(longueur([1, 2]), 1) == 2.0
 
+# --- Générateurs, blocs avec, coroutines, eval/exec, format ---
+déf pairs_gen(n):
+    pour i dans intervalle(n):
+        rendement i * 2
+affirmer liste(pairs_gen(4)) == [0, 2, 4, 6]
+
+classe GestionnaireTest:
+    déf __enter__(soi):
+        retourner 7
+    déf __exit__(soi, t, v, tb):
+        retourner Faux
+avec GestionnaireTest() comme valeur_avec:
+    affirmer valeur_avec == 7
+
+asynchrone déf double_async(x):
+    retourner x * 2
+asynchrone déf principal_test():
+    retourner attendre double_async(21)
+res_async = attendre principal_test()
+affirmer res_async == 42
+
+affirmer eval("6 * 7") == 42
+exec("valeur_exec = 5")
+affirmer valeur_exec == 5
+affirmer "{} {}".format("bonjour", 3) == "bonjour 3"
+affirmer "{0}-{1}".formater("a", "b") == "a-b"
+
 afficher("Tous les tests du langage sont passés ✅")
