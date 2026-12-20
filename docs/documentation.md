@@ -675,6 +675,8 @@ Windows (installateur et `frython.exe` fournis). Le code Rust compile aussi sous
 4. Générez les données (`python benchmarks/preparer_donnees.py`) et testez les benchmarks et le paquet Python (`python -m unittest tests/test_frython.py -v`).
 5. Ouvrez une Pull Request.
 
+Pour une question ouverte, une idée ou le partage d'un projet, utilisez les [GitHub Discussions](https://github.com/Artleboss2/frython/discussions). Le programme [GitHub Sponsors](https://github.com/sponsors/Artleboss2) est ouvert pour soutenir le développement.
+
 **Licence MIT** — libre d'utilisation, de modification et de distribution. Voir [`LICENSE`](LICENSE).
 
 *Frython — pour que le français prenne la place qu'il mérite dans l'industrie du code. 🐓🇫🇷*
