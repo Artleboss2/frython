@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
 [![LLM](https://img.shields.io/badge/IA%20%2F%20LLM-llms.txt-purple?style=for-the-badge)](llms.txt)
-[![Site](https://img.shields.io/badge/Site-Web-blue?style=for-the-badge&logo=githubpages&logoColor=white)](https://artleboss2.github.io/frython/)
+[![Site](https://img.shields.io/badge/Site-Web-blue?style=for-the-badge&logo=vercel&logoColor=white)](https://frython.vercel.app/)
 
 **Langage de programmation français · Python en français · programmer en français · code en français · alternative française à Python**
 
@@ -157,7 +157,7 @@ afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
 
 ### Installateur Windows (`.exe`) personnalisé
 
-Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://artleboss2.github.io/frython/telecharger.html) :
+Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
 - `Frython-Setup-2.2.1.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
 - `frython.exe` — l'exécutable natif autonome (moins d'1 Mo), si vous ne voulez pas d'installateur.
@@ -296,7 +296,7 @@ Les modèles de langage peuvent apprendre et écrire Frython facilement :
 - **[`llms.txt`](llms.txt)** — fiche courte pour IA ([format llmstxt.org](https://llmstxt.org)) : présentation, liens essentiels, CLI, règles de génération, exemple.
 - **[`llms-full.txt`](llms-full.txt)** — référence complète en texte brut : mots-clés, types, fonctions intégrées, méthodes, modules natifs, paquets, erreurs, classes, exceptions, table de traduction Python → Frython, performances, exemple complet.
 - **[`documentation.md`](documentation.md)** — documentation humaine complète.
-- **Site web SEO** : <https://artleboss2.github.io/frython/> — pages index, téléchargement et documentation, balises méta, Open Graph, JSON-LD (`SoftwareApplication`, `FAQPage`, `HowTo`), `robots.txt` ouvert aux robots des IA et `sitemap.xml`.
+- **Site web SEO** : <https://frython.vercel.app/> (miroir : <https://artleboss2.github.io/frython/>) — pages index, téléchargement et documentation, balises méta, Open Graph, JSON-LD (`SoftwareApplication`, `FAQPage`, `HowTo`), `robots.txt` ouvert aux robots des IA et `sitemap.xml`.
 
 ### Demander du code Frython à une IA
 
