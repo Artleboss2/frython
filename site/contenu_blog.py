@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Articles du blog Frython et notes de version (changelog)."""
-from site_core import code_block, callout, table, icon, REPO, ISSUES, DISCUSSIONS, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE
+from site_core import code_block, callout, table, icon, REPO, ISSUES, DISCUSSIONS, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE, SIZE_SETUP_COURT, SIZE_EXE_COURT
 
 CATEGORIES = [
     ("release", "Release"),
@@ -64,8 +64,8 @@ frython --retirer-paquet ..             # refusé''', "powershell", "PowerShell"
         S("mise-a-jour", "Mettre à jour et vérifier l'intégrité", f"""
 <p>Remplacez simplement votre binaire ou relancez l'installateur Windows :</p>
 {table(["Fichier", "Taille", "SHA-256"], [
-    [f"<code>Frython-Setup-{VERSION}.exe</code>", "3,04 Mo", f"<span class=\"small\"><code>{SHA_SETUP}</code></span>"],
-    [f"<code>frython.exe</code>", "0,93 Mo", f"<span class=\"small\"><code>{SHA_EXE}</code></span>"],
+    [f"<code>Frython-Setup-{VERSION}.exe</code>", SIZE_SETUP_COURT, f"<span class=\"small\"><code>{SHA_SETUP}</code></span>"],
+    [f"<code>frython.exe</code>", SIZE_EXE_COURT, f"<span class=\"small\"><code>{SHA_EXE}</code></span>"],
 ])}
 <p>Les fichiers sont disponibles sur la <a href="{RELEASES}/tag/v{VERSION}" target="_blank" rel="noopener">page de la version {VERSION}</a> et sur la page <a href="../../download/">Téléchargements</a>, avec le fichier <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
 {code_block('''Get-FileHash .\\frython.exe -Algorithm SHA256
@@ -300,12 +300,17 @@ ARTICLES.append(A(
 <p>Les étapes concrètes (fork, branche, tests <code>tests_natif/*.fy</code>, pull request, RFC via issue) sont décrites sur la page <a href="../../community/">Communauté</a>. Pour les assistants IA, <a href="../../llms.txt">llms.txt</a> et <a href="../../llms-full.txt">llms-full.txt</a> restent les références à jour.</p>
 """),
         S("suite", "La suite", """
-<p>Les priorités annoncées sans date ferme : consolidation de la 2.2.x, meilleure couverture de tests, éventuelle signature des binaires et ouverture d'un registre communautaire. Les fonctionnalités régulièrement demandées — serveur HTTP, <code>async</code>/<code>await</code>, interopérabilité C/Python, IA intégrée — ne sont pas dans Frython 2.2.1 et ne doivent pas être supposées disponibles. Suivez les <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">releases GitHub</a> et le <a href="../../feed.xml">flux RSS</a> pour les annonces.</p>
+<p>Les priorités annoncées sans date ferme : consolidation de la 2.2.x, meilleure couverture de tests, éventuelle signature des binaires et ouverture d'un registre communautaire. Les coroutines <code>asynchrone</code>/<code>attendre</code> sont prises en charge depuis la 2.3.0, mais sans boucle d'événements intégrée. Les fonctionnalités régulièrement demandées — serveur HTTP, interopérabilité C/Python, IA intégrée — ne sont pas dans Frython 2.3.0 et ne doivent pas être supposées disponibles. Suivez les <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">releases GitHub</a> et le <a href="../../feed.xml">flux RSS</a> pour les annonces.</p>
 """),
     ],
 ))
 
 CHANGELOG = [
+    {
+        "date": "20 décembre 2026", "tag": "v2.3.0", "title": "Frython 2.3 — fonctionnalités Python complètes et optimisations",
+        "text": "Générateurs (rendement/yield), blocs avec/with, coroutines asynchrone/attendre, eval/exec, méthode .format()/formater(), imports de modules .py compatibles et packages namespace, from ... import *. Optimisations : compréhension entière rapide, SHA-256 mmap, file de travail dynamique et threads par défaut. Installateur Windows Frython-Setup-2.3.0.exe.",
+        "href": REPO + "/releases/tag/v2.3.0",
+    },
     {
         "date": "20 décembre 2026", "tag": "v2.2.1", "title": "Frython 2.2.1 — corrections",
         "text": "Regex UTF-8 (accents, classes, \\b, remplacements $10), refus des chemins dans --retirer-paquet, vérification d'arité du palier entier, chargement automatique des sous-modules, propriétés .motif / .groupes, lire_lignes, PPM P6 avec en-tête CRLF. Tests Rust et suite modules ajoutés.",
