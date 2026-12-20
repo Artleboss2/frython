@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <script>document.documentElement.classList.add("js");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playground Frython — essayer le langage dans le navigateur</title>
-<meta name="description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<title>Playground Frython™ — essayer le langage dans le navigateur</title>
+<meta name="description" content="Éditeur Frython™ en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
 <meta name="author" content="Arthur Godart">
 <meta name="theme-color" content="#101622">
 <meta name="color-scheme" content="dark">
@@ -17,18 +17,18 @@
 <link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../feed.xml">
 <link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../llms.txt">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Frython">
+<meta property="og:site_name" content="Frython™">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Playground Frython — essayer le langage dans le navigateur">
-<meta property="og:description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<meta property="og:title" content="Playground Frython™ — essayer le langage dans le navigateur">
+<meta property="og:description" content="Éditeur Frython™ en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
 <meta property="og:url" content="https://frython.vercel.app/playground/">
 <meta property="og:image" content="https://frython.vercel.app/assets/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta property="og:image:alt" content="Frython™ — le langage de programmation français, natif et rapide">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Playground Frython — essayer le langage dans le navigateur">
-<meta name="twitter:description" content="Éditeur Frython en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
+<meta name="twitter:title" content="Playground Frython™ — essayer le langage dans le navigateur">
+<meta name="twitter:description" content="Éditeur Frython™ en ligne avec exemples (Bonjour, Fibonacci, crible, modules natifs), formatage, partage par lien, console redimensionnable et exécution locale (Ctrl+Entrée).">
 <meta name="twitter:image" content="https://frython.vercel.app/assets/img/og-image.png">
 <link rel="stylesheet" href="../assets/css/site.css?v=fdaad5f5">
 
@@ -39,26 +39,26 @@
 
 <header class="site-header" id="site-header">
   <div class="container nav-wrap">
-    <a class="brand" href="../" aria-label="Frython — accueil">
+    <a class="brand" href="../" aria-label="Frython™ — accueil">
       <img src="../assets/img/logo-mark.png" alt="" width="61" height="56">
-      <span class="brand-text">Frython<small>langage natif</small></span>
+      <span class="brand-text">Frython™<small>langage natif</small></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       <a href="../docs/">Docs</a><a href="../playground/" class="is-current" aria-current="page">Playground</a><a href="../packages/">Packages</a><a href="../blog/">Blog</a><a href="../community/">Communauté</a>
     </nav>
     <div class="nav-actions">
       <details class="version-menu">
-        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <summary aria-label="Choisir la version">v2.3.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="menu-panel">
-          <a href="../download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
-          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="../download/"><span>v2.3.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.3.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
       </details>
       <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
       </button>
-      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython™">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
       </a>
       <a class="btn btn-primary btn-sm magnetic" href="../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
@@ -80,7 +80,7 @@
       </div>
       <div class="page-hero-meta">
         <span class="badge badge-success">Exécution locale</span>
-        <span class="badge">Sous-ensemble 2.2.1</span>
+        <span class="badge">Sous-ensemble 2.3.0</span>
       </div>
     </div>
 
@@ -88,7 +88,7 @@
       <div class="pg-toolbar">
         <select class="pg-select" id="pg-example" aria-label="Choisir un exemple"></select>
         <select class="pg-select" id="pg-version" aria-label="Choisir une version">
-          <option value="stable">Stable 2.2.1</option>
+          <option value="stable">Stable 2.3.0</option>
           <option value="nightly">Nightly (bientôt)</option>
         </select>
         <span class="pg-toolbar-spacer"></span>
@@ -148,19 +148,19 @@ si age &gt;= 2:
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="../assets/img/logo.png" alt="Frython" width="61" height="70">
+        <img src="../assets/img/logo.png" alt="Frython™" width="61" height="70">
         <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
         <div class="footer-badges">
           <span class="badge">MIT</span>
           <span class="badge">Rust natif</span>
-          <span class="badge">v2.2.1</span>
+          <span class="badge">v2.3.0</span>
         </div>
         <div class="footer-status"><span class="dot dot-pulse"></span> Vercel · en ligne</div>
       </div>
       <div><h3>Produit</h3><ul><li><a href="../download/">Télécharger</a></li><li><a href="../playground/">Playground</a></li><li><a href="../packages/">Packages</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../docs/">Référence du langage</a></li><li><a href="../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../docs/#modules-natifs">Modules natifs</a></li><li><a href="../docs/#benchmarks">Benchmarks</a></li><li><a href="../llms.txt">llms.txt</a></li><li><a href="../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../community/">Rejoindre la communauté</a></li><li><a href="../community/#contribuer">Devenir contributeur</a></li><li><a href="../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/discussions" target="_blank" rel="noopener">Discussions GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../community/#gouvernance">Gouvernance</a></li><li><a href="../security/">Sécurité</a></li><li><a href="../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../community/#sponsors">Sponsors</a></li><li><a href="https://github.com/sponsors/Artleboss2" target="_blank" rel="noopener">GitHub Sponsors</a></li><li><a href="../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../legal/notice/">Mentions légales</a></li><li><a href="../legal/privacy/">Confidentialité</a></li><li><a href="../legal/cookies/">Cookies</a></li><li><a href="../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../legal/license/">Licence MIT</a></li><li><a href="../legal/accessibility/">Accessibilité</a></li></ul></div>
     </div>
     <div class="legal-bar">
-      <span>© 2026 Frython · Code source sous <a href="../legal/license/">licence MIT</a></span>
+      <span>© 2026 Frython™ · Code source sous <a href="../legal/license/">licence MIT</a> · <a href="../legal/trademarks/">marque &amp; logo</a></span>
       <div class="legal-links"><a href="../legal/notice/">Mentions légales</a><a href="../legal/privacy/">Confidentialité</a><a href="../legal/cookies/">Cookies</a><a href="../legal/terms/">Conditions d&#x27;utilisation</a><a href="../legal/license/">Licence</a><a href="../legal/trademarks/">Marques</a><a href="../security/">Sécurité</a><a href="../legal/code-of-conduct/">Code de conduite</a><a href="../legal/accessibility/">Accessibilité</a><a href="../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
     </div>
   </div>
@@ -211,8 +211,8 @@ si age &gt;= 2:
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../";</script>
-<script src="../assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="../assets/js/search-index.js?v=2.3.0" defer></script>
 <script src="../assets/js/site.js?v=f08453b1" defer></script>
-<script src="../assets/js/playground.js?v=56828b64" defer></script>
+<script src="../assets/js/playground.js?v=71cf891b" defer></script>
 </body>
 </html>
