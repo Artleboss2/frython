@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/frython.png" alt="Logo Frython : coq français et code — langage de programmation français" width="170">
+<img src="assets/frython.png" alt="Logo Frython : coq à la baguette — langage de programmation français" width="170">
 
 # 🐓 Frython 2.2 — le langage de programmation 100 % français
 
@@ -13,6 +13,8 @@
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
 [![LLM](https://img.shields.io/badge/IA%20%2F%20LLM-llms.txt-purple?style=for-the-badge)](llms.txt)
 [![Site](https://img.shields.io/badge/Site-Web-blue?style=for-the-badge&logo=vercel&logoColor=white)](https://frython.vercel.app/)
+[![Discussions](https://img.shields.io/badge/Discussions-GitHub-4c8bf5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Artleboss2/frython/discussions)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsors-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sponsors/Artleboss2)
 
 **Langage de programmation français · Python en français · programmer en français · code en français · alternative française à Python**
 
@@ -375,6 +377,13 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 
 ---
 
+## 💬 Discussions & soutien
+
+- **Questions, idées et partage de projets** : rendez-vous dans les [GitHub Discussions](https://github.com/Artleboss2/frython/discussions). Les [issues](https://github.com/Artleboss2/frython/issues) restent réservées aux bugs reproductibles et aux demandes de fonctionnalités.
+- **Soutien financier** : le programme [GitHub Sponsors](https://github.com/sponsors/Artleboss2) est ouvert. Les dons sont facultatifs ; donner une étoile, tester Frython ou contribuer reste tout aussi utile.
+
+---
+
 ## 🤝 Contribuer
 
 1. Forkez le dépôt.
@@ -382,7 +391,7 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 3. Lancez les tests : `natif/target/release/frython.exe tests_natif/test_langage.fy`, `natif/target/release/frython.exe tests_natif/test_rapide.fy` et `natif/target/release/frython.exe tests_natif/test_modules.fy`.
 4. Générez les données et lancez les benchmarks : `python benchmarks/preparer_donnees.py`, puis `benchmarks/*.fy` et `benchmarks/*.py`.
 5. Lancez les tests Python historiques : `python -m unittest tests/test_frython.py -v`.
-6. Committez, poussez et ouvrez une Pull Request.
+6. Committez, poussez et ouvrez une Pull Request. Pour une question ouverte, passez plutôt par les Discussions GitHub.
 
 ---
 
@@ -397,5 +406,7 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 *Fait avec ❤️, du café ☕ et beaucoup de baguettes 🥖 — pour le français et pour le code.*
 
 **⭐ Si ce projet vous fait sourire, donnez-lui une étoile ! ⭐**
+
+**💖 Vous pouvez aussi soutenir Frython sur [GitHub Sponsors](https://github.com/sponsors/Artleboss2).**
 
 </div>
