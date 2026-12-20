@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
 SITE = "https://frython.vercel.app/"
-VERSION = "2.2.1"
+VERSION = "2.3.0"
 REPO = "https://github.com/Artleboss2/frython"
 ISSUES = REPO + "/issues"
 DISCUSSIONS = REPO + "/discussions"
@@ -20,10 +20,12 @@ RELEASE_TAG = REPO + "/releases/tag/v" + VERSION
 DL_SETUP = RELEASE_TAG.replace("/tag/", "/download/") + "/Frython-Setup-" + VERSION + ".exe"
 DL_EXE = RELEASE_TAG.replace("/tag/", "/download/") + "/frython.exe"
 DL_SUMS = RELEASE_TAG.replace("/tag/", "/download/") + "/SHA256SUMS.txt"
-SHA_SETUP = "4750022de25e09d715434ea78537f0868672daa649b37eb3b1802e842b3e2f89"
-SHA_EXE = "a6fb816858110bd8193042d03cea230b3fbe8b768dfcf7e082c1c2813b87357c"
-SIZE_SETUP = "3,04 Mo (3 042 541 octets)"
-SIZE_EXE = "0,93 Mo (930 816 octets)"
+SHA_SETUP = "85731dadac5a5aa36faab537ce10049e99cffb9ab6b09941b5a3773ac779a01a"
+SHA_EXE = "bd0c1f92d1b6f569de2fadaaaef8defb93e2ec86484b4497740d24b83ed18fe3"
+SIZE_SETUP = "3,13 Mo (3 125 780 octets)"
+SIZE_EXE = "1,08 Mo (1 077 248 octets)"
+SIZE_SETUP_COURT = "3,13 Mo"
+SIZE_EXE_COURT = "1,08 Mo"
 DATE_FR = "20 décembre 2026"
 LASTMOD = "2026-12-20"
 
@@ -331,9 +333,9 @@ def header(rel, active=""):
     return f"""
 <header class="site-header" id="site-header">
   <div class="container nav-wrap">
-    <a class="brand" href="{rel}" aria-label="Frython — accueil">
+    <a class="brand" href="{rel}" aria-label="Frython™ — accueil">
       <img src="{rel}assets/img/logo-mark.png" alt="" width="61" height="56">
-      <span class="brand-text">Frython<small>langage natif</small></span>
+      <span class="brand-text">Frython™<small>langage natif</small></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       {''.join(links)}
@@ -350,7 +352,7 @@ def header(rel, active=""):
       <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
         {icon('search', 15)}<span>Rechercher</span><kbd>Ctrl K</kbd>
       </button>
-      <a class="icon-btn" href="{REPO}" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+      <a class="icon-btn" href="{REPO}" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython™">
         {icon('github', 16)}<span class="gh-stars" data-gh-stars>0</span>
       </a>
       <a class="btn btn-primary btn-sm magnetic" href="{rel}download/">{icon('download', 15)}<span>Télécharger</span></a>
@@ -491,7 +493,7 @@ def footer(rel):
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="{rel}assets/img/logo.png" alt="Frython" width="61" height="70">
+        <img src="{rel}assets/img/logo.png" alt="Frython™" width="61" height="70">
         <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
         <div class="footer-badges">
           <span class="badge">MIT</span>
@@ -503,7 +505,7 @@ def footer(rel):
       {cols_html}
     </div>
     <div class="legal-bar">
-      <span>© 2026 Frython · Code source sous <a href="{rel}legal/license/">licence MIT</a></span>
+      <span>© 2026 Frython™ · Code source sous <a href="{rel}legal/license/">licence MIT</a> · <a href="{rel}legal/trademarks/">marque &amp; logo</a></span>
       <div class="legal-links">{llinks}</div>
     </div>
   </div>
@@ -539,7 +541,7 @@ def layout(*, title, desc, path, body, rel, active="", page_js="", extra_head=""
 <link rel="alternate" type="application/rss+xml" title="Blog Frython" href="{rel}feed.xml">
 <link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="{rel}llms.txt">
 <meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="Frython">
+<meta property="og:site_name" content="Frython™">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{e(og_title)}">
 <meta property="og:description" content="{e(desc)}">
@@ -547,7 +549,7 @@ def layout(*, title, desc, path, body, rel, active="", page_js="", extra_head=""
 <meta property="og:image" content="{SITE}assets/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta property="og:image:alt" content="Frython™ — le langage de programmation français, natif et rapide">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(og_title)}">
 <meta name="twitter:description" content="{e(desc)}">
