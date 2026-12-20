@@ -2,7 +2,7 @@
 """Pages Packages, Communauté et Blog."""
 import json
 from site_core import (
-    SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
+    SITE, VERSION, DATE_FR, REPO, ISSUES, DISCUSSIONS, SPONSORS, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
     e, layout, page_hero, toc_nav, write,
 )
 from contenu_blog import ARTICLES, CATEGORIES, CHANGELOG, FEATURED
@@ -283,13 +283,13 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 # ---------------------------------------------------------------------------
 def build_community():
     channels = [
-        ("github", "Issues GitHub", "Le canal officiel pour les bugs, questions techniques et demandes de fonctionnalités. Réponses publiques, sans compte séparé.", "Ouvrir les issues", ISSUES, ""),
+        ("github", "Issues GitHub", "Le canal officiel pour les bugs reproductibles et les demandes de fonctionnalités. Réponses publiques, sans compte séparé.", "Ouvrir les issues", ISSUES, ""),
         ("branch", "Dépôt & Pull Requests", "Code source Rust, exemples, tests et documentation. Les contributions passent par des pull requests relues par le mainteneur.", "Voir le dépôt", REPO, ""),
         ("rss", "Blog & flux RSS", "Notes de version, articles techniques et annonces du projet. Le flux RSS se lit dans n'importe quel agrégateur, sans inscription.", "Lire le blog", "../blog/", ""),
         ("award", "Releases GitHub", "Chaque version stable est publiée avec ses notes, l'installateur Windows, frython.exe et SHA256SUMS.txt.", "Voir les versions", RELEASES, ""),
         ("message", "Discord", "Aucun serveur Discord officiel n'est ouvert à ce jour. Ce canal sera annoncé ici lorsqu'il existera réellement.", "Bientôt", None, "is-muted"),
-        ("globe", "Forum", "Pas de forum officiel pour le moment : les échanges se font sur les issues GitHub.", "Bientôt", None, "is-muted"),
-        ("users", "GitHub Discussions", "Les Discussions du dépôt ne sont pas encore activées. Elles pourraient compléter les issues pour les questions ouvertes.", "Bientôt", None, "is-muted"),
+        ("globe", "Forum", "Pas de forum séparé pour le moment : les questions ouvertes se posent dans les GitHub Discussions.", "Bientôt", None, "is-muted"),
+        ("users", "GitHub Discussions", "Questions ouvertes, idées, retours d'utilisation et partage de projets. Les bugs reproductibles et demandes de fonctionnalités restent dans les issues.", "Ouvrir les Discussions", DISCUSSIONS, ""),
         ("send", "Mastodon / X", "Aucun compte officiel sur les réseaux sociaux à ce jour. Le flux RSS et les releases sont les sources fiables.", "Bientôt", None, "is-muted"),
     ]
     channel_cards = []
@@ -325,7 +325,7 @@ cargo build --release
         "Communauté & gouvernance",
         "Un projet open source français, encore jeune et transparent sur ce qui existe. Voici les canaux réels, le parcours de contribution, la gouvernance actuelle et les jalons du projet.",
         [("Accueil", ""), ("Communauté", None)],
-        meta_html='<span class="badge badge-success">Issues GitHub actives</span><span class="badge">Licence MIT</span><span class="badge badge-muted">Canaux communautaires en construction</span>',
+        meta_html='<span class="badge badge-success">Issues GitHub actives</span><span class="badge badge-success">Discussions GitHub actives</span><span class="badge badge-success">GitHub Sponsors ouvert</span><span class="badge">Licence MIT</span>',
         rel="../",
     ) + f"""
 <div class="container">
@@ -364,7 +364,7 @@ cargo build --release
       <div class="dl-card">
         <h3>{icon('scale', 16)} Décisions &amp; transparence</h3>
         <ul>
-          <li>Les décisions techniques se prennent publiquement dans les issues et pull requests GitHub.</li>
+          <li>Les décisions techniques se prennent publiquement dans les issues, les pull requests et les Discussions GitHub.</li>
           <li>Les évolutions importantes passent par une RFC (<code>[RFC]</code>) pour documenter le pour et le contre.</li>
           <li>Les performances sont publiées avec leur méthodologie et la note de mesure sur les modules natifs.</li>
           <li>La licence MIT et le <a href="../legal/code-of-conduct/">code de conduite</a> s'appliquent à tous, mainteneur compris.</li>
@@ -397,8 +397,8 @@ cargo build --release
   <section class="section" id="sponsors">
     <div class="section-head">
       <div class="eyebrow">Sponsors &amp; partenaires</div>
-      <h2>Aucun sponsor pour l'instant, et c'est dit.</h2>
-      <p>Frython ne bénéficie d'aucun parrainage financier, d'aucune subvention ni d'aucun partenaire officiel à ce jour. Aucun logo sponsor fictif n'est affiché.</p>
+      <h2>GitHub Sponsors est ouvert.</h2>
+      <p>Le programme GitHub Sponsors d'Arthur Godart (@Artleboss2) est actif. Aucun sponsor n'est encore affiché sur cette page et aucun partenaire n'est annoncé : les soutiens publics apparaissent directement sur GitHub Sponsors.</p>
     </div>
     <div class="dl-grid">
       <div class="dl-card is-recommended">
@@ -406,17 +406,18 @@ cargo build --release
         <p>Les gestes les plus utiles aujourd'hui :</p>
         <ul>
           <li>donner une étoile au <a href="{REPO}" target="_blank" rel="noopener">dépôt GitHub</a> et en parler autour de vous ;</li>
+          <li>répondre aux questions dans les <a href="{DISCUSSIONS}" target="_blank" rel="noopener">Discussions GitHub</a> ;</li>
           <li>tester Frython sur vos scripts et ouvrir des issues précises ;</li>
-          <li>corriger la documentation ou proposer un exemple en français ;</li>
-          <li>publier vos modules <code>.fy</code> et partager vos retours.</li>
+          <li>corriger la documentation ou proposer un exemple en français.</li>
         </ul>
-        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{REPO}" target="_blank" rel="noopener">{icon('github', 15)} Voir le dépôt</a><a class="btn btn-ghost" href="{ISSUES}" target="_blank" rel="noopener">Ouvrir une issue</a></div>
+        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{REPO}" target="_blank" rel="noopener">{icon('github', 15)} Voir le dépôt</a><a class="btn btn-ghost" href="{DISCUSSIONS}" target="_blank" rel="noopener">Ouvrir les Discussions</a></div>
       </div>
       <div class="dl-card">
-        <span class="badge badge-muted">Bientôt</span>
-        <h3>Programme de sponsoring</h3>
-        <p>Aucun programme de sponsoring, de dons récurrents ou de partenariat n'est en place. Si un tel programme voit le jour, il sera annoncé sur le blog et cette page précisera les contreparties et l'usage des fonds.</p>
-        <p class="small muted">Aucune promesse commerciale, aucune exposition de logo, aucun reçu fiscal ne sont proposés à ce jour.</p>
+        <span class="badge badge-success">Actif</span>
+        <h3>{icon('award', 16)} GitHub Sponsors</h3>
+        <p>Soutenez le développement de Frython par un don ponctuel ou mensuel via GitHub Sponsors. Le projet ne promet ni contrepartie commerciale ni exposition de logo automatique : les fonds soutiennent le temps de maintenance, les tests et la documentation.</p>
+        <p class="small muted">Aucun palier de sponsoring n'est affiché ici. Consultez la page GitHub Sponsors du mainteneur pour les modalités à jour.</p>
+        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{SPONSORS}" target="_blank" rel="noopener">{icon('heart', 15)} Ouvrir GitHub Sponsors</a></div>
       </div>
     </div>
   </section>
@@ -424,15 +425,15 @@ cargo build --release
 
     page = layout(
         title="Communauté Frython — canaux, contribution, gouvernance et sponsors",
-        desc="Canaux officiels Frython (GitHub Issues, Releases, RSS), parcours de contribution pas à pas, gouvernance, calendrier des jalons et soutien au projet.",
+        desc="Canaux officiels Frython (GitHub Issues, Discussions, Releases, RSS), parcours de contribution pas à pas, gouvernance, calendrier des jalons et GitHub Sponsors.",
         path="community/", rel="../", active="community", body=body,
     )
     write("community/index.html", page)
 
-    add("community", "Communauté", "Communauté & gouvernance Frython", "Canaux officiels (GitHub Issues, releases, RSS), canaux à venir, contribution, gouvernance, jalons et sponsors.", "community/", body="communauté community canaux discord forum discussions github issues contribuer contribution rfc gouvernance core team événements sponsors", tags="communauté contribuer gouvernance")
+    add("community", "Communauté", "Communauté & gouvernance Frython", "Canaux officiels (GitHub Issues, Discussions, releases, RSS), contribution, gouvernance, jalons et GitHub Sponsors.", "community/", body="communauté community canaux discord forum discussions github issues contribuer contribution rfc gouvernance core team événements sponsors github sponsors dons soutien", tags="communauté contribuer gouvernance")
     add("community", "Communauté · Contribuer", "Devenir contributeur Frython", "Forker, compiler avec Cargo, lancer les tests natifs, ouvrir une pull request ou proposer une RFC.", "community/#contribuer", body="contribuer fork pull request rfc compiler cargo tests tester")
     add("community", "Communauté · Gouvernance", "Gouvernance et Core Team", "Arthur Godart mainteneur ; décisions publiques sur GitHub, RFC, code de conduite.", "community/#gouvernance", body="gouvernance core team mainteneur fondation décisions")
-    add("community", "Communauté · Sponsors", "Sponsors et soutien", "Aucun sponsor à ce jour ; donner une étoile, contribuer, partager.", "community/#sponsors", body="sponsors soutien partenaires étoile github")
+    add("community", "Communauté · Sponsors", "Sponsors et soutien", "GitHub Sponsors ouvert ; donner une étoile, participer aux Discussions, contribuer et partager.", "community/#sponsors", body="sponsors soutien github sponsors dons financement partenaires étoile github")
 
 
 # ---------------------------------------------------------------------------
