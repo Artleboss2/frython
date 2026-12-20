@@ -1,0 +1,62 @@
+FRYTHON — NOTICE ET ATTRIBUTIONS
+================================
+
+Frython 2.2.1 — https://artleboss2.github.io/frython/
+Dépôt : https://github.com/Artleboss2/frython
+Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
+
+1. POLICES DE CARACTÈRES AUTO-HÉBERGÉES
+---------------------------------------
+Les polices suivantes sont distribuées sous SIL Open Font License, Version 1.1
+(https://openfontlicense.org) et auto-hébergées dans docs/assets/fonts/ :
+
+- Space Grotesk (graisses 600, 700) — Copyright 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk)
+- Inter (graisses 400, 500, 600) — Copyright 2020 The Inter Project Authors
+  (https://github.com/rsms/inter)
+- JetBrains Mono (graisses 400, 500) — Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+
+2. OUTILS DE CONSTRUCTION
+-------------------------
+- Rust (bibliothèque standard) — Copyright The Rust Project Developers,
+  licence MIT ou Apache-2.0 (https://www.rust-lang.org).
+- Inno Setup 6 — Copyright Jordan Russell, Inno Setup License
+  (https://jrsoftware.org/isinfo.php). Utilisé pour construire l'installateur Windows.
+
+3. SITE WEB
+-----------
+- Pages statiques générées par site/build_site.py (Python, bibliothèque standard).
+- Aucune bibliothèque JavaScript ou CSS tierce n'est chargée à l'exécution.
+- Icônes SVG originales intégrées dans le HTML.
+- Hébergement : GitHub Pages (GitHub, Inc.).
+- Les marques GitHub, Rust, Python, CPython, Inno Setup et autres marques citées
+  appartiennent à leurs propriétaires respectifs.
+
+4. LICENCE MIT DU PROJET
+------------------------
+MIT License
+
+Copyright (c) 2025 Arthur Godart
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+5. SIGNALER UNE OMISSION
+------------------------
+https://github.com/Artleboss2/frython/issues
