@@ -1300,13 +1300,15 @@ impl Interpreter {
                     let b = code.consts[ci as usize].clone();
                     let arg = self.vm_bin(op, a, b)?;
                     if let (Value::Int(n), Value::Func(func)) = (&arg, &self.gslots[g as usize]) {
-                        if let Some(ic) = &func.int_fn {
-                            let n = *n;
-                            let ic = ic.clone();
-                            let r = crate::intvm::run(self, &ic, &[n])?;
-                            self.vstack.push(Value::Int(r));
-                            ip += 1;
-                            continue;
+                        if func.params.len() == 1 {
+                            if let Some(ic) = &func.int_fn {
+                                let n = *n;
+                                let ic = ic.clone();
+                                let r = crate::intvm::run(self, &ic, &[n])?;
+                                self.vstack.push(Value::Int(r));
+                                ip += 1;
+                                continue;
+                            }
                         }
                     }
                     if let Some((name, c2, nloc)) = Self::vm_fast_call_target(&self.gslots[g as usize], 1) {
