@@ -14,6 +14,17 @@ g = regex.diviser("(\\d+)-(\\d+)", "x12-34y")
 affirmer(g == ["x", "y"])
 affirmer(regex.chercher("\\bchat\\b", "le chat dort") == "chat")
 affirmer(regex.chercher("\\bchat\\b", "un chateau") == Rien)
+# Unicode, propriétés et références multi-chiffres
+affirmer(m.motif == "(\\d+)-(\\d+)")
+affirmer(m.groupes == 2)
+affirmer(regex.chercher(".", "é") == "é")
+affirmer(regex.trouver_tous(".", "aé") == ["a", "é"])
+affirmer(regex.remplacer(".", "é", "x") == "x")
+affirmer(regex.remplacer(".", "aé", "x") == "xx")
+affirmer(regex.correspond("[^a]", "é"))
+affirmer(regex.chercher("\\b\\w+\\b", "café crème") == "café")
+m10 = regex.compiler("(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)")
+affirmer(m10.remplacer("abcdefghij", "$10-$1") == "j-a")
 
 # --- Empreintes SHA-256 ---
 importer empreintes
@@ -46,6 +57,9 @@ pour ligne dans f:
     lignes.append(ligne)
 affirmer(lignes == ["ligne un\n", "ligne deux\n", "ligne trois\n"])
 f.fermer()
+f2 = ouvrir(chemin)
+affirmer(f2.lire_lignes() == ["ligne un", "ligne deux", "ligne trois"])
+f2.fermer()
 
 # --- Images (PPM) ---
 importer image
@@ -111,5 +125,37 @@ affirmer(mu.maths.cube(3) == 27)
 importer paquets.mesoutils.maths
 affirmer(paquets.mesoutils.maths.carre(6) == 36)
 affirmer(paquets.version_paquet == "1.0")
+
+# Paquet dont le __init__.fy n'importe pas ses sous-modules
+de paquets.paquet_autonome importer outils
+affirmer(outils.base == 10)
+de paquets.paquet_autonome.outils importer maths
+affirmer(maths.carre(5) == 25)
+affirmer(outils.maths.carre(4) == 16)
+affirmer(paquets.paquet_autonome.outils.maths.carre(3) == 9)
+
+# --- Arité du palier entier et du chemin fusionné ---
+déf arite_deux(n, m):
+    si n <= 0:
+        retourner m
+    retourner arite_deux(n - 1)
+
+essayer:
+    arite_deux(3, 1)
+    affirmer(Faux)
+sauf ErreurType:
+    passer
+
+déf sans_argument():
+    retourner 1
+
+déf appelle_avec_un(a):
+    retourner sans_argument(a + 1)
+
+essayer:
+    appelle_avec_un(4)
+    affirmer(Faux)
+sauf ErreurType:
+    passer
 
 afficher("Tous les tests des modules et paquets sont passés ✅")
