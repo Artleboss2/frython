@@ -7,7 +7,7 @@
 ### *Python en français, natif, sans Python à l'exécution — et plus rapide que CPython sur les scripts courants comme sur les gros travaux*
 
 [![Rust](https://img.shields.io/badge/Rust-natif-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Version](https://img.shields.io/badge/Version-2.2.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
+[![Version](https://img.shields.io/badge/Version-2.2.1-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
@@ -59,6 +59,8 @@ Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3
 
 ✅ **Chaque benchmark comparé est plus rapide d'au moins 1 seconde**, y compris fibonacci récursif et les trois travaux lourds. Les temps varient selon la charge de la machine : relancez `benchmarks/*.fy` et `benchmarks/*.py` pour vérifier.
 
+**Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), tandis que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
+
 **Pourquoi Frython est rapide et adapté aux gros travaux :**
 
 - **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile et sans compteur de références. `fib(35)` passe de la parité à **4,7× plus vite** que CPython.
@@ -97,7 +99,7 @@ pour h dans empreintes.values():
     si h dans vus:
         doublons += 1
     sinon:
-        vus.add(h)
+        vus.ajouter(h)
 afficher(longueur(empreintes), doublons)
 ```
 
@@ -109,7 +111,7 @@ Les scripts comparés sont [`benchmarks/journal.fy`](benchmarks/journal.fy), [`b
 
 | Module (alias) | Fonctions principales |
 |---|---|
-| `regex` (`re`, `expressions`) | `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser` ; groupes `(…)`, `(?:…)`, classes `[a-z]`, `\d \w \s \b`, ancres `^ $`, quantificateurs `* + ? {m,n}` gourmands/paresseux, alternatives `\|`. Les objets regex ont `.chercher()`, `.correspond()`, `.trouver_tous()`, `.remplacer()`, `.diviser()`, `.motif`, `.groupes`. |
+| `regex` (`re`, `expressions`) | `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser` ; groupes `(…)`, `(?:…)`, classes `[a-z]`, `\d \w \s \b`, ancres `^ $`, quantificateurs `* + ? {m,n}` gourmands/paresseux, alternatives `\|`. Les objets regex ont les méthodes `.chercher()`, `.correspond()`, `.trouver_tous()`, `.remplacer()`, `.diviser()`, et les propriétés `.motif` (chaîne) et `.groupes` (nombre de groupes de capture). |
 | `empreintes` (`hashlib`, `sha`, `crypto`) | `sha256(texte)` → 64 caractères hexadécimaux ; `sha256_fichier(chemin)` en flux. |
 | `fichiers` (`os`, `fs`) | `parcourir`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`. |
 | `image` (`images`) | `charger`, `enregistrer` (PPM P3/P6), `largeur`, `hauteur`, `niveaux_gris` (`gris`), `flou` (boîte 3×3), `contours` (Sobel), `appliquer` ; méthodes `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer()`. |
@@ -120,7 +122,7 @@ L'itération directe sur un fichier est aussi disponible : `f = ouvrir("acces.lo
 
 ---
 
-## 📚 Paquets et modules utilisateur (comme Python)
+## 📚 Paquets et modules utilisateur (à la manière de Python)
 
 Frython importe des modules `.fy` et des paquets de dossiers avec `__init__.fy`, imbriqués sur plusieurs niveaux :
 
@@ -132,7 +134,9 @@ importer paquets.mesoutils.maths
 afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 ```
 
-Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy` ou un sous-dossier avec `__init__.fy`. Les attributs des sous-modules sont attachés au paquet parent (`paquets.mesoutils.maths.carre(6)`).
+Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy` ou un sous-dossier avec `__init__.fy`. Les attributs des sous-modules sont attachés au paquet parent (`paquets.mesoutils.maths.carre(6)`). `de pkg importer sous_module` charge automatiquement le sous-module s'il n'est pas déjà importé par `__init__.fy`, comme en Python.
+
+**Limites par rapport à Python** : pas de packages namespace sans `__init__.fy`, pas d'API `Thread` générique (le multithread passe par les fonctions natives `parallelisme.*`), et les paquets Python externes (pip) ne sont pas chargeables.
 
 **Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et le paquet d'exemple `statistiques`), `FRYTHONPATH`, `~/.frython/paquets`.
 
@@ -155,13 +159,13 @@ afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://artleboss2.github.io/frython/telecharger.html) :
 
-- `Frython-Setup-2.2.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
+- `Frython-Setup-2.2.1.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
 - `frython.exe` — l'exécutable natif autonome (moins d'1 Mo), si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
 ```powershell
 frython --version
-# Frython 2.2.0 — Python en français 🐓 (natif, sans Python)
+# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -221,7 +225,7 @@ frython
 ```
 
 ```text
-🐓 Frython 2.2.0 — Python en français (natif)
+🐓 Frython 2.2.1 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
