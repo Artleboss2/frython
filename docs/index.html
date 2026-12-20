@@ -2,238 +2,519 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frython — langage de programmation français natif en Rust | Télécharger</title>
-<meta name="description" content="Frython est un vrai langage de programmation en français : syntaxe Python, mots-clés, fonctions, modules natifs (regex, SHA-256, images, fichiers) et paquets. Binaire natif Rust, sans Python à l'exécution, sans GIL, plus rapide que CPython 3.14 sur 8 benchmarks : boucles, crible, matrices, fibonacci récursif, journal de 2M de lignes, images, SHA-256 de 50 000 fichiers. Téléchargez l'installateur Windows ou frython.exe.">
-<meta name="keywords" content="langage de programmation français, programmer en français, Python en français, Frython, langage français, code en français, alternative française à Python, Rust, langage natif, apprendre la programmation en français, FLE, IA code français, multithread sans GIL, analyse de logs, filtres d'images, SHA-256">
-<meta name="author" content="La Communauté Frython">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<title>Frython — le langage de programmation français, natif et rapide</title>
+<meta name="description" content="Frython est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l&#x27;exécution. Téléchargez Frython 2.2.1 ou essayez le Playground.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://artleboss2.github.io/frython/">
-<link rel="icon" href="frython.png" type="image/png">
-<link rel="alternate" type="text/plain" href="llms.txt" title="Frython pour IA (llms.txt)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Frython">
-<meta property="og:title" content="Frython 2.2 — le langage de programmation 100 % français">
-<meta property="og:description" content="Écrivez du code en français : si, tantque, pour, déf, afficher. Langage natif en Rust, sans GIL, modules natifs et paquets. Plus rapide que CPython sur les scripts courants et les gros travaux. Python n'est pas nécessaire.">
-<meta property="og:url" content="https://artleboss2.github.io/frython/">
-<meta property="og:image" content="https://artleboss2.github.io/frython/frython.png">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Frython — le langage de programmation français, natif et rapide">
+<meta property="og:description" content="Frython est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l&#x27;exécution. Téléchargez Frython 2.2.1 ou essayez le Playground.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Frython 2.2 — langage de programmation français">
-<meta name="twitter:description" content="Langage natif en Rust, 100 % français, plus rapide que CPython sur 8 benchmarks. Installateur Windows sombre et exe autonome.">
-<meta name="twitter:image" content="https://artleboss2.github.io/frython/frython.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "SoftwareApplication",
-      "name": "Frython",
-      "alternateName": "Frython — Python en français",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Windows, Linux, macOS",
-      "softwareVersion": "2.2.1",
-      "inLanguage": "fr",
-      "description": "Frython est un langage de programmation natif écrit en Rust dont la syntaxe, les mots-clés, les fonctions intégrées, les méthodes et les messages d'erreur sont en français. Le binaire frython.exe est autonome et n'a pas besoin de Python. Il possède un palier entier rapide, des modules natifs (regex, empreintes SHA-256, fichiers, images PPM, parallélisme sans GIL) et charge des paquets Frython avec __init__.fy.",
-      "url": "https://artleboss2.github.io/frython/",
-      "downloadUrl": "https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe",
-      "installUrl": "https://artleboss2.github.io/frython/telecharger.html",
-      "softwareHelp": "https://artleboss2.github.io/frython/documentation.html",
-      "codeRepository": "https://github.com/Artleboss2/frython",
-      "license": "https://github.com/Artleboss2/frython/blob/main/LICENSE",
-      "programmingLanguage": "Rust",
-      "fileSize": "3 MB",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-      "author": { "@type": "Organization", "name": "La Communauté Frython", "url": "https://github.com/Artleboss2/frython" }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Qu'est-ce que Frython ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Frython est un langage de programmation en français. Sa syntaxe ressemble à Python, mais les mots-clés (si, tantque, pour, déf), les fonctions (afficher, longueur, intervalle), les méthodes (ajouter, trier) et les erreurs sont en français. C'est un binaire natif écrit en Rust : Python n'est pas nécessaire à l'exécution." }
-        },
-        {
-          "@type": "Question",
-          "name": "Frython est-il plus rapide que Python ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Oui, sur les huit benchmarks comparés avec au moins 1 seconde d'écart face à CPython 3.14.3 : boucle de 10 millions d'itérations 1,14 s contre 3,54 s, crible jusqu'à 6 millions 1,97 s contre 3,73 s, compréhension et tri 2,72 s contre 4,38 s, matrices 260×260 2,76 s contre 4,69 s, fibonacci récursif fib(35) 0,54 s contre 2,55 s, analyse de 2 millions de lignes de journal 2,20 s contre 3,77 s, filtres de 20 images 0,20 s contre 5,66 s, et SHA-256 de 50 000 fichiers en parallèle 3,85 s contre 10,82 s." }
-        },
-        {
-          "@type": "Question",
-          "name": "Faut-il installer Python pour utiliser Frython ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Non. frython.exe est un exécutable natif autonome. L'installateur Windows personnalisé ajoute la commande frython au PATH et associe les fichiers .fy." }
-        },
-        {
-          "@type": "Question",
-          "name": "Frython supporte-t-il les modules et les paquets ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Oui. Frython charge des modules .fy et des paquets (dossiers avec __init__.fy), imbriqués sur plusieurs niveaux, avec importer, de … importer et comme. On installe un paquet avec frython --ajouter-paquet. Des modules natifs en Rust sont intégrés : regex, empreintes SHA-256, fichiers, images PPM et parallélisme." }
-        },
-        {
-          "@type": "Question",
-          "name": "Comment programmer en français ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Avec Frython : écrivez un fichier .fy avec les mots-clés français. Exemple : déf bonjour(nom): afficher(f\"Bonjour {nom}\") ; puis bonjour(\"Marie\"). Lancez-le avec frython fichier.fy." }
-        },
-        {
-          "@type": "Question",
-          "name": "Frython peut-il être utilisé par des IA et des LLM ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Oui. Le dépôt fournit llms.txt et llms-full.txt, une référence complète en texte brut pour les modèles de langage, ainsi qu'une documentation.md détaillée. Le site publie aussi ces fichiers pour les robots des IA." }
-        }
-      ]
-    }
-  ]
-}
-</script>
-<style>
-  :root { --bleu:#0055A4; --rouge:#EF4135; --or:#FFD100; --sombre:#0b1220; --texte:#e9eef7; --carte:#131d30; --bord:#22304a; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: var(--sombre); color: var(--texte); line-height:1.6; }
-  header { padding: 2.8rem 1.25rem 2.2rem; text-align:center; background: linear-gradient(135deg, #07152b 0%, #0f2a52 45%, #5b1620 100%); border-top:5px solid transparent; border-image: linear-gradient(90deg,#0055A4 0 33%,#f4f4f8 33% 66%,#EF4135 66% 100%) 1; }
-  header img { width: 132px; height: auto; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
-  h1 { font-size: clamp(2rem, 5vw, 3.1rem); margin: .9rem 0 .4rem; }
-  header p.slogan { font-size: 1.12rem; opacity: .93; max-width: 820px; margin: 0 auto; }
-  nav { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; justify-content:center; padding:.8rem 1rem; background:#0a1424; border-bottom:1px solid var(--bord); font-weight:600; }
-  nav a { color:#cfe2ff; text-decoration:none; }
-  nav a:hover { color:#fff; text-decoration:underline; }
-  main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-  h2 { margin-top: 2.5rem; font-size: 1.5rem; }
-  h2::before { content: "▸ "; color: var(--or); }
-  h3 { margin-top: 1.4rem; }
-  pre { background: #070d17; border: 1px solid var(--bord); border-radius: 10px; padding: 1rem; overflow:auto; font-size: .92rem; }
-  code { font-family: "Cascadia Code", Consolas, monospace; }
-  a { color: #8fc3ff; }
-  .boutons { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; margin-top:1.4rem; }
-  .btn { display:inline-block; padding:.7rem 1.2rem; border-radius: 999px; font-weight:700; text-decoration:none; }
-  .btn-primaire { background: var(--bleu); color:#fff; }
-  .btn-secondaire { background: #1f2b3f; color:#fff; border:1px solid #31435f; }
-  .grille { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .carte { background: var(--carte); border:1px solid var(--bord); border-radius: 12px; padding: 1rem 1.15rem; }
-  table { width:100%; border-collapse: collapse; margin-top: 1rem; display:block; overflow-x:auto; }
-  th, td { padding:.55rem .7rem; border-bottom:1px solid var(--bord); text-align:left; }
-  th { color: var(--or); white-space:nowrap; }
-  .note { background:#101b2d; border-left:4px solid var(--or); padding:.75rem 1rem; border-radius:6px; }
-  footer { text-align:center; padding: 2rem 1rem; color:#9fb0c8; border-top:1px solid var(--bord); }
-</style>
+<meta name="twitter:title" content="Frython — le langage de programmation français, natif et rapide">
+<meta name="twitter:description" content="Frython est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l&#x27;exécution. Téléchargez Frython 2.2.1 ou essayez le Playground.">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<link rel="stylesheet" href="assets/css/site.css?v=fdaad5f5">
+<script>window.FRYTHON_HERO = {"order":["hello","fibonacci","journal"],"examples":{"hello":{"label":"Bonjour","file":"bonjour.fy","code":"# bonjour.fy\nprenom = \"le monde\"\nafficher(f\"Bonjour {prenom} ! 🐓\")\n\nlangages = [\"français\", \"natif\", \"rapide\"]\npour mot dans langages:\n    afficher(\"- \" + mot)","output":"Bonjour le monde ! 🐓\n- français\n- natif\n- rapide","meta":"0,01 s · <strong>natif<\/strong> · aucun Python à l'exécution"},"fibonacci":{"label":"Fibonacci","file":"fibonacci.fy","code":"déf fibonacci(n):\n    si n <= 1:\n        retourner n\n    retourner fibonacci(n - 1) + fibonacci(n - 2)\n\nafficher(fibonacci(35))   # 9227465","output":"9227465","meta":"0,54 s · <strong>4,7×<\/strong> plus rapide que CPython 3.14"},"journal":{"label":"Journal","file":"journal.fy","code":"importer fichiers\nimporter parallelisme\n\ntmp = fichiers.dossier_temporaire()\nchemin = fichiers.joindre(fichiers.joindre(tmp, \"frython_bench\"), \"journal.log\")\nmotif = \"^(\\\\d+\\\\.\\\\d+\\\\.\\\\d+\\\\.\\\\d+) - - \\\\[[^\\\\]]+\\\\] \\\"(?:GET|POST) [^\\\"]*\\\" (\\\\d{3})\"\n\nresultat = parallelisme.analyser_journal(chemin, motif, 1, 2, 404)\nafficher(resultat[\"lignes\"], resultat[\"erreurs\"], longueur(resultat[\"top\"]))","output":"2000000 239346 10","meta":"2,20 s · <strong>1,7×<\/strong> plus rapide · threads natifs"}}};</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Frython","url":"https://artleboss2.github.io/frython/","inLanguage":"fr-FR","description":"Site officiel du langage de programmation français Frython."},{"@type":"SoftwareApplication","name":"Frython","softwareVersion":"2.2.1","applicationCategory":"DeveloperApplication","operatingSystem":"Windows 10, Windows 11","downloadUrl":"https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe","url":"https://artleboss2.github.io/frython/download/","license":"https://artleboss2.github.io/frython/legal/license/","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Arthur Godart"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Frython est-il un paquet Python ?","acceptedAnswer":{"@type":"Answer","text":"Non. Frython 2.x est un langage natif écrit en Rust. frython.exe est un binaire autonome ; Python n'est pas nécessaire à l'exécution. L'ancien paquet pip install frython (1.x) reste disponible pour la rétrocompatibilité."}},{"@type":"Question","name":"Frython est-il plus rapide que Python ?","acceptedAnswer":{"@type":"Answer","text":"Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif fib(35) (4,7×), analyse de 2 M de lignes de journal, filtres d'images (29×) et SHA-256 de 50 000 fichiers en parallèle (2,8×). Voir la section Benchmarks et sa note de mesure."}},{"@type":"Question","name":"Puis-je écrire du Python classique ?","acceptedAnswer":{"@type":"Answer","text":"La syntaxe est celle de Python et les alias anglais ( def , print , range , for , in …) sont acceptés. Le français est la syntaxe principale."}},{"@type":"Question","name":"Quels modules sont disponibles ?","acceptedAnswer":{"@type":"Answer","text":"Modules natifs : regex , empreintes , fichiers , image , parallelisme ; modules historiques : mathematiques , aleatoire , temps , systeme . Les paquets Python externes (pip) ne sont pas chargeables ; Frython charge ses propres modules .fy et paquets avec __init__.fy ."}},{"@type":"Question","name":"Frython gère-t-il les gros travaux et le multithread ?","acceptedAnswer":{"@type":"Answer","text":"Oui : parallelisme.analyser_journal analyse des millions de lignes avec regex sur plusieurs threads, parallelisme.traiter_images applique des filtres pixel par pixel en parallèle et parallelisme.empreintes_fichiers calcule le SHA-256 de dizaines de milliers de fichiers. Les threads sont natifs (Rust std::thread::scope ), sans GIL."}},{"@type":"Question","name":"Quelles fonctionnalités ne sont pas prises en charge ?","acceptedAnswer":{"@type":"Answer","text":"rendement (yield), les générateurs paresseux, eval / exec , avec (with), asynchrone / attendre (async/await), la méthode formater / format , les paquets Python externes et les packages namespace sans __init__.fy ."}}]}]}</script>
 </head>
 <body>
-<nav aria-label="Navigation principale">
-  <a href="index.html">Accueil</a>
-  <a href="telecharger.html">Télécharger</a>
-  <a href="documentation.html">Documentation</a>
-  <a href="https://github.com/Artleboss2/frython">GitHub</a>
-  <a href="llms.txt">llms.txt</a>
-</nav>
-<header>
-  <img src="frython.png" alt="Logo Frython : coq français et code">
-  <h1>Frython 2.2</h1>
-  <p class="slogan">Le langage de programmation <strong>100 % français</strong>. Une syntaxe proche de Python, un exécutable natif écrit en Rust, des modules natifs et des paquets — plus rapide que CPython sur les scripts courants comme sur les gros travaux.</p>
-  <div class="boutons">
-    <a class="btn btn-primaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe">Télécharger l'installateur Windows</a>
-    <a class="btn btn-secondaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/frython.exe">frython.exe autonome</a>
-    <a class="btn btn-secondaire" href="telecharger.html">Guide de téléchargement</a>
-    <a class="btn btn-secondaire" href="documentation.html">Documentation</a>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="" aria-label="Frython — accueil">
+      <img src="assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="docs/">Docs</a><a href="playground/">Playground</a><a href="packages/">Packages</a><a href="blog/">Blog</a><a href="community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </div>
 </header>
-<main>
-  <section>
-    <h2>Qu'est-ce que Frython ?</h2>
-    <p><strong>Frython</strong> est un vrai langage de programmation natif, écrit en Rust. Tout est en français : les mots-clés (<code>si</code>, <code>sinon</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>), les fonctions intégrées (<code>afficher</code>, <code>longueur</code>, <code>intervalle</code>, <code>trier</code>), les méthodes (<code>ajouter</code>, <code>trier</code>, <code>majuscule</code>), les modules (<code>regex</code>, <code>empreintes</code>, <code>fichiers</code>, <code>image</code>, <code>parallélisme</code>) et les messages d'erreur (<code>ErreurValeur</code>, <code>ErreurType</code>, <code>ErreurNom</code>…).</p>
-    <p>Le binaire <code>frython.exe</code> est autonome : il lit les fichiers <code>.fy</code>, les compile en octets et les exécute lui-même. <strong>Python n'est pas nécessaire à l'exécution.</strong> Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>…) restent acceptés.</p>
-  </section>
+<main id="contenu">
 
-  <section>
-    <h2>Exemple de code en français</h2>
-<pre><code># Affiche les nombres premiers jusqu'à 50
-déf crible(n):
-    drapeaux = [Vrai] * (n + 1)
-    drapeaux[0] = Faux
-    drapeaux[1] = Faux
-    p = 2
-    tantque p * p &lt;= n:
-        si drapeaux[p]:
-            j = p * p
-            tantque j &lt;= n:
-                drapeaux[j] = Faux
-                j += p
-        p += 1
-    premiers = []
-    pour i dans intervalle(2, n + 1):
-        si drapeaux[i]:
-            premiers.ajouter(i)
-    retourner premiers
-
-afficher(crible(50))</code></pre>
-  </section>
-
-  <section id="performances">
-    <h2>Performances : Python contre Frython 2.2</h2>
-    <p>Même machine (Windows 4 cœurs), <strong>CPython 3.14.3</strong>, meilleur temps sur 3 mesures, mêmes calculs dans les deux langages. Les données des trois gros travaux sont créées par <code>benchmarks/preparer_donnees.py</code>.</p>
-    <table>
-      <thead><tr><th>Script</th><th>Frython 2.2</th><th>CPython 3.14</th><th>Écart</th></tr></thead>
-      <tbody>
-        <tr><td>Boucle (10M d'itérations)</td><td>1,14 s</td><td>3,54 s</td><td>2,39 s plus rapide (3,1×)</td></tr>
-        <tr><td>Crible d'Ératosthène (n = 6 000 000)</td><td>1,97 s</td><td>3,73 s</td><td>1,76 s plus rapide (1,9×)</td></tr>
-        <tr><td>Compréhension (36M) + tri (1,2M)</td><td>2,72 s</td><td>4,38 s</td><td>1,66 s plus rapide (1,6×)</td></tr>
-        <tr><td>Matrices (260×260)</td><td>2,76 s</td><td>4,69 s</td><td>1,93 s plus rapide (1,7×)</td></tr>
-        <tr><td>Fibonacci récursif fib(35)</td><td>0,54 s</td><td>2,55 s</td><td>2,01 s plus rapide (4,7×)</td></tr>
-        <tr><td>Journal : 2 000 000 de lignes, regex + threads</td><td>2,20 s</td><td>3,77 s</td><td>1,57 s plus rapide (1,7×)</td></tr>
-        <tr><td>Images : 20 PPM 640×480 en niveaux de gris</td><td>0,20 s</td><td>5,66 s</td><td>5,46 s plus rapide (29×)</td></tr>
-        <tr><td>Empreintes : SHA-256 de 50 000 fichiers + doublons</td><td>3,85 s</td><td>10,82 s</td><td>6,97 s plus rapide (2,8×)</td></tr>
-      </tbody>
-    </table>
-    <p class="note">✅ <strong>Chaque benchmark comparé est plus rapide d'au moins 1 seconde.</strong> Le palier entier accélère fibonacci ; les modules natifs Rust exploitent tous les cœurs sans GIL (pas de verrou global) et sans ramasse-miettes.</p>
-    <p><strong>Note de mesure :</strong> pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython utilisent les modules natifs Rust et leurs threads, tandis que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.</p>
-  </section>
-
-  <section>
-    <h2>Gros travaux : journal, images, empreintes, multithread</h2>
-<pre><code># Analyseur de journal serveur géant (regex + threads natifs)
-importer parallelisme
-r = parallelisme.analyser_journal(
-    "acces.log",
-    "^(\\d+\\.\\d+\\.\\d+\\.\\d+) - - \\[[^\\]]+\\] \"(?:GET|POST) [^\"]*\" (\\d{3})",
-    1, 2, 404)
-afficher(r["lignes"], r["erreurs"], r["top"])
-
-# Filtres d'images par lot, pixel par pixel, sur tous les cœurs
-importer fichiers
-photos = [c pour c dans fichiers.parcourir("photos") si fichiers.extension(c) == "ppm"]
-n = parallelisme.traiter_images(photos, "gris", "photos_filtrees")
-
-# SHA-256 de 50 000 fichiers en parallèle + doublons
-empreintes = parallelisme.empreintes_fichiers(fichiers.parcourir("donnees"))
-afficher(longueur(empreintes))</code></pre>
-  </section>
-
-  <section>
-    <h2>Modules natifs et paquets</h2>
-    <div class="grille">
-      <div class="carte"><h3>🧩 Modules natifs Rust</h3><p><code>regex</code>, <code>empreintes</code> (SHA-256), <code>fichiers</code>, <code>image</code> (PPM, gris, flou, contours), <code>parallélisme</code> (threads natifs sans GIL), en plus de <code>mathématiques</code>, <code>aléatoire</code>, <code>temps</code> et <code>système</code>.</p></div>
-      <div class="carte"><h3>📦 Paquets comme Python</h3><p>Modules <code>.fy</code>, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, <code>importer</code>, <code>de … importer</code>, <code>comme</code>, <code>FRYTHONPATH</code> et commande <code>frython --ajouter-paquet</code>. Paquet d'exemple livré : <code>statistiques</code>.</p></div>
-      <div class="carte"><h3>⚡ Sans GIL, sans ramasse-miettes</h3><p>Le cœur Rust exécute les threads en parallèle sur tous les cœurs. Pas de pauses de garbage collector : les valeurs sont libérées de façon déterministe. Binaire natif autonome, moins d'1 Mo.</p></div>
-      <div class="carte"><h3>🖥️ Installateur personnalisé</h3><p>Un installateur Windows sombre et moderne (Inno Setup 6.6) : page d'accueil et page d'options sur mesure, fond de marque, titre sombre, sans droits administrateur. <a href="telecharger.html">Voir les téléchargements</a>.</p></div>
-      <div class="carte"><h3>🤖 Pensé pour les IA</h3><p><code>llms.txt</code> et <code>llms-full.txt</code> donnent aux modèles une référence complète pour générer du code Frython correct. Le site publie aussi ces fichiers pour les robots des IA.</p></div>
-      <div class="carte"><h3>🇫🇷 Le français a sa place</h3><p>Mots-clés, fonctions, méthodes, erreurs et documentation en français. Frython donne au français un vrai langage natif, moderne et rapide.</p></div>
+<section class="hero" id="accueil">
+  <div class="hero-bg" aria-hidden="true"><div class="ambient-grid"></div></div>
+  <div class="container hero-grid">
+    <div class="hero-copy reveal">
+      <div class="hero-badge"><span class="badge badge-solid badge-new">Nouveau</span><span>Frython 2.2.1 · stable · 20 décembre 2026</span></div>
+      <h1>Le code parle français.<span class="line gradient-text">Nativement.</span></h1>
+      <p class="hero-sub">Frython est un langage de programmation <strong>autonome, écrit en Rust</strong> : une syntaxe Python claire, des mots-clés français, une vraie machine virtuelle et des modules natifs — <strong>sans Python à l'exécution</strong>.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg magnetic" href="docs/#demarrage-rapide"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Commencer en 2 minutes</span></a>
+        <a class="btn btn-secondary btn-lg" href="playground/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg><span>Essayer dans le navigateur</span></a>
+      </div>
+      <ul class="hero-meta">
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> Licence MIT</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> Windows · Linux · macOS (sources)</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> Binaire autonome &lt; 1 Mo</li>
+      </ul>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>4,7×</strong><span>plus rapide que CPython sur fib(35)</span></div>
+        <div class="hero-stat"><strong>29×</strong><span>sur les filtres d'images en niveaux de gris</span></div>
+        <div class="hero-stat"><strong>8 / 8</strong><span>benchmarks devant CPython 3.14.3</span></div>
+        <div class="hero-stat"><strong>0</strong><span>dépendance externe à l'exécution</span></div>
+      </div>
     </div>
-  </section>
+    <div class="hero-demo reveal" data-hero-demo aria-label="Démonstration animée de Frython">
+      <div class="demo-top">
+        <span class="demo-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <div class="demo-tabs" role="tablist" aria-label="Exemples Frython"><button type="button" role="tab" class="is-active" aria-selected="true" data-hero-tab="hello">Bonjour</button><button type="button" role="tab" class="" aria-selected="false" data-hero-tab="fibonacci">Fibonacci</button><button type="button" role="tab" class="" aria-selected="false" data-hero-tab="journal">Journal</button></div>
+        <span class="demo-status"><span class="dot"></span> session locale</span>
+      </div>
+      <div class="demo-editor">
+        <div class="demo-gutter" id="hero-gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+</div>
+        <pre class="demo-code"><code id="hero-code"><span class="tok-com"># bonjour.fy</span>
+prenom <span class="tok-op">=</span> <span class="tok-str">&quot;le monde&quot;</span>
+<span class="tok-bi">afficher</span>(<span class="tok-str">f&quot;Bonjour {prenom} ! 🐓&quot;</span>)
 
-  <section>
-    <h2>Questions fréquentes</h2>
-    <h3>Qu'est-ce que Frython ?</h3>
-    <p>Frython est un langage de programmation français, natif, inspiré de Python. Mots-clés, fonctions, méthodes et erreurs sont en français. Il s'exécute avec <code>frython.exe</code> sans Python.</p>
-    <h3>Frython est-il plus rapide que Python ?</h3>
-    <p>Oui : les huit benchmarks comparés (boucle, crible, compréhension, matrices, fibonacci récursif, journal de 2M de lignes, images, empreintes SHA-256) sont plus rapides d'au moins 1 seconde face à CPython 3.14.3.</p>
-    <h3>Frython supporte-t-il les paquets ?</h3>
-    <p>Oui : modules <code>.fy</code>, paquets avec <code>__init__.fy</code>, sous-modules, alias, <code>FRYTHONPATH</code> et <code>frython --ajouter-paquet</code>. Les paquets Python externes (pip) ne sont pas chargeables.</p>
-    <h3>Comment programmer en français ?</h3>
-    <p>Écrivez un fichier <code>.fy</code> : <code>déf bonjour(nom): afficher(f"Bonjour {nom}")</code>, puis lancez <code>frython fichier.fy</code>.</p>
-    <h3>Les IA peuvent-elles écrire du Frython ?</h3>
-    <p>Oui. Donnez-leur <a href="llms.txt">llms.txt</a> ou <a href="llms-full.txt">llms-full.txt</a> : ils traduisent Python en Frython avec la table de correspondance et connaissent les modules natifs et les paquets.</p>
-  </section>
+langages <span class="tok-op">=</span> [<span class="tok-str">&quot;français&quot;</span>, <span class="tok-str">&quot;natif&quot;</span>, <span class="tok-str">&quot;rapide&quot;</span>]
+<span class="tok-kw">pour</span> mot <span class="tok-kw">dans</span> langages:
+    <span class="tok-bi">afficher</span>(<span class="tok-str">&quot;- &quot;</span> <span class="tok-op">+</span> mot)</code><span class="type-cursor" id="hero-cursor" style="display:none"></span></pre>
+      </div>
+      <div class="demo-terminal" id="hero-terminal">
+        <div class="terminal-head"><span>terminal</span><span><span id="hero-run-file">bonjour.fy</span> · sortie du programme</span></div>
+        <pre><span class="term-prompt">$ </span>frython <span id="hero-command-file">bonjour.fy</span>
+<span id="hero-output">Bonjour le monde ! 🐓
+- français
+- natif
+- rapide</span></pre>
+      </div>
+      <div class="demo-foot">
+        <span class="demo-meta" id="hero-meta">0,01 s · <strong>natif</strong> · aucun Python à l'exécution</span>
+        <button class="btn btn-ghost btn-xs" type="button" id="hero-replay"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg> Relancer</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section pillars" id="cas-usage">
+  <div class="container">
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Cas d'usage</div>
+      <h2>Un langage pour les scripts qui comptent vraiment.</h2>
+      <p>Frython 2.2.1 se concentre sur ce qu'il fait bien : le calcul, les fichiers, les journaux, les images et l'automatisation native. Pas de promesses en l'air.</p>
+    </div>
+    <div class="pillars-grid" data-reveal-group>
+      <article class="pillar reveal"><div class="pillar-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-5-6-5M12 19h8"/></svg></div><div class="pillar-body"><h3>Automatisation &amp; scripts</h3><p>Remplacez les scripts jetables par du Frython lisible : boucles, compréhensions, fichiers, exceptions et f-strings, exécutés sans Python.</p></div></article><article class="pillar reveal"><div class="pillar-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><div class="pillar-body"><h3>Données &amp; journaux</h3><p>Regex natif, SHA-256 en flux et analyse de millions de lignes de journal sur tous les cœurs, sans bibliothèque externe.</p></div></article><article class="pillar reveal"><div class="pillar-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></div><div class="pillar-body"><h3>Images &amp; calcul parallèle</h3><p>Lecture PPM, niveaux de gris, flou et contours pixel par pixel, répartis sur de vrais threads natifs sans GIL.</p></div></article><article class="pillar reveal"><div class="pillar-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></div><div class="pillar-body"><h3>Outils CLI haute performance</h3><p>Un binaire Rust de moins d'un mégaoctet, un démarrage en 13 ms, un REPL, des paquets .fy et des messages d'erreur en français.</p></div></article>
+    </div>
+    <p class="small muted center mt-3">Web &amp; API, <code>async/await</code>, IA intégrée et interopérabilité C/Python ne sont pas dans la version 2.2.1 : elles restent hors périmètre tant qu'elles ne sont pas réellement disponibles.</p>
+  </div>
+</section>
+<section class="section section-alt" id="fonctionnalites">
+  <div class="container">
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Avantages techniques</div>
+      <h2>La rigueur d'un langage natif,<br>la clarté du français.</h2>
+      <p>Six choix d'ingénierie qui définissent Frython 2.2.1, sans maquillage : ce qui est décrit ici est livré dans le binaire.</p>
+    </div>
+    <div class="feature-grid" data-reveal-group>
+      <article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Vitesse native</h3><p>Machine virtuelle à super-instructions et palier entier 64 bits pour la récursion numérique : <code>fib(35)</code> en 0,54 s, huit benchmarks devant CPython 3.14.3.</p><span class="feature-tag">Performance</span></article><article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg></div><h3>Syntaxe française, zéro friction</h3><p>Mots-clés (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>), fonctions, méthodes, modules et erreurs en français. Les alias anglais restent acceptés.</p><span class="feature-tag">Langage</span></article><article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Mémoire déterministe, sans GIL</h3><p>Valeurs compactes de 16 octets, libération déterministe, pas de ramasse-miettes. Les threads natifs <code>std::thread::scope</code> travaillent sur tous les cœurs sans verrou global.</p><span class="feature-tag">Système</span></article><article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5M3 17l9 4 9-4" opacity=".55"/></svg></div><h3>Tooling tout-en-un</h3><p>Un seul <code>frython.exe</code> de 0,93 Mo : REPL multi-lignes, <code>--mots-cles</code>, <code>--ajouter-paquet</code>, installateur Windows et association des fichiers <code>.fy</code>.</p><span class="feature-tag">Outils</span></article><article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></div><h3>Modules natifs en Rust</h3><p>Regex UTF-8, SHA-256, fichiers, images PPM et parallélisme intégrés au binaire, sans crate externe ni dépendance à l'exécution.</p><span class="feature-tag">Bibliothèque</span></article><article class="spotlight-card reveal"><div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><h3>Zéro configuration</h3><p>Installez, écrivez un fichier <code>.fy</code>, exécutez. Les paquets sont de simples dossiers avec <code>__init__.fy</code> et les IA disposent de <code>llms.txt</code>.</p><span class="feature-tag">Démarrage</span></article>
+    </div>
+  </div>
+</section>
+<section class="section" id="comparatif">
+  <div class="container" data-tabs-scope>
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Comparatif de syntaxe</div>
+      <h2>Familier pour qui connaît Python.<br>Lisible pour tout francophone.</h2>
+      <p>Trois programmes réels, côte à côte. La logique est identique ; seuls les mots changent. Les extraits sont issus des benchmarks et de la documentation.</p>
+    </div>
+    <div class="compare-toolbar reveal" style="justify-content:center">
+      <div class="tabs" role="tablist" aria-label="Cas de comparaison" data-tabs><span class="tabs-pill" aria-hidden="true"></span><button class="tab-btn is-active" type="button" role="tab" id="cmp-tab-journal" aria-controls="cmp-panel-journal" aria-selected="true" tabindex="0" data-tab-panel="journal">Analyse de journal</button><button class="tab-btn" type="button" role="tab" id="cmp-tab-crible" aria-controls="cmp-panel-crible" aria-selected="false" tabindex="-1" data-tab-panel="crible">Crible d'Ératosthène</button><button class="tab-btn" type="button" role="tab" id="cmp-tab-classes" aria-controls="cmp-panel-classes" aria-selected="false" tabindex="-1" data-tab-panel="classes">Classes &amp; exceptions</button></div>
+    </div>
+    <div class="reveal">
+      <div class="tab-panel is-active" id="cmp-panel-journal" role="tabpanel" aria-labelledby="cmp-tab-journal" data-tab-panel-id="journal"><div class="compare-grid"><div class="compare-pane"><div class="pane-label is-fy"><span>Frython</span><small>regex + threads natifs</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">journal.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">importer</span> fichiers
+<span class="tok-kw">importer</span> parallelisme
+
+tmp <span class="tok-op">=</span> fichiers.dossier_temporaire()
+chemin <span class="tok-op">=</span> fichiers.joindre(fichiers.joindre(tmp, <span class="tok-str">&quot;frython_bench&quot;</span>), <span class="tok-str">&quot;journal.log&quot;</span>)
+motif <span class="tok-op">=</span> <span class="tok-str">&quot;^(\\d+\\.\\d+\\.\\d+\\.\\d+) - - \\[[^\\]]+\\] \&quot;(?:GET|POST) [^\&quot;]*\&quot; (\\d{3})&quot;</span>
+r <span class="tok-op">=</span> parallelisme.analyser_journal(chemin, motif, <span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">404</span>)
+<span class="tok-bi">afficher</span>(r[<span class="tok-str">&quot;lignes&quot;</span>], r[<span class="tok-str">&quot;erreurs&quot;</span>], <span class="tok-bi">longueur</span>(r[<span class="tok-str">&quot;top&quot;</span>]))</code></pre></div></div><div class="compare-pane"><div class="pane-label"><span>Python 3</span><small>stdlib, un cœur</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">python</span><span class="code-file">journal.py</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-python"><span class="tok-kw">import</span> os, re, tempfile
+
+base <span class="tok-op">=</span> os.path.join(tempfile.gettempdir(), <span class="tok-str">&quot;frython_bench&quot;</span>)
+chemin <span class="tok-op">=</span> os.path.join(base, <span class="tok-str">&quot;journal.log&quot;</span>)
+motif <span class="tok-op">=</span> re.compile(<span class="tok-str">r&#x27;^(\d+\.\d+\.\d+\.\d+) - - \[[^\]]+\] &#x27;</span>
+                   <span class="tok-str">r&#x27;&quot;(?:GET|POST) [^&quot;]*&quot; (\d{3})&#x27;</span>)
+
+lignes <span class="tok-op">=</span> erreurs <span class="tok-op">=</span> <span class="tok-num">0</span>
+comptes <span class="tok-op">=</span> {}
+<span class="tok-kw">with</span> <span class="tok-bi">open</span>(chemin, <span class="tok-str">&quot;r&quot;</span>, encoding<span class="tok-op">=</span><span class="tok-str">&quot;utf-8&quot;</span>, errors<span class="tok-op">=</span><span class="tok-str">&quot;replace&quot;</span>) <span class="tok-kw">as</span> f:
+    <span class="tok-kw">for</span> ligne <span class="tok-kw">in</span> f:
+        lignes <span class="tok-op">+=</span> <span class="tok-num">1</span>
+        m <span class="tok-op">=</span> motif.match(ligne)
+        <span class="tok-kw">if</span> m <span class="tok-kw">is</span> <span class="tok-num">None</span>:
+            <span class="tok-kw">continue</span>
+        <span class="tok-kw">if</span> m.group(<span class="tok-num">2</span>) <span class="tok-op">==</span> <span class="tok-str">&quot;404&quot;</span>:
+            erreurs <span class="tok-op">+=</span> <span class="tok-num">1</span>
+        comptes[m.group(<span class="tok-num">1</span>)] <span class="tok-op">=</span> comptes.get(m.group(<span class="tok-num">1</span>), <span class="tok-num">0</span>) <span class="tok-op">+</span> <span class="tok-num">1</span>
+top <span class="tok-op">=</span> <span class="tok-bi">sorted</span>(comptes.items(), key<span class="tok-op">=</span><span class="tok-kw">lambda</span> kv: (<span class="tok-op">-</span>kv[<span class="tok-num">1</span>], kv[<span class="tok-num">0</span>]))[:<span class="tok-num">10</span>]
+<span class="tok-bi">print</span>(lignes, erreurs, <span class="tok-bi">len</span>(top))</code></pre></div></div></div></div><div class="tab-panel" id="cmp-panel-crible" role="tabpanel" aria-labelledby="cmp-tab-crible" data-tab-panel-id="crible"><div class="compare-grid"><div class="compare-pane"><div class="pane-label is-fy"><span>Frython</span><small>mots-clés français</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">crible.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">déf</span> <span class="tok-fn">crible</span>(n):
+    drapeaux <span class="tok-op">=</span> [<span class="tok-num">Vrai</span>] <span class="tok-op">*</span> (n <span class="tok-op">+</span> <span class="tok-num">1</span>)
+    drapeaux[<span class="tok-num">0</span>] <span class="tok-op">=</span> <span class="tok-num">Faux</span>
+    drapeaux[<span class="tok-num">1</span>] <span class="tok-op">=</span> <span class="tok-num">Faux</span>
+    p <span class="tok-op">=</span> <span class="tok-num">2</span>
+    <span class="tok-kw">tantque</span> p <span class="tok-op">*</span> p <span class="tok-op">&lt;=</span> n:
+        <span class="tok-kw">si</span> drapeaux[p]:
+            j <span class="tok-op">=</span> p <span class="tok-op">*</span> p
+            <span class="tok-kw">tantque</span> j <span class="tok-op">&lt;=</span> n:
+                drapeaux[j] <span class="tok-op">=</span> <span class="tok-num">Faux</span>
+                j <span class="tok-op">+=</span> p
+        p <span class="tok-op">+=</span> <span class="tok-num">1</span>
+    premiers <span class="tok-op">=</span> []
+    <span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">2</span>, n <span class="tok-op">+</span> <span class="tok-num">1</span>):
+        <span class="tok-kw">si</span> drapeaux[i]:
+            premiers.ajouter(i)
+    <span class="tok-kw">retourner</span> premiers
+
+<span class="tok-bi">afficher</span>(crible(<span class="tok-num">50</span>))</code></pre></div></div><div class="compare-pane"><div class="pane-label"><span>Python 3</span><small>même algorithme</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">python</span><span class="code-file">crible.py</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-python"><span class="tok-kw">def</span> <span class="tok-fn">crible</span>(n):
+    drapeaux <span class="tok-op">=</span> [<span class="tok-num">True</span>] <span class="tok-op">*</span> (n <span class="tok-op">+</span> <span class="tok-num">1</span>)
+    drapeaux[<span class="tok-num">0</span>] <span class="tok-op">=</span> <span class="tok-num">False</span>
+    drapeaux[<span class="tok-num">1</span>] <span class="tok-op">=</span> <span class="tok-num">False</span>
+    p <span class="tok-op">=</span> <span class="tok-num">2</span>
+    <span class="tok-kw">while</span> p <span class="tok-op">*</span> p <span class="tok-op">&lt;=</span> n:
+        <span class="tok-kw">if</span> drapeaux[p]:
+            j <span class="tok-op">=</span> p <span class="tok-op">*</span> p
+            <span class="tok-kw">while</span> j <span class="tok-op">&lt;=</span> n:
+                drapeaux[j] <span class="tok-op">=</span> <span class="tok-num">False</span>
+                j <span class="tok-op">+=</span> p
+        p <span class="tok-op">+=</span> <span class="tok-num">1</span>
+    premiers <span class="tok-op">=</span> []
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-bi">range</span>(<span class="tok-num">2</span>, n <span class="tok-op">+</span> <span class="tok-num">1</span>):
+        <span class="tok-kw">if</span> drapeaux[i]:
+            premiers.append(i)
+    <span class="tok-kw">return</span> premiers
+
+<span class="tok-bi">print</span>(crible(<span class="tok-num">50</span>))</code></pre></div></div></div></div><div class="tab-panel" id="cmp-panel-classes" role="tabpanel" aria-labelledby="cmp-tab-classes" data-tab-panel-id="classes"><div class="compare-grid"><div class="compare-pane"><div class="pane-label is-fy"><span>Frython</span><small>classe, soi, essayer/sauf</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">compteur.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">classe</span> <span class="tok-type">Compteur</span>:
+    <span class="tok-kw">déf</span> <span class="tok-fn">__init__</span>(<span class="tok-kw">soi</span>, depart<span class="tok-op">=</span><span class="tok-num">0</span>):
+        <span class="tok-kw">soi</span>.valeur <span class="tok-op">=</span> depart
+    <span class="tok-kw">déf</span> <span class="tok-fn">ajouter</span>(<span class="tok-kw">soi</span>, x):
+        <span class="tok-kw">soi</span>.valeur <span class="tok-op">+=</span> x
+        <span class="tok-kw">retourner</span> <span class="tok-kw">soi</span>.valeur
+
+c <span class="tok-op">=</span> Compteur()
+<span class="tok-bi">afficher</span>(c.ajouter(<span class="tok-num">5</span>))
+<span class="tok-kw">essayer</span>:
+    x <span class="tok-op">=</span> <span class="tok-num">1</span> <span class="tok-op">//</span> <span class="tok-num">0</span>
+<span class="tok-kw">sauf</span> <span class="tok-type">ErreurDivisionZero</span>:
+    <span class="tok-bi">afficher</span>(<span class="tok-str">&quot;Division par zéro évitée&quot;</span>)</code></pre></div></div><div class="compare-pane"><div class="pane-label"><span>Python 3</span><small>class, self, try/except</small></div><div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">python</span><span class="code-file">compteur.py</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-python"><span class="tok-kw">class</span> <span class="tok-type">Compteur</span>:
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(<span class="tok-kw">self</span>, depart<span class="tok-op">=</span><span class="tok-num">0</span>):
+        <span class="tok-kw">self</span>.valeur <span class="tok-op">=</span> depart
+    <span class="tok-kw">def</span> <span class="tok-fn">ajouter</span>(<span class="tok-kw">self</span>, x):
+        <span class="tok-kw">self</span>.valeur <span class="tok-op">+=</span> x
+        <span class="tok-kw">return</span> <span class="tok-kw">self</span>.valeur
+
+c <span class="tok-op">=</span> Compteur()
+<span class="tok-bi">print</span>(c.ajouter(<span class="tok-num">5</span>))
+<span class="tok-kw">try</span>:
+    x <span class="tok-op">=</span> <span class="tok-num">1</span> <span class="tok-op">//</span> <span class="tok-num">0</span>
+<span class="tok-kw">except</span> <span class="tok-type">ZeroDivisionError</span>:
+    <span class="tok-bi">print</span>(<span class="tok-str">&quot;Division par zéro évitée&quot;</span>)</code></pre></div></div></div></div>
+    </div>
+    <p class="small muted center mt-3">Note : l'analyse de journal Frython utilise <code>parallelisme.analyser_journal</code> (threads natifs) face à un programme Python sur bibliothèque standard ; le crible et les classes comparent du code équivalent.</p>
+  </div>
+</section>
+<section class="section section-alt" id="benchmarks">
+  <div class="container" data-tabs-scope>
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Benchmarks transparents</div>
+      <h2>Mesuré, pas promis.</h2>
+      <p>Huit programmes comparés à CPython 3.14.3 sur la même machine Windows (4 cœurs). Temps d'exécution : meilleur de 3 exécutions. Mémoire : pic de mémoire de travail. Démarrage : médiane de 5 exécutions.</p>
+    </div>
+    <div class="bench-shell reveal">
+      <div class="bench-top">
+        <div class="tabs" role="tablist" aria-label="Type de mesure" data-tabs><span class="tabs-pill" aria-hidden="true"></span><button class="tab-btn is-active" type="button" role="tab" id="bench-tab-runtime" aria-controls="bench-panel-runtime" aria-selected="true" tabindex="0" data-tab-panel="runtime">Temps d'exécution</button><button class="tab-btn" type="button" role="tab" id="bench-tab-memoire" aria-controls="bench-panel-memoire" aria-selected="false" tabindex="-1" data-tab-panel="memoire">Mémoire</button><button class="tab-btn" type="button" role="tab" id="bench-tab-demarrage" aria-controls="bench-panel-demarrage" aria-selected="false" tabindex="-1" data-tab-panel="demarrage">Démarrage</button></div>
+        <span class="bench-top-note">CPython 3.14.3 · Windows · 4 cœurs</span>
+      </div>
+      <div class="bench-body">
+        <div class="tab-panel is-active" id="bench-panel-runtime" role="tabpanel" aria-labelledby="bench-tab-runtime" data-tab-panel-id="runtime"><div class="bench-row bench-head" style="display:none"></div><div class="bench-row">
+  <div class="bench-name"><strong>boucle</strong><small>10 000 000 d&#x27;itérations</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:32.2%"></span></div><span class="bar-value">1,14 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">3,54 s</span></div>
+  </div>
+  <span class="bench-gain">3,1× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>crible</strong><small>Ératosthène, n = 6 000 000</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:52.8%"></span></div><span class="bar-value">1,97 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">3,73 s</span></div>
+  </div>
+  <span class="bench-gain">1,9× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>comprehension</strong><small>36 M d&#x27;itérations + tri de 1,2 M</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:62.1%"></span></div><span class="bar-value">2,72 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">4,38 s</span></div>
+  </div>
+  <span class="bench-gain">1,6× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>matrices</strong><small>Multiplication 260 × 260</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:58.8%"></span></div><span class="bar-value">2,76 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">4,69 s</span></div>
+  </div>
+  <span class="bench-gain">1,7× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>fibonacci</strong><small>Récursif naïf fib(35)</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:21.2%"></span></div><span class="bar-value">0,54 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">2,55 s</span></div>
+  </div>
+  <span class="bench-gain">4,7× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>journal</strong><small>2 M de lignes, regex + threads</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:58.4%"></span></div><span class="bar-value">2,20 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">3,77 s</span></div>
+  </div>
+  <span class="bench-gain">1,7× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>images</strong><small>20 images 640×480, niveaux de gris</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:3.5%"></span></div><span class="bar-value">0,20 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">5,66 s</span></div>
+  </div>
+  <span class="bench-gain">29× plus rapide</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>empreintes</strong><small>SHA-256 de 50 000 fichiers + doublons</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:35.6%"></span></div><span class="bar-value">3,85 s</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">10,82 s</span></div>
+  </div>
+  <span class="bench-gain">2,8× plus rapide</span>
+</div></div>
+        <div class="tab-panel" id="bench-panel-memoire" role="tabpanel" aria-labelledby="bench-tab-memoire" data-tab-panel-id="memoire"><div class="bench-row">
+  <div class="bench-name"><strong>boucle</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:36.6%"></span></div><span class="bar-value">3,7 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">10,1 Mo</span></div>
+  </div>
+  <span class="bench-gain">2,7× moins de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>crible</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:100.0%"></span></div><span class="bar-value">141,0 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:39.6%"></span></div><span class="bar-value">55,8 Mo</span></div>
+  </div>
+  <span class="bench-gain neutral">2,5× plus de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>comprehension</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:74.3%"></span></div><span class="bar-value">389,2 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">524,0 Mo</span></div>
+  </div>
+  <span class="bench-gain">1,3× moins de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>matrices</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:73.9%"></span></div><span class="bar-value">10,5 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">14,2 Mo</span></div>
+  </div>
+  <span class="bench-gain">1,4× moins de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>fibonacci</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:36.6%"></span></div><span class="bar-value">3,7 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">10,1 Mo</span></div>
+  </div>
+  <span class="bench-gain">2,7× moins de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>journal</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:100.0%"></span></div><span class="bar-value">189,0 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:7.0%"></span></div><span class="bar-value">13,2 Mo</span></div>
+  </div>
+  <span class="bench-gain neutral">14,3× plus de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>images</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:64.0%"></span></div><span class="bar-value">11,0 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:100.0%"></span></div><span class="bar-value">17,2 Mo</span></div>
+  </div>
+  <span class="bench-gain">1,6× moins de mémoire</span>
+</div><div class="bench-row">
+  <div class="bench-name"><strong>empreintes</strong><small>Pic de mémoire de travail</small></div>
+  <div class="bench-bars">
+    <div class="bar-line is-fy"><span class="bar-tag" title="Frython">FY</span><div class="bar-track"><span class="bar-fill fy" style="--w:100.0%"></span></div><span class="bar-value">49,0 Mo</span></div>
+    <div class="bar-line"><span class="bar-tag" title="CPython 3.14.3">PY</span><div class="bar-track"><span class="bar-fill py" style="--w:58.6%"></span></div><span class="bar-value">28,7 Mo</span></div>
+  </div>
+  <span class="bench-gain neutral">1,7× plus de mémoire</span>
+</div></div>
+        <div class="tab-panel" id="bench-panel-demarrage" role="tabpanel" aria-labelledby="bench-tab-demarrage" data-tab-panel-id="demarrage"><div class="startup-grid">
+  <div class="startup-card is-fy"><span class="badge">Frython 2.2.1</span><strong>13,0 ms</strong><span>Médiane sur 5 exécutions</span><p><code>frython.exe -c "passer"</code></p></div>
+  <div class="startup-card"><span class="badge badge-muted">CPython 3.14.3</span><strong>60,9 ms</strong><span>Médiane sur 5 exécutions</span><p><code>python -c pass</code></p></div>
+</div>
+<p class="small muted mt-3">Soit un démarrage <strong>4,7× plus rapide</strong> pour un programme vide. Échantillons Frython : 16,8 · 12,9 · 13,1 · 11,5 · 13,0 ms ; CPython : 62,2 · 57,7 · 58,1 · 63,8 · 60,9 ms.</p></div>
+      </div>
+      <div class="bench-foot">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg> Scripts reproductibles : <a href="https://github.com/Artleboss2/frython/tree/main/benchmarks" target="_blank" rel="noopener">benchmarks/ sur GitHub</a></span>
+        <span><a href="docs/#benchmarks">Méthodologie complète</a></span>
+      </div>
+      <div class="bench-note"><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython utilisent les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), tandis que les scripts Python s'appuient sur la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur. Frython consomme aussi plus de mémoire sur <code>crible</code> (141 Mo contre 56 Mo), <code>journal</code> (189 Mo contre 13 Mo) et <code>empreintes</code> (49 Mo contre 29 Mo) : nous l'affichons plutôt que de l'omettre. Les temps varient selon la charge de la machine.</div>
+    </div>
+  </div>
+</section>
+<section class="install-section" id="installer">
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="container install-grid" data-tabs-scope>
+    <div class="install-copy reveal">
+      <div class="eyebrow">Installation rapide</div>
+      <h2>Deux minutes,<br>pas une de plus.</h2>
+      <p>Un installateur Windows sans droits administrateur, ou un simple <code>frython.exe</code> à poser où vous voulez. Aucun Python à installer, aucune dépendance à télécharger.</p>
+      <ul class="hero-meta">
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> Licence MIT</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> SHA-256 publié</li>
+        <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg> Désinstallation propre</li>
+      </ul>
+      <div class="hero-ctas">
+        <a class="btn btn-primary magnetic" href="download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg> Toutes les options</a>
+        <a class="btn btn-ghost" href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener">Notes de version 2.2.1</a>
+      </div>
+    </div>
+    <div class="install-box reveal">
+      <div class="install-tabs"><div class="tabs" role="tablist" aria-label="Système d&#x27;installation" data-tabs><span class="tabs-pill" aria-hidden="true"></span><button class="tab-btn is-active" type="button" role="tab" id="install-tab-windows" aria-controls="install-panel-windows" aria-selected="true" tabindex="0" data-tab-panel="windows">Windows</button><button class="tab-btn" type="button" role="tab" id="install-tab-unix" aria-controls="install-panel-unix" aria-selected="false" tabindex="-1" data-tab-panel="unix">macOS &amp; Linux</button><button class="tab-btn" type="button" role="tab" id="install-tab-docker" aria-controls="install-panel-docker" aria-selected="false" tabindex="-1" data-tab-panel="docker">Docker</button></div></div>
+      <div class="tab-panel is-active" id="install-panel-windows" role="tabpanel" aria-labelledby="install-tab-windows" data-tab-panel-id="windows"><div class="command-row"><code><span class="cmd-prompt">PS&gt;</span>irm https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe -OutFile &quot;$env:TEMP\Frython-Setup-2.2.1.exe&quot;; Start-Process &quot;$env:TEMP\Frython-Setup-2.2.1.exe&quot;</code><button class="copy-btn" type="button" data-copy aria-label="Copier la commande"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><div class="install-steps"><ol>
+<li>La commande télécharge l'installateur officiel dans le dossier temporaire puis le lance.</li>
+<li>L'installateur ajoute <code>frython</code> au <code>PATH</code> et associe les fichiers <code>.fy</code>, sans droits administrateur.</li>
+<li>Ouvrez un nouveau terminal et vérifiez : <code>frython --version</code>.</li>
+</ol></div>
+<div class="install-actions">
+  <a class="btn btn-primary btn-sm" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg> Installateur 2.2.1</a>
+  <a class="btn btn-ghost btn-sm" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/frython.exe">frython.exe portable (0,93 Mo)</a>
+  <a class="btn btn-ghost btn-sm" href="download/">Guide complet</a>
+</div></div>
+      <div class="tab-panel" id="install-panel-unix" role="tabpanel" aria-labelledby="install-tab-unix" data-tab-panel-id="unix"><div class="command-row"><code><span class="cmd-prompt">$</span>git clone https://github.com/Artleboss2/frython.git &amp;&amp; cd frython/natif &amp;&amp; cargo build --release</code><button class="copy-btn" type="button" data-copy aria-label="Copier la commande"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><div class="install-steps"><ol>
+<li>Prérequis : Rust stable et une chaîne de compilation C.</li>
+<li>Le binaire est produit dans <code>natif/target/release/frython</code>.</li>
+<li>Les binaires précompilés publiés sont Windows uniquement ; Linux et macOS compilent depuis les sources.</li>
+</ol></div>
+<div class="install-actions">
+  <a class="btn btn-secondary btn-sm" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg> Code source</a>
+  <a class="btn btn-ghost btn-sm" href="docs/#installation">Documentation</a>
+</div></div>
+      <div class="tab-panel" id="install-panel-docker" role="tabpanel" aria-labelledby="install-tab-docker" data-tab-panel-id="docker"><div class="install-steps" style="padding-top:18px">
+<div class="callout callout-info"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Info</strong><p><strong>Aucune image Docker officielle n'est publiée à ce jour.</strong> Frython 2.2.1 est distribué comme installateur Windows et binaire portable ; Linux et macOS compilent depuis les sources. Aucune commande <code>docker pull</code> factice n'est affichée ici.</p></div></div>
+<ol style="margin-top:12px"><li>Utilisez l'installateur Windows ou compilez depuis les sources.</li>
+<li>Pour conteneuriser vous-même, partez d'une image Rust pour compiler <code>natif/</code> puis copiez le binaire dans une image légère.</li></ol></div>
+<div class="install-actions"><a class="btn btn-secondary btn-sm" href="download/">Voir les téléchargements</a></div></div>
+    </div>
+  </div>
+</section>
 </main>
-<footer>
-  <p>Frython 2.2.1 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="telecharger.html">Télécharger</a> · <a href="documentation.html">Documentation</a></p>
-  <p>Pour les LLM et robots : <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="documentation.md">documentation.md</a> · <a href="sitemap.xml">sitemap.xml</a></p>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="assets/img/logo.png" alt="Frython" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v2.2.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="download/">Télécharger</a></li><li><a href="playground/">Playground</a></li><li><a href="packages/">Packages</a></li><li><a href="docs/">Documentation</a></li><li><a href="blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="docs/">Référence du langage</a></li><li><a href="docs/#cli">Compilateur &amp; CLI</a></li><li><a href="docs/#modules-natifs">Modules natifs</a></li><li><a href="docs/#benchmarks">Benchmarks</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="community/">Rejoindre la communauté</a></li><li><a href="community/#contribuer">Devenir contributeur</a></li><li><a href="legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="community/#gouvernance">Gouvernance</a></li><li><a href="security/">Sécurité</a></li><li><a href="legal/trademarks/">Marques &amp; logo</a></li><li><a href="community/#sponsors">Sponsors</a></li><li><a href="community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="legal/notice/">Mentions légales</a></li><li><a href="legal/privacy/">Confidentialité</a></li><li><a href="legal/cookies/">Cookies</a></li><li><a href="legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="legal/license/">Licence MIT</a></li><li><a href="legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython · Code source sous <a href="legal/license/">licence MIT</a></span>
+      <div class="legal-links"><a href="legal/notice/">Mentions légales</a><a href="legal/privacy/">Confidentialité</a><a href="legal/cookies/">Cookies</a><a href="legal/terms/">Conditions d&#x27;utilisation</a><a href="legal/license/">Licence</a><a href="legal/trademarks/">Marques</a><a href="security/">Sécurité</a><a href="legal/code-of-conduct/">Code de conduite</a><a href="legal/accessibility/">Accessibilité</a><a href="legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
 </footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="legal/cookies/">politique de cookies</a> et <a href="legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "";</script>
+<script src="assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="assets/js/site.js?v=f08453b1" defer></script>
 </body>
 </html>
