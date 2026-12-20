@@ -28,6 +28,8 @@ pub enum Expr {
     DictComp(Box<Expr>, Box<Expr>, Vec<Clause>),
     SetComp(Box<Expr>, Vec<Clause>),
     FString(Vec<FPart>),
+    Yield(Option<Box<Expr>>),
+    Await(Box<Expr>),
 }
 
 #[derive(Clone, Debug)]
@@ -133,6 +135,13 @@ pub struct Def {
     pub decorators: Vec<Expr>,
     pub n_locals: usize,
     pub is_fast: bool,
+    pub is_async: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct WithItem {
+    pub context: Expr,
+    pub target: Option<Target>,
 }
 
 #[derive(Clone, Debug)]
@@ -157,4 +166,64 @@ pub enum Stmt {
     Delete(Vec<Target>),
     Global(Vec<String>),
     Nonlocal(Vec<String>),
+    With(Vec<WithItem>, Vec<Stmt>),
+}
+
+/// Vrai si le bloc contient un `rendement` au niveau de la fonction courante
+/// (sans descendre dans les fonctions ou lambdas imbriquées).
+pub fn block_has_yield(stmts: &[Stmt]) -> bool {
+    stmts.iter().any(stmt_has_yield)
+}
+
+pub fn stmt_has_yield(s: &Stmt) -> bool {
+    match s {
+        Stmt::Expr(e) | Stmt::Return(Some(e)) | Stmt::Raise(Some(e)) | Stmt::AugAssign(_, _, e) => expr_has_yield(e),
+        Stmt::Assign(_, e) => expr_has_yield(e),
+        Stmt::If(c, a, b) => expr_has_yield(c) || block_has_yield(a) || block_has_yield(b),
+        Stmt::While(c, b) => expr_has_yield(c) || block_has_yield(b),
+        Stmt::For(_, it, b) => expr_has_yield(it) || block_has_yield(b),
+        Stmt::With(items, b) => items.iter().any(|it| expr_has_yield(&it.context)) || block_has_yield(b),
+        Stmt::Try { body, handlers, finally } => {
+            block_has_yield(body)
+                || handlers.iter().any(|h| block_has_yield(&h.body))
+                || finally.as_ref().map(|f| block_has_yield(f)).unwrap_or(false)
+        }
+        Stmt::Assert(c, m, _) => expr_has_yield(c) || m.as_ref().map(expr_has_yield).unwrap_or(false),
+        _ => false,
+    }
+}
+
+pub fn expr_has_yield(e: &Expr) -> bool {
+    match e {
+        Expr::Yield(_) => true,
+        Expr::Unary(_, x) | Expr::Await(x) | Expr::Attr(x, _) => expr_has_yield(x),
+        Expr::Binary(_, a, b) | Expr::BoolOp(_, a, b) => expr_has_yield(a) || expr_has_yield(b),
+        Expr::Compare(a, ops) => expr_has_yield(a) || ops.iter().any(|(_, r)| expr_has_yield(r)),
+        Expr::IfExp { cond, then, otherwise } => expr_has_yield(cond) || expr_has_yield(then) || expr_has_yield(otherwise),
+        Expr::Call { func, args } => {
+            expr_has_yield(func)
+                || args.iter().any(|a| match a {
+                    Arg::Pos(x) | Arg::Kw(_, x) | Arg::Star(x) | Arg::KwStar(x) => expr_has_yield(x),
+                })
+        }
+        Expr::Index(o, i) => expr_has_yield(o) || expr_has_yield(i),
+        Expr::Slice(a, b, c) => {
+            a.as_ref().map(|x| expr_has_yield(x)).unwrap_or(false)
+                || b.as_ref().map(|x| expr_has_yield(x)).unwrap_or(false)
+                || c.as_ref().map(|x| expr_has_yield(x)).unwrap_or(false)
+        }
+        Expr::List(xs) | Expr::Tuple(xs) | Expr::Set(xs) => xs.iter().any(expr_has_yield),
+        Expr::Dict(ps) => ps.iter().any(|(k, v)| expr_has_yield(k) || expr_has_yield(v)),
+        Expr::ListComp(b, cl) | Expr::SetComp(b, cl) => expr_has_yield(b) || clauses_have_yield(cl),
+        Expr::DictComp(k, v, cl) => expr_has_yield(k) || expr_has_yield(v) || clauses_have_yield(cl),
+        Expr::FString(parts) => parts.iter().any(|p| matches!(p, FPart::Val { expr, .. } if expr_has_yield(expr))),
+        Expr::Lambda(..) => false,
+        _ => false,
+    }
+}
+
+fn clauses_have_yield(clauses: &[Clause]) -> bool {
+    clauses.iter().any(|c| match c {
+        Clause::For(_, e) | Clause::If(e) => expr_has_yield(e),
+    })
 }
