@@ -13,8 +13,8 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 - [examples](examples/): example Frython programs
 - [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`)
 - [bibliotheque](bibliotheque/): bundled example package `statistiques`
-- [docs/telecharger.html](https://artleboss2.github.io/frython/telecharger.html): download page (installer, portable exe, SHA-256)
-- [docs/documentation.html](https://artleboss2.github.io/frython/documentation.html): crawlable web documentation
+- [docs/download/](https://frython.vercel.app/download/): download page (installer, portable exe, SHA-256)
+- [docs/docs/](https://frython.vercel.app/docs/): crawlable web documentation
 
 ## CLI
 
