@@ -144,7 +144,7 @@ def build_playground():
 10</div>
           <textarea class="pg-editor" id="pg-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Éditeur de code Frython" placeholder="# Écrivez votre code Frython ici…">{e(PLAYGROUND_HELLO)}</textarea>
         </div>
-        <div class="pg-resizer" id="pg-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Redimensionner l'éditeur et la console" title="Glisser ou utiliser les flèches pour redimensionner"></div>
+        <div class="pg-resizer" id="pg-resizer" aria-hidden="true"></div>
         <div class="pg-console">
           <div class="pg-console-head">
             <strong>Console</strong>
