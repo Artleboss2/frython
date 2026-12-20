@@ -2,7 +2,7 @@
 """Générateur du site officiel Frython.
 
 Usage : python site/build_site.py
-Sortie : docs/ (servi par GitHub Pages à l'adresse https://artleboss2.github.io/frython/)
+Sortie : docs/ (servi sur https://frython.vercel.app/ et en miroir sur GitHub Pages)
 """
 import json
 import shutil
@@ -53,7 +53,7 @@ def build_sitemap():
 
 
 def build_robots():
-    robots = """# Frython — robots.txt
+    robots = f"""# Frython — robots.txt
 # Site ouvert à l'indexation et aux robots des moteurs de recherche et des IA.
 
 User-agent: *
@@ -103,7 +103,7 @@ Allow: /
 User-agent: cohere-training-data-crawler
 Allow: /
 
-Sitemap: https://artleboss2.github.io/frython/sitemap.xml
+Sitemap: {SITE}sitemap.xml
 """
     site_core.write("robots.txt", robots)
 
@@ -154,7 +154,7 @@ def build_notice():
     notice = f"""FRYTHON — NOTICE ET ATTRIBUTIONS
 ================================
 
-Frython {VERSION} — https://artleboss2.github.io/frython/
+Frython {VERSION} — {SITE}
 Dépôt : {REPO}
 Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
 
@@ -182,7 +182,7 @@ Les polices suivantes sont distribuées sous SIL Open Font License, Version 1.1
 - Pages statiques générées par site/build_site.py (Python, bibliothèque standard).
 - Aucune bibliothèque JavaScript ou CSS tierce n'est chargée à l'exécution.
 - Icônes SVG originales intégrées dans le HTML.
-- Hébergement : GitHub Pages (GitHub, Inc.).
+- Hébergement : Vercel, Inc. (site principal, https://frython.vercel.app/) et GitHub Pages (GitHub, Inc., miroir).
 - Les marques GitHub, Rust, Python, CPython, Inno Setup et autres marques citées
   appartiennent à leurs propriétaires respectifs.
 
