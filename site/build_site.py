@@ -154,9 +154,11 @@ def build_notice():
     notice = f"""FRYTHON — NOTICE ET ATTRIBUTIONS
 ================================
 
-Frython {VERSION} — {SITE}
+Frython™ {VERSION} — {SITE}
 Dépôt : {REPO}
 Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
+Marque : « Frython™ » et le logo sont des signes distinctifs réservés ; la licence
+MIT ne concède aucun droit sur le nom ou le logo. Voir TRADEMARK.md et legal/trademarks/.
 
 1. POLICES DE CARACTÈRES AUTO-HÉBERGÉES
 ---------------------------------------
@@ -198,12 +200,16 @@ Les polices suivantes sont distribuées sous SIL Open Font License, Version 1.1
 
 
 def copy_reference_files():
-    for name in ("llms.txt", "llms-full.txt", "documentation.md"):
+    for name in ("llms.txt", "llms-full.txt", "documentation.md", "TRADEMARK.md", "TRADEMARK-EVIDENCE.md"):
         src = ROOT / name
         dst = DOCS / name
         if src.exists():
             shutil.copyfile(src, dst)
             print("copié :", name)
+    ev = ROOT / "trademark-evidence"
+    if ev.is_dir():
+        shutil.copytree(ev, DOCS / "trademark-evidence", dirs_exist_ok=True)
+        print("copié : trademark-evidence/")
 
 
 def main():
@@ -217,6 +223,13 @@ def main():
     pages_eco.build_blog()
     pages_legal.build_legal()
     pages_legal.build_404_and_redirects()
+    try:
+        from generer_pdf_legaux import build_pdfs
+        pdfs = build_pdfs()
+    except ImportError as exc:
+        print("PDF légaux non régénérés (reportlab/pypdf manquant) :", exc)
+    else:
+        print("PDF légaux générés :", len(pdfs))
     build_search_index()
     build_sitemap()
     build_robots()
