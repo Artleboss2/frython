@@ -158,7 +158,7 @@ def image_partage(mark):
         d.text((x + 22, 480), p, font=f_b, fill=(212, 190, 138, 255))
         x += int(l) + 62
     d.rectangle((0, 0, w, 6), fill=(212, 190, 138, 255))
-    d.text((84, 562), "artleboss2.github.io/frython", font=f_p, fill=(148, 163, 184, 255))
+    d.text((84, 562), "frython.vercel.app", font=f_p, fill=(148, 163, 184, 255))
     img.convert("RGB").save(OUT / "og-image.png", optimize=True)
 
 
