@@ -418,7 +418,7 @@ PAGES.append(L(
     None,
     [
         S("engagements", "1. Nos engagements", """
-<p>La communauté Frython — dépôt GitHub, issues, pull requests, blog, Playground et futurs canaux — se veut accueillante, respectueuse et inclusive. Nous nous engageons à faire de la participation une expérience exempte de harcèlement pour tout le monde, quels que soient l'âge, la corpulence, le handicap visible ou invisible, l'origine ethnique, les caractéristiques sexuelles, l'identité ou l'expression de genre, le niveau d'expérience, l'éducation, le statut socio-économique, la nationalité, l'apparence physique, la religion ou l'orientation sexuelle.</p>
+<p>La communauté Frython — dépôt GitHub, issues, pull requests, Discussions GitHub, blog et Playground — se veut accueillante, respectueuse et inclusive. Nous nous engageons à faire de la participation une expérience exempte de harcèlement pour tout le monde, quels que soient l'âge, la corpulence, le handicap visible ou invisible, l'origine ethnique, les caractéristiques sexuelles, l'identité ou l'expression de genre, le niveau d'expérience, l'éducation, le statut socio-économique, la nationalité, l'apparence physique, la religion ou l'orientation sexuelle.</p>
 <p>Nous privilégions la clarté, la pédagogie et la bonne foi : Frython veut rendre la programmation accessible aux francophones, débutants compris.</p>
 """),
         S("comportements", "2. Comportements encouragés et inacceptables", """
@@ -454,7 +454,7 @@ PAGES.append(L(
 """ + table(["Niveau", "Mesure"], [
             ["1 — Correction", "Demande privée ou publique de modifier un comportement et rappel du présent code."],
             ["2 — Avertissement", "Avertissement formel, avec conséquences en cas de récidive."],
-            ["3 — Exclusion temporaire", "Suspension de la participation (issues, PR, futurs canaux) pour une durée déterminée."],
+            ["3 — Exclusion temporaire", "Suspension de la participation (issues, PR, Discussions GitHub) pour une durée déterminée."],
             ["4 — Exclusion définitive", "Interdiction permanente de participer aux espaces gérés par le projet, signalement à GitHub si nécessaire."],
         ]) + """
 <p>Les mesures sont proportionnées et motivées. Une personne sanctionnée peut demander un réexamen de la décision par un autre modérateur lorsqu'un tel recours est disponible. Ce code s'applique dans tous les espaces du projet ainsi que dans les espaces publics lorsqu'une personne représente officiellement Frython. Il s'inspire des principes du Contributor Covenant 2.1. Dernière mise à jour : 20 décembre 2026.</p>
@@ -491,7 +491,7 @@ PAGES.append(L(
   <li><strong>Recherche globale</strong> — la navigation dans les résultats se fait avec les flèches haut/bas et Entrée ; le piège de focus dans la modale n'est pas encore entièrement verrouillé (le focus peut sortir vers l'arrière-plan en tabulant).</li>
   <li><strong>Graphiques de benchmarks</strong> — les barres sont des éléments visuels accompagnés de valeurs textuelles équivalentes ; les données détaillées sont également disponibles dans des tableaux sur la page Documentation.</li>
   <li><strong>Palette sombre unique</strong> — le site propose un thème sombre par défaut et unique ; un thème clair à contraste renforcé n'est pas disponible à ce jour.</li>
-  <li><strong>Documents tiers</strong> — les contenus hébergés sur GitHub (issues, releases) dépendent de l'accessibilité de la plateforme GitHub.</li>
+  <li><strong>Documents tiers</strong> — les contenus hébergés sur GitHub (issues, discussions, releases) dépendent de l'accessibilité de la plateforme GitHub.</li>
 </ul>
 """),
         S("retour", "4. Retour et amélioration continue", f"""
@@ -511,7 +511,7 @@ PAGES.append(L(
     None,
     [
         S("procedure", "1. Procédure de signalement", f"""
-<p>Frython respecte les droits de propriété intellectuelle des tiers. À ce jour, aucun registre communautaire de packages ni forum n'est ouvert : les seuls contenus téléversés par des tiers sont hébergés sur GitHub (dépôt, issues, releases). Les demandes concernant ces contenus doivent être adressées à GitHub, Inc. via son formulaire officiel : <a href="https://support.github.com/contact/dmca" target="_blank" rel="noopener">support.github.com/contact/dmca</a>.</p>
+<p>Frython respecte les droits de propriété intellectuelle des tiers. À ce jour, aucun registre communautaire de packages ni forum séparé n'est ouvert : les seuls contenus téléversés par des tiers sont hébergés sur GitHub (dépôt, issues, discussions, releases). Les demandes concernant ces contenus doivent être adressées à GitHub, Inc. via son formulaire officiel : <a href="https://support.github.com/contact/dmca" target="_blank" rel="noopener">support.github.com/contact/dmca</a>.</p>
 <p>Pour un contenu hébergé directement sur le site Frython (pages, textes, visuels), ou dès l'ouverture d'un registre de packages, envoyez une notification de retrait au mainteneur via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> en demandant un canal privé, ou par courrier à l'attention de l'hébergeur GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, conformément au Digital Millennium Copyright Act (17 U.S.C. § 512). Aucun agent DMCA n'est enregistré auprès du U.S. Copyright Office à ce jour.</p>
 <p>Nous traitons les notifications complètes dans un délai raisonnable et retirons ou désactivons l'accès au contenu prétendument contrefaisant en attendant l'issue de la procédure.</p>
 """.replace("{ISSUES}", ISSUES)),
