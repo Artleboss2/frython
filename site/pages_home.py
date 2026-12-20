@@ -3,7 +3,7 @@
 import json
 from site_core import (
     SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, DL_SETUP, DL_EXE, DL_SUMS,
-    SHA_SETUP, SHA_EXE, SIZE_EXE_COURT, code_block, callout, table, icon, e, layout, shared_tabs, tab_panel,
+    SHA_SETUP, SHA_EXE, SIZE_EXE_COURT, SPONSOR_BUTTON, code_block, callout, table, icon, e, layout, shared_tabs, tab_panel,
     highlight, esc,
 )
 from contenu_docs import FAQ
@@ -423,6 +423,9 @@ except ZeroDivisionError:
       <div class="hero-ctas">
         <a class="btn btn-primary magnetic" href="download/">{icon('download', 15)} Toutes les options</a>
         <a class="btn btn-ghost" href="{RELEASE_TAG}" target="_blank" rel="noopener">Notes de version {VERSION}</a>
+      </div>
+      <div class="install-sponsor">
+        <span class="sponsor-embed">{SPONSOR_BUTTON}</span>
       </div>
     </div>
     <div class="install-box reveal">
