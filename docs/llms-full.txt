@@ -1,4 +1,4 @@
-FRYTHON 2.2.0 — FULL REFERENCE FOR LLMS
+FRYTHON 2.2.1 — FULL REFERENCE FOR LLMS
 ========================================
 
 Frython is a native, standalone programming language written in Rust. Its syntax is
@@ -19,7 +19,7 @@ loads user modules/packages written in Frython (`.fy` files, folders with `__ini
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-2.2.0.exe` or `frython.exe` from
+Windows: download `Frython-Setup-2.2.1.exe` or `frython.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -279,7 +279,10 @@ Native Rust modules (no external dependency):
 
 regex (aliases: re, expressions):
   compiler(motif) -> regex object. Regex methods: chercher(texte), correspond(texte),
-  trouver_tous(texte), remplacer(texte, remplacement), diviser(texte), groupes, motif.
+  trouver_tous(texte), remplacer(texte, remplacement), diviser(texte).
+  Regex properties: `.motif` (source string), `.groupes` (capture group count).
+  UTF-8 aware: ASCII text uses a zero-allocation byte fast path; non-ASCII text
+  matches per character (`.` and classes work on accents, `\b` knows accented letters).
   Module functions: compiler(motif), chercher(motif, texte), correspond(motif, texte),
   trouver_tous(motif, texte), remplacer(motif, texte, remplacement), diviser(motif, texte).
   Syntax: literals, `.`, classes [a-z] / [^...], \d \D \w \W \s \S \b \B,
@@ -322,12 +325,16 @@ PACKAGES AND USER MODULES (Python-like):
   importer paquets.mesoutils comme mu
   importer paquets.mesoutils.maths
   Submodules are attached to the parent package: paquets.mesoutils.maths.carre(6).
+  `de pkg importer sous_module` auto-loads the submodule when __init__.fy did not
+  import it (Python-like).
   Search paths: script directory, current directory, bibliotheque/ in current
   directory, bibliotheque/ and paquets/ next to the executable, FRYTHONPATH,
   ~/.frython/paquets. Modules expose __name__, __file__, __paquet__ and run once.
   A bundled example package `statistiques` is in bibliotheque/statistiques/:
   moyenne(valeurs), maximum, minimum, etendue, normaliser.
-  External Python packages (pip, .py) are NOT loadable.
+  Limits vs Python: no namespace packages without __init__.fy; no generic Thread
+  API (parallelism uses the native parallelisme.* functions); external Python
+  packages (pip, .py) are NOT loadable.
 
 --------------------------------------------------------------------------------
 8. COMPREHENSIONS, MISC
@@ -418,6 +425,11 @@ Measured on Windows 4 cores vs CPython 3.14.3 (min of 3 runs, same machine):
 Every compared benchmark is at least 1 second faster than CPython 3.14.3.
 The journal/images/empreintes fixtures are created by benchmarks/preparer_donnees.py
 in the OS temp directory (folder frython_bench).
+Measurement note: for journal, images and empreintes, the Frython scripts use the
+native Rust modules and their threads (parallelisme.*) while the Python scripts use
+the standard library (regex, hashlib, Python loops) without C extensions. These are
+end-to-end comparisons of complete programs, each with its built-in tools; the other
+five benchmarks compare pure language code.
 
 --------------------------------------------------------------------------------
 11. COMPLETE EXAMPLE PROGRAM
