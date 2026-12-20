@@ -1996,6 +1996,36 @@ hr {
   color: var(--muted);
 }
 
+.footer-sponsor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.footer-sponsor-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.sponsor-embed {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sponsor-embed iframe {
+  display: block;
+}
+
+.install-sponsor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 .site-footer h3 {
   font-size: 0.82rem;
   text-transform: uppercase;
