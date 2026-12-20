@@ -6,7 +6,8 @@
 
 use crate::ast::*;
 use crate::interp::{Flow, Interpreter};
-use crate::value::{dict_rc, list_val, tuple_val, EnvRef, IterState, Value};
+use crate::value::{dict_rc, list_val, tuple_val, EnvRef, IterState, ListData, Value};
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -26,10 +27,13 @@ pub enum Instr {
     LocalBinConst(u32, BinOp, u32),
     GlobalBinConst(u32, BinOp, u32),
     GlobalSelfBin(u32, BinOp),
+    BinGlobalGlobal(BinOp, u32, u32),
+    BinGlobalGetItemGG(BinOp, u32, u32, u32),
     AugGlobalConst(u32, BinOp, u32),
     AugLocalConst(u32, BinOp, u32),
     AugGlobal(u32, BinOp),
     AugLocal(u32, BinOp),
+    AugGlobalGlobal(u32, BinOp, u32),
     Un(UnOp),
     Cmp(CmpOp),
     CmpConst(CmpOp, u32),
@@ -46,14 +50,23 @@ pub enum Instr {
     JumpIfFalsePop(u32),
     JumpIfFalseKeep(u32),
     JumpIfTrueKeep(u32),
+    JumpIfFalseLocalPop(u32, u32),
+    JumpIfFalseGlobalPop(u32, u32),
+    JumpIfFalseIndexGGPop(u32, u32, u32),
     Call(u16),
     CallGlobal(u32, u16),
     CallGlobal1LocalBinOp(u32, u32, BinOp, u32),
     CallMethod(u32, u16),
     GetAttr(u32),
     GetItem,
+    GetItemGG(u32, u32),
     SetItem,
+    SetItemGG(u32, u32),
+    SetItemGGConst(u32, u32, u32),
+    /// ci[j] = ci[j] + aik * bi[j] (noyau AXPY sur listes indexées).
+    ListMulAddGG(u32, u32, u32, u32),
     BuildList(u32),
+    BuildIntListComp(u32),
     BuildTuple(u32),
     BuildSet(u32),
     BuildDict(u32),
@@ -74,6 +87,8 @@ pub enum Instr {
     ReturnLocal(u32),
     ReturnGlobal(u32),
     ReturnBin(BinOp),
+    Yield,
+    Await,
 }
 
 fn expr_is_pure(e: &Expr) -> bool {
@@ -96,6 +111,8 @@ pub struct CompiledDef {
     pub decorators: Vec<Expr>,
     pub code: Rc<Code>,
     pub int_code: Option<Rc<crate::intvm::IntCode>>,
+    pub is_generator: bool,
+    pub is_async: bool,
 }
 
 pub struct Code {
@@ -110,6 +127,8 @@ pub struct Code {
     pub n_locals: usize,
     /// Emplacements globaux temporaires en plus, pour le code de module.
     pub n_globals_extra: usize,
+    /// Compréhensions entières compilées en boucles natives.
+    pub int_comps: Vec<crate::intvm::IntComp>,
 }
 
 impl Code {
@@ -132,6 +151,31 @@ struct Compiler<'a> {
     code: Code,
     loops: Vec<LoopCtx>,
     global_map: &'a HashMap<String, usize>,
+}
+
+/// Reconnaît `liste[j] = liste[j] + scalaire * source[j]` (et formes
+/// symétriques) pour l'émettre comme un noyau indexé unique.
+fn match_axpy(rhs: &Expr, dst: usize, idx: usize) -> Option<(u32, u32)> {
+    let same_index = |e: &Expr, list: usize, var: usize| -> bool {
+        match e {
+            Expr::Index(o, i) => matches!((o.as_ref(), i.as_ref()), (Expr::Global(g), Expr::Global(k)) if *g == list && *k == var),
+            _ => false,
+        }
+    };
+    let Expr::Binary(BinOp::Add, a, b) = rhs else { return None };
+    if !same_index(a, dst, idx) {
+        return None;
+    }
+    let Expr::Binary(BinOp::Mul, x, y) = b.as_ref() else { return None };
+    let pair = |scalar: &Expr, item: &Expr| -> Option<(u32, u32)> {
+        let Expr::Global(s) = scalar else { return None };
+        let Expr::Index(o, i) = item else { return None };
+        match (o.as_ref(), i.as_ref()) {
+            (Expr::Global(list), Expr::Global(k)) if *k == idx => Some((*s as u32, *list as u32)),
+            _ => None,
+        }
+    };
+    pair(x, y).or_else(|| pair(y, x))
 }
 
 fn stmt_escapes_flow(s: &Stmt) -> bool {
@@ -164,6 +208,7 @@ impl<'a> Compiler<'a> {
                 defs: Vec::new(),
                 n_locals: 0,
                 n_globals_extra: 0,
+                int_comps: Vec::new(),
             },
             loops: Vec::new(),
             global_map,
@@ -254,6 +299,14 @@ impl<'a> Compiler<'a> {
                 if let (Expr::Global(ga), Expr::Global(gb)) = (a.as_ref(), b.as_ref()) {
                     if ga == gb {
                         out.push(Instr::GlobalSelfBin(*ga as u32, *op));
+                    } else {
+                        out.push(Instr::BinGlobalGlobal(*op, *ga as u32, *gb as u32));
+                    }
+                    return true;
+                }
+                if let (Expr::Global(ga), Expr::Index(obj, ix)) = (a.as_ref(), b.as_ref()) {
+                    if let (Expr::Global(o), Expr::Global(i)) = (obj.as_ref(), ix.as_ref()) {
+                        out.push(Instr::BinGlobalGetItemGG(*op, *ga as u32, *o as u32, *i as u32));
                         return true;
                     }
                 }
@@ -403,6 +456,10 @@ impl<'a> Compiler<'a> {
                 out.push(Instr::GetAttr(ni));
             }
             Expr::Index(obj, idx) => {
+                if let (Expr::Global(o), Expr::Global(i)) = (obj.as_ref(), idx.as_ref()) {
+                    out.push(Instr::GetItemGG(*o as u32, *i as u32));
+                    return true;
+                }
                 self.emit_expr(obj, out);
                 self.emit_expr(idx, out);
                 out.push(Instr::GetItem);
@@ -433,7 +490,26 @@ impl<'a> Compiler<'a> {
                 out.push(Instr::BuildDict(pairs.len() as u32));
             }
             Expr::ListComp(body, clauses) => {
-                self.compile_listcomp(body, clauses, out);
+                if let Some(comp) = crate::intvm::compile_int_comp(body, clauses, self.global_map) {
+                    let idx = self.code.int_comps.len() as u32;
+                    self.code.int_comps.push(comp);
+                    out.push(Instr::BuildIntListComp(idx));
+                } else {
+                    self.compile_listcomp(body, clauses, out);
+                }
+            }
+            Expr::Yield(value) => {
+                if let Some(v) = value {
+                    self.emit_expr(v, out);
+                } else {
+                    let c = self.add_const(Value::None);
+                    out.push(Instr::Const(c));
+                }
+                out.push(Instr::Yield);
+            }
+            Expr::Await(value) => {
+                self.emit_expr(value, out);
+                out.push(Instr::Await);
             }
             Expr::Name(_)
             | Expr::Slice(..)
@@ -496,6 +572,26 @@ impl<'a> Compiler<'a> {
                 }
             }
         }
+        match cond {
+            Expr::Local(g) => {
+                let pos = out.len();
+                out.push(Instr::JumpIfFalseLocalPop(*g as u32, 0));
+                return pos;
+            }
+            Expr::Global(g) => {
+                let pos = out.len();
+                out.push(Instr::JumpIfFalseGlobalPop(*g as u32, 0));
+                return pos;
+            }
+            Expr::Index(obj, idx) => {
+                if let (Expr::Global(o), Expr::Global(i)) = (obj.as_ref(), idx.as_ref()) {
+                    let pos = out.len();
+                    out.push(Instr::JumpIfFalseIndexGGPop(*o as u32, *i as u32, 0));
+                    return pos;
+                }
+            }
+            _ => {}
+        }
         self.emit_expr(cond, out);
         let pos = out.len();
         out.push(Instr::JumpIfFalsePop(0));
@@ -509,6 +605,9 @@ impl<'a> Compiler<'a> {
             Instr::CmpGlobalConstJumpIfFalsePop(g, op, c, _) => Instr::CmpGlobalConstJumpIfFalsePop(g, op, c, target),
             Instr::CmpLocalGlobalJumpIfFalsePop(l, op, g, _) => Instr::CmpLocalGlobalJumpIfFalsePop(l, op, g, target),
             Instr::CmpGlobalGlobalJumpIfFalsePop(g1, op, g2, _) => Instr::CmpGlobalGlobalJumpIfFalsePop(g1, op, g2, target),
+            Instr::JumpIfFalseLocalPop(g, _) => Instr::JumpIfFalseLocalPop(g, target),
+            Instr::JumpIfFalseGlobalPop(g, _) => Instr::JumpIfFalseGlobalPop(g, target),
+            Instr::JumpIfFalseIndexGGPop(o, i, _) => Instr::JumpIfFalseIndexGGPop(o, i, target),
             _ => Instr::JumpIfFalsePop(target),
         };
     }
@@ -614,6 +713,20 @@ impl<'a> Compiler<'a> {
                 if targets.is_empty() {
                     return false;
                 }
+                if targets.len() == 1 {
+                    if let Target::Index(o, ix) = &targets[0] {
+                        if let (Expr::Global(og), Expr::Global(ig)) = (o.as_ref(), ix.as_ref()) {
+                            if let Some(ci) = self.const_of(rhs) {
+                                out.push(Instr::SetItemGGConst(*og as u32, *ig as u32, ci));
+                                return true;
+                            }
+                            if let Some((scalar, src)) = match_axpy(rhs, *og, *ig) {
+                                out.push(Instr::ListMulAddGG(*og as u32, *ig as u32, scalar, src));
+                                return true;
+                            }
+                        }
+                    }
+                }
                 self.emit_expr(rhs, out);
                 let last = targets.len() - 1;
                 for (k, t) in targets.iter().enumerate() {
@@ -624,9 +737,13 @@ impl<'a> Compiler<'a> {
                         Target::Local(i) => out.push(Instr::StoreLocal(*i as u32)),
                         Target::Global(i) => out.push(Instr::StoreGlobal(*i as u32)),
                         Target::Index(o, ix) => {
-                            self.emit_expr(o, out);
-                            self.emit_expr(ix, out);
-                            out.push(Instr::SetItem);
+                            if let (Expr::Global(og), Expr::Global(ig)) = (o.as_ref(), ix.as_ref()) {
+                                out.push(Instr::SetItemGG(*og as u32, *ig as u32));
+                            } else {
+                                self.emit_expr(o, out);
+                                self.emit_expr(ix, out);
+                                out.push(Instr::SetItem);
+                            }
                         }
                         other => {
                             let idx = self.code.targets.len() as u32;
@@ -657,6 +774,8 @@ impl<'a> Compiler<'a> {
                     let gi = *i as u32;
                     if let Some(ci) = self.const_of(rhs) {
                         out.push(Instr::AugGlobalConst(gi, *op, ci));
+                    } else if let Expr::Global(src) = rhs {
+                        out.push(Instr::AugGlobalGlobal(gi, *op, *src as u32));
                     } else if expr_is_pure(rhs) {
                         self.emit_expr(rhs, out);
                         out.push(Instr::AugGlobal(gi, *op));
@@ -788,6 +907,8 @@ impl<'a> Compiler<'a> {
                             decorators: d.decorators.clone(),
                             code: fcode,
                             int_code,
+                            is_generator: d.is_async || crate::ast::block_has_yield(&d.body),
+                            is_async: d.is_async,
                         });
                         out.push(Instr::Def(idx));
                         true
@@ -809,8 +930,17 @@ fn compile_function(d: &Def, self_slot: Option<usize>) -> Option<(Rc<Code>, Opti
     }
     c.code.instrs = instrs;
     c.code.n_locals = d.n_locals + c.n_temps;
-    let int_code = crate::intvm::compile_int_function(&d.name, &d.params, &d.body, self_slot);
+    let int_code = if d.is_async || crate::ast::block_has_yield(&d.body) {
+        None
+    } else {
+        crate::intvm::compile_int_function(&d.name, &d.params, &d.body, self_slot)
+    };
     Some((Rc::new(c.code), int_code))
+}
+
+/// Compile le corps d'une fonction déjà résolue en code de machine virtuelle.
+pub fn compile_function_code(d: &Def) -> Option<Rc<Code>> {
+    compile_function(d, None).map(|(code, _)| code)
 }
 
 pub fn compile_module(stmts: &[Stmt], base_globals: usize, global_map: &HashMap<String, usize>) -> Option<Rc<Code>> {
@@ -830,6 +960,10 @@ impl Interpreter {
         let res = self.vm_loop(code, env, None);
         self.vstack.truncate(base);
         res
+    }
+
+    pub(crate) fn vm_loop_gen(&mut self, code: &Rc<Code>, env: &EnvRef, gen: Rc<RefCell<crate::value::GeneratorState>>, start_ip: usize) -> Result<Flow, Value> {
+        self.vm_loop_impl(code, env, None, Some(gen), start_ip)
     }
 
     /// Exécute une fonction compilée dont les variables locales sont déjà
@@ -861,6 +995,39 @@ impl Interpreter {
         } else {
             self.frames.last_mut().unwrap()[i] = v;
         }
+    }
+
+    #[inline(always)]
+    fn list_get_fast(l: &Rc<RefCell<ListData>>, i: i64) -> Option<Value> {
+        let b = l.borrow();
+        let len = b.len() as i64;
+        let ii = if i < 0 { i + len } else { i };
+        if ii < 0 || ii >= len {
+            return None;
+        }
+        Some(match &*b {
+            ListData::Values(v) => v[ii as usize].clone(),
+            ListData::Bools(bv) => Value::Bool(bv.get(ii as usize)),
+        })
+    }
+
+    #[inline(always)]
+    fn list_set_fast(l: &Rc<RefCell<ListData>>, i: i64, val: &Value) -> bool {
+        let mut b = l.borrow_mut();
+        let len = b.len() as i64;
+        let ii = if i < 0 { i + len } else { i };
+        if ii < 0 || ii >= len {
+            return false;
+        }
+        let idx = ii as usize;
+        if let ListData::Bools(bv) = &mut *b {
+            if let Value::Bool(x) = val {
+                bv.set(idx, *x);
+                return true;
+            }
+        }
+        b.set(idx, val.clone());
+        true
     }
 
     #[inline(always)]
@@ -937,7 +1104,7 @@ impl Interpreter {
     #[inline(always)]
     fn vm_fast_call_target(f: &Value, argc: usize) -> Option<(Rc<str>, Rc<Code>, usize)> {
         if let Value::Func(func) = f {
-            if func.simple_params {
+            if func.simple_params && !func.is_generator {
                 if let Some(c2) = &func.code {
                     if !c2.uses_frames() && argc == func.params.len() {
                         return Some((func.name.clone(), c2.clone(), c2.n_locals));
@@ -949,13 +1116,17 @@ impl Interpreter {
     }
 
     pub(crate) fn vm_loop(&mut self, code_in: &Rc<Code>, env_in: &EnvRef, frame: Option<usize>) -> Result<Flow, Value> {
+        self.vm_loop_impl(code_in, env_in, frame, None, 0)
+    }
+
+    fn vm_loop_impl(&mut self, code_in: &Rc<Code>, env_in: &EnvRef, frame: Option<usize>, gen_ctx: Option<Rc<RefCell<crate::value::GeneratorState>>>, start_ip: usize) -> Result<Flow, Value> {
         let (mut stack, mut fbase) = match frame {
             Some(b) => (true, b),
             None => (false, 0),
         };
         let mut code = code_in.clone();
         let mut env = env_in.clone();
-        let mut ip = 0usize;
+        let mut ip = start_ip;
         struct VmCall {
             code: Rc<Code>,
             env: EnvRef,
@@ -1067,7 +1238,58 @@ impl Interpreter {
                     self.vstack.push(r);
                     ip += 1;
                 }
+                Instr::BinGlobalGlobal(op, ga, gb) => {
+                    let a = self.gslots[ga as usize].clone();
+                    let b = self.gslots[gb as usize].clone();
+                    let r = self.vm_bin(op, a, b)?;
+                    self.vstack.push(r);
+                    ip += 1;
+                }
+                Instr::BinGlobalGetItemGG(op, ga, obj, ix) => {
+                    let mut item = None;
+                    if let Value::Int(i) = self.gslots[ix as usize] {
+                        if let Value::List(l) = &self.gslots[obj as usize] {
+                            item = Self::list_get_fast(l, i);
+                        }
+                    }
+                    let rhs = match item {
+                        Some(v) => v,
+                        None => {
+                            let o = self.gslots[obj as usize].clone();
+                            let i = self.gslots[ix as usize].clone();
+                            self.get_index(&o, &i)?
+                        }
+                    };
+                    let a = self.gslots[ga as usize].clone();
+                    let r = self.vm_bin(op, a, rhs)?;
+                    self.vstack.push(r);
+                    ip += 1;
+                }
                 Instr::AugGlobalConst(gi, op, ci) => {
+                    if let (Value::Int(x), Value::Int(y)) = (&self.gslots[gi as usize], &code.consts[ci as usize]) {
+                        let a = *x;
+                        let b = *y;
+                        let fast = match op {
+                            BinOp::Add => a.checked_add(b),
+                            BinOp::Sub => a.checked_sub(b),
+                            BinOp::Mul => a.checked_mul(b),
+                            BinOp::Mod if b != 0 => {
+                                let r = a.wrapping_rem(b);
+                                Some(if r != 0 && ((r < 0) != (b < 0)) { r + b } else { r })
+                            }
+                            BinOp::FloorDiv if b != 0 && !(a == i64::MIN && b == -1) => {
+                                let q = a / b;
+                                let r = a % b;
+                                Some(if r != 0 && ((r < 0) != (b < 0)) { q - 1 } else { q })
+                            }
+                            _ => None,
+                        };
+                        if let Some(r) = fast {
+                            self.gslots[gi as usize] = Value::Int(r);
+                            ip += 1;
+                            continue;
+                        }
+                    }
                     let a = self.gslots[gi as usize].clone();
                     let b = code.consts[ci as usize].clone();
                     let r = self.vm_bin(op, a, b)?;
@@ -1084,6 +1306,37 @@ impl Interpreter {
                 Instr::AugGlobal(gi, op) => {
                     let b = self.vstack.pop().unwrap();
                     let a = self.gslots[gi as usize].clone();
+                    let r = self.vm_bin(op, a, b)?;
+                    self.gslots[gi as usize] = r;
+                    ip += 1;
+                }
+                Instr::AugGlobalGlobal(gi, op, src) => {
+                    if let (Value::Int(x), Value::Int(y)) = (&self.gslots[gi as usize], &self.gslots[src as usize]) {
+                        let a = *x;
+                        let b = *y;
+                        let fast = match op {
+                            BinOp::Add => a.checked_add(b),
+                            BinOp::Sub => a.checked_sub(b),
+                            BinOp::Mul => a.checked_mul(b),
+                            BinOp::Mod if b != 0 => {
+                                let r = a.wrapping_rem(b);
+                                Some(if r != 0 && ((r < 0) != (b < 0)) { r + b } else { r })
+                            }
+                            BinOp::FloorDiv if b != 0 && !(a == i64::MIN && b == -1) => {
+                                let q = a / b;
+                                let r = a % b;
+                                Some(if r != 0 && ((r < 0) != (b < 0)) { q - 1 } else { q })
+                            }
+                            _ => None,
+                        };
+                        if let Some(r) = fast {
+                            self.gslots[gi as usize] = Value::Int(r);
+                            ip += 1;
+                            continue;
+                        }
+                    }
+                    let a = self.gslots[gi as usize].clone();
+                    let b = self.gslots[src as usize].clone();
                     let r = self.vm_bin(op, a, b)?;
                     self.gslots[gi as usize] = r;
                     ip += 1;
@@ -1164,6 +1417,23 @@ impl Interpreter {
                     }
                 }
                 Instr::CmpGlobalConstJumpIfFalsePop(gi, op, ci, target) => {
+                    if let (Value::Int(x), Value::Int(y)) = (&self.gslots[gi as usize], &code.consts[ci as usize]) {
+                        let r = match op {
+                            CmpOp::Lt => x < y,
+                            CmpOp::Le => x <= y,
+                            CmpOp::Gt => x > y,
+                            CmpOp::Ge => x >= y,
+                            CmpOp::Eq => x == y,
+                            CmpOp::NotEq => x != y,
+                            _ => {
+                                let a = self.gslots[gi as usize].clone();
+                                let b = code.consts[ci as usize].clone();
+                                self.vm_cmp(op, &a, &b)?
+                            }
+                        };
+                        if r { ip += 1; } else { ip = target as usize; }
+                        continue;
+                    }
                     let a = self.gslots[gi as usize].clone();
                     let b = code.consts[ci as usize].clone();
                     let r = self.vm_cmp(op, &a, &b)?;
@@ -1184,6 +1454,23 @@ impl Interpreter {
                     }
                 }
                 Instr::CmpGlobalGlobalJumpIfFalsePop(g1, op, g2, target) => {
+                    if let (Value::Int(x), Value::Int(y)) = (&self.gslots[g1 as usize], &self.gslots[g2 as usize]) {
+                        let r = match op {
+                            CmpOp::Lt => x < y,
+                            CmpOp::Le => x <= y,
+                            CmpOp::Gt => x > y,
+                            CmpOp::Ge => x >= y,
+                            CmpOp::Eq => x == y,
+                            CmpOp::NotEq => x != y,
+                            _ => {
+                                let a = self.gslots[g1 as usize].clone();
+                                let b = self.gslots[g2 as usize].clone();
+                                self.vm_cmp(op, &a, &b)?
+                            }
+                        };
+                        if r { ip += 1; } else { ip = target as usize; }
+                        continue;
+                    }
                     let a = self.gslots[g1 as usize].clone();
                     let b = self.gslots[g2 as usize].clone();
                     let r = self.vm_cmp(op, &a, &b)?;
@@ -1220,6 +1507,43 @@ impl Interpreter {
                         ip += 1;
                     }
                 }
+                Instr::JumpIfFalseLocalPop(li, target) => {
+                    let v = self.lget(stack, fbase, li as usize);
+                    if !self.vm_truthy(&v) {
+                        ip = target as usize;
+                    } else {
+                        ip += 1;
+                    }
+                }
+                Instr::JumpIfFalseGlobalPop(gi, target) => {
+                    let v = &self.gslots[gi as usize];
+                    if !self.vm_truthy(v) {
+                        ip = target as usize;
+                    } else {
+                        ip += 1;
+                    }
+                }
+                Instr::JumpIfFalseIndexGGPop(obj, ix, target) => {
+                    let mut got = None;
+                    if let Value::Int(i) = self.gslots[ix as usize] {
+                        if let Value::List(l) = &self.gslots[obj as usize] {
+                            got = Self::list_get_fast(l, i);
+                        }
+                    }
+                    let v = match got {
+                        Some(v) => v,
+                        None => {
+                            let o = self.gslots[obj as usize].clone();
+                            let i = self.gslots[ix as usize].clone();
+                            self.get_index(&o, &i)?
+                        }
+                    };
+                    if !self.vm_truthy(&v) {
+                        ip = target as usize;
+                    } else {
+                        ip += 1;
+                    }
+                }
                 Instr::Call(argc) => {
                     let n = argc as usize;
                     let fpos = self.vstack.len() - n - 1;
@@ -1252,6 +1576,7 @@ impl Interpreter {
                 Instr::CallGlobal(g, argc) => {
                     let n = argc as usize;
                     if let Value::Func(func) = &self.gslots[g as usize] {
+                        if !func.is_generator {
                         if let Some(ic) = &func.int_fn {
                             if n == func.params.len() && self.vstack.len() >= n && self.vstack[self.vstack.len() - n..].iter().all(|v| matches!(v, Value::Int(_))) {
                                 let start = self.vstack.len() - n;
@@ -1268,6 +1593,7 @@ impl Interpreter {
                                 ip += 1;
                                 continue;
                             }
+                        }
                         }
                     }
                     if let Some((name, c2, nloc)) = Self::vm_fast_call_target(&self.gslots[g as usize], n) {
@@ -1300,7 +1626,7 @@ impl Interpreter {
                     let b = code.consts[ci as usize].clone();
                     let arg = self.vm_bin(op, a, b)?;
                     if let (Value::Int(n), Value::Func(func)) = (&arg, &self.gslots[g as usize]) {
-                        if func.params.len() == 1 {
+                        if func.params.len() == 1 && !func.is_generator {
                             if let Some(ic) = &func.int_fn {
                                 let n = *n;
                                 let ic = ic.clone();
@@ -1364,12 +1690,7 @@ impl Interpreter {
                     let idx = self.vstack.pop().unwrap();
                     let obj = self.vstack.pop().unwrap();
                     if let (Value::List(l), Value::Int(i)) = (&obj, &idx) {
-                        let b = l.borrow();
-                        let len = b.len() as i64;
-                        let ii = if *i < 0 { *i + len } else { *i };
-                        if ii >= 0 && ii < len {
-                            let v = b[ii as usize].clone();
-                            drop(b);
+                        if let Some(v) = Self::list_get_fast(l, *i) {
                             self.vstack.push(v);
                             ip += 1;
                             continue;
@@ -1379,16 +1700,30 @@ impl Interpreter {
                     self.vstack.push(r);
                     ip += 1;
                 }
+                Instr::GetItemGG(obj, ix) => {
+                    let mut got = None;
+                    if let Value::Int(i) = self.gslots[ix as usize] {
+                        if let Value::List(l) = &self.gslots[obj as usize] {
+                            got = Self::list_get_fast(l, i);
+                        }
+                    }
+                    let r = match got {
+                        Some(v) => v,
+                        None => {
+                            let o = self.gslots[obj as usize].clone();
+                            let i = self.gslots[ix as usize].clone();
+                            self.get_index(&o, &i)?
+                        }
+                    };
+                    self.vstack.push(r);
+                    ip += 1;
+                }
                 Instr::SetItem => {
                     let idx = self.vstack.pop().unwrap();
                     let obj = self.vstack.pop().unwrap();
                     let val = self.vstack.pop().unwrap();
                     if let (Value::List(l), Value::Int(i)) = (&obj, &idx) {
-                        let mut b = l.borrow_mut();
-                        let len = b.len() as i64;
-                        let ii = if *i < 0 { *i + len } else { *i };
-                        if ii >= 0 && ii < len {
-                            b[ii as usize] = val;
+                        if Self::list_set_fast(l, *i, &val) {
                             ip += 1;
                             continue;
                         }
@@ -1396,11 +1731,94 @@ impl Interpreter {
                     self.set_index(&obj, &idx, val)?;
                     ip += 1;
                 }
+                Instr::SetItemGG(obj, ix) => {
+                    let val = self.vstack.pop().unwrap();
+                    if let Value::Int(i) = self.gslots[ix as usize] {
+                        if let Value::List(l) = &self.gslots[obj as usize] {
+                            if Self::list_set_fast(l, i, &val) {
+                                ip += 1;
+                                continue;
+                            }
+                        }
+                    }
+                    let o = self.gslots[obj as usize].clone();
+                    let i = self.gslots[ix as usize].clone();
+                    self.set_index(&o, &i, val)?;
+                    ip += 1;
+                }
+                Instr::SetItemGGConst(obj, ix, ci) => {
+                    let val = &code.consts[ci as usize];
+                    if let Value::Int(i) = self.gslots[ix as usize] {
+                        if let Value::List(l) = &self.gslots[obj as usize] {
+                            if Self::list_set_fast(l, i, val) {
+                                ip += 1;
+                                continue;
+                            }
+                        }
+                    }
+                    let o = self.gslots[obj as usize].clone();
+                    let i = self.gslots[ix as usize].clone();
+                    self.set_index(&o, &i, val.clone())?;
+                    ip += 1;
+                }
+                Instr::ListMulAddGG(dst, ix, sc, src) => {
+                    let mut done = false;
+                    if let (Value::Int(jv), Value::Int(aik)) = (&self.gslots[ix as usize], &self.gslots[sc as usize]) {
+                        let j = *jv;
+                        let aik = *aik;
+                        if let (Value::List(dl), Value::List(sl)) = (&self.gslots[dst as usize], &self.gslots[src as usize]) {
+                            if !Rc::ptr_eq(dl, sl) {
+                                let mut db = dl.borrow_mut();
+                                let sb = sl.borrow();
+                                let len = db.len() as i64;
+                                let jj = if j < 0 { j + len } else { j };
+                                let slen = sb.len() as i64;
+                                let sj = if j < 0 { j + slen } else { j };
+                                if jj >= 0 && jj < len && sj >= 0 && sj < slen {
+                                    if let (ListData::Values(dv), ListData::Values(sv)) = (&mut *db, &*sb) {
+                                        if let (Value::Int(cur), Value::Int(bv)) = (&dv[jj as usize], &sv[sj as usize]) {
+                                            if let Some(prod) = aik.checked_mul(*bv) {
+                                                if let Some(res) = cur.checked_add(prod) {
+                                                    dv[jj as usize] = Value::Int(res);
+                                                    done = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if !done {
+                        let cur = {
+                            let o = self.gslots[dst as usize].clone();
+                            let i = self.gslots[ix as usize].clone();
+                            self.get_index(&o, &i)?
+                        };
+                        let a = self.gslots[sc as usize].clone();
+                        let item = {
+                            let o = self.gslots[src as usize].clone();
+                            let i = self.gslots[ix as usize].clone();
+                            self.get_index(&o, &i)?
+                        };
+                        let prod = self.vm_bin(BinOp::Mul, a, item)?;
+                        let sum = self.vm_bin(BinOp::Add, cur, prod)?;
+                        let o = self.gslots[dst as usize].clone();
+                        let i = self.gslots[ix as usize].clone();
+                        self.set_index(&o, &i, sum)?;
+                    }
+                    ip += 1;
+                }
                 Instr::BuildList(n) => {
                     let count = n as usize;
                     let start = self.vstack.len() - count;
                     let items = self.vstack.split_off(start);
                     self.vstack.push(list_val(items));
+                    ip += 1;
+                }
+                Instr::BuildIntListComp(ci) => {
+                    let v = crate::intvm::run_int_comp(self, &code.int_comps[ci as usize])?;
+                    self.vstack.push(v);
                     ip += 1;
                 }
                 Instr::BuildTuple(n) => {
@@ -1510,7 +1928,7 @@ impl Interpreter {
                                 IterState::ListRef { list, idx } => {
                                     let lb = list.borrow();
                                     if *idx < lb.len() {
-                                        let v = lb[*idx].clone();
+                                        let v = lb.get(*idx);
                                         drop(lb);
                                         *idx += 1;
                                         Some(v)
@@ -1562,7 +1980,7 @@ impl Interpreter {
                                 IterState::ListRef { list, idx } => {
                                     let lb = list.borrow();
                                     if *idx < lb.len() {
-                                        let v = lb[*idx].clone();
+                                        let v = lb.get(*idx);
                                         drop(lb);
                                         *idx += 1;
                                         Some(v)
@@ -1618,7 +2036,7 @@ impl Interpreter {
                                 IterState::ListRef { list, idx } => {
                                     let lb = list.borrow();
                                     if *idx < lb.len() {
-                                        let v = lb[*idx].clone();
+                                        let v = lb.get(*idx);
                                         drop(lb);
                                         *idx += 1;
                                         Some(v)
@@ -1670,7 +2088,7 @@ impl Interpreter {
                                 IterState::ListRef { list, idx } => {
                                     let lb = list.borrow();
                                     if *idx < lb.len() {
-                                        let v = lb[*idx].clone();
+                                        let v = lb.get(*idx);
                                         drop(lb);
                                         *idx += 1;
                                         Some(v)
@@ -1706,6 +2124,8 @@ impl Interpreter {
                         n_locals: d.code.n_locals,
                         is_fast: true,
                         simple_params: d.params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none()),
+                        is_generator: d.is_generator,
+                        is_async: d.is_async,
                         code: Some(d.code.clone()),
                         int_fn: d.int_code.clone(),
                     });
@@ -1792,6 +2212,34 @@ impl Interpreter {
                         continue;
                     }
                     return Ok(Flow::Return(v));
+                }
+                Instr::Yield => {
+                    let v = self.vstack.pop().unwrap();
+                    if let Some(ctx) = &gen_ctx {
+                        let mut g = ctx.borrow_mut();
+                        g.ip = ip + 1;
+                        g.locals = self.frames.pop().unwrap_or_default();
+                        let base = g.stack_base;
+                        if self.vstack.len() > base {
+                            g.operands = self.vstack.split_off(base);
+                        } else {
+                            g.operands.clear();
+                        }
+                        return Ok(Flow::Yield(v));
+                    }
+                    return self.err("ErreurRuntime", "rendement hors d'une fonction génératrice");
+                }
+                Instr::Await => {
+                    let v = self.vstack.pop().unwrap();
+                    let out = match &v {
+                        Value::Generator(g) => {
+                            let g = g.clone();
+                            self.drive_coroutine(&g)?
+                        }
+                        other => return self.err("ErreurType", format!("attendre attend une coroutine, pas « {} »", other.type_name())),
+                    };
+                    self.vstack.push(out);
+                    ip += 1;
                 }
                 }
             }
