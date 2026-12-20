@@ -2,7 +2,7 @@
 """Page Téléchargements."""
 from site_core import (
     SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, DL_SETUP, DL_EXE, DL_SUMS,
-    SHA_SETUP, SHA_EXE, SIZE_SETUP, SIZE_EXE, code_block, callout, table, icon, e, layout,
+    SHA_SETUP, SHA_EXE, SIZE_SETUP, SIZE_EXE, SIZE_SETUP_COURT, SIZE_EXE_COURT, code_block, callout, table, icon, e, layout,
     page_hero, shared_tabs, tab_panel, write,
 )
 from search_index import add
@@ -58,7 +58,7 @@ def build_download():
   <div class="checksum mt-3"><span class="small muted">SHA-256</span><code>{SHA_EXE}</code><button class="copy-btn" type="button" data-copy="{SHA_EXE}" aria-label="Copier l'empreinte SHA-256 de frython.exe">{icon('copy', 13)} Copier</button></div>
 </div>"""
 
-    ps_hash_cmd = "Get-FileHash .\\frython.exe -Algorithm SHA256\nGet-FileHash .\\Frython-Setup-2.2.1.exe -Algorithm SHA256"
+    ps_hash_cmd = f"Get-FileHash .\\frython.exe -Algorithm SHA256\nGet-FileHash .\\Frython-Setup-{VERSION}.exe -Algorithm SHA256"
     integrity = f"""<div class="dl-card">
   <span class="badge badge-muted">Intégrité</span>
   <h3>Vérifier avant d'exécuter</h3>
@@ -128,13 +128,13 @@ def build_download():
     file_rows = [
         [
             f"<code>Frython-Setup-{VERSION}.exe</code>",
-            '3,04 Mo<br><span class="small muted">3 042 541 octets</span>',
+            f'{SIZE_SETUP_COURT}<br><span class="small muted">{SIZE_SETUP.split("(")[1].rstrip(")")}</span>',
             f'<span class="small"><code>{SHA_SETUP}</code></span>',
             f'<a class="btn btn-ghost btn-xs" href="{DL_SETUP}" download>Télécharger</a>',
         ],
         [
             "<code>frython.exe</code>",
-            '0,93 Mo<br><span class="small muted">930 816 octets</span>',
+            f'{SIZE_EXE_COURT}<br><span class="small muted">{SIZE_EXE.split("(")[1].rstrip(")")}</span>',
             f'<span class="small"><code>{SHA_EXE}</code></span>',
             f'<a class="btn btn-ghost btn-xs" href="{DL_EXE}" download>Télécharger</a>',
         ],
@@ -154,8 +154,8 @@ def build_download():
     )
 
     body = page_hero(
-        f"Télécharger Frython {VERSION}",
-        "Installateur Windows vérifié par SHA-256 ou binaire autonome de 0,93 Mo. Python n'est pas nécessaire à l'exécution. Licence MIT.",
+        f"Télécharger Frython™ {VERSION}",
+        f"Installateur Windows vérifié par SHA-256 ou binaire autonome de {SIZE_EXE_COURT}. Python n'est pas nécessaire à l'exécution. Licence MIT.",
         [("Accueil", ""), ("Téléchargements", None)],
         meta_html=(
             f'<span class="badge badge-success">Stable {VERSION}</span>'
@@ -181,7 +181,7 @@ def build_download():
 
   <section class="dl-section" id="versions">
     <h2>Versions et intégrité</h2>
-    <p class="lead">Canal stable actuel : Frython {VERSION}. Aucune branche LTS ni canal Nightly n'est publié à ce jour ; nous ne présentons pas de versions fictives.</p>
+    <p class="lead">Canal stable actuel : Frython™ {VERSION}. Aucune branche LTS ni canal Nightly n'est publié à ce jour ; nous ne présentons pas de versions fictives.</p>
     {table(["Canal", "Version", "Date", "Statut", "Remarque"], version_rows)}
     <h3 class="mt-4">Fichiers de la version {VERSION}</h3>
     {table(["Fichier", "Taille", "SHA-256", "Lien"], file_rows)}
@@ -236,14 +236,14 @@ def build_download():
         ],
     }
     page = layout(
-        title=f"Télécharger Frython {VERSION} — installateur Windows et frython.exe autonome",
-        desc=f"Téléchargez Frython {VERSION} : installateur Windows Frython-Setup-{VERSION}.exe (3,04 Mo, sans droits administrateur) ou frython.exe autonome (0,93 Mo). Empreintes SHA-256, guide de mise à jour et de désinstallation.",
+        title=f"Télécharger Frython™ {VERSION} — installateur Windows et frython.exe autonome",
+        desc=f"Téléchargez Frython™ {VERSION} : installateur Windows Frython-Setup-{VERSION}.exe ({SIZE_SETUP_COURT}, sans droits administrateur) ou frython.exe autonome ({SIZE_EXE_COURT}). Empreintes SHA-256, guide de mise à jour et de désinstallation.",
         path="download/", rel="../", active="download", body=body, jsonld=jsonld,
     )
     write("download/index.html", page)
 
     add("download", "Téléchargements", f"Télécharger Frython {VERSION}", "Installateur Windows, exécutable portable, empreintes SHA-256, compilation macOS/Linux, gestionnaires de paquets et guide de désinstallation.", "download/", body="télécharger download installer windows exe autonome sha256 sha-256 releases", tags="télécharger download installation")
-    add("download", "Téléchargements · Windows", "Installateur Windows et exécutable portable", "Frython-Setup-2.2.1.exe (3,04 Mo) sans droits administrateur et frython.exe (0,93 Mo) avec empreintes SHA-256.", "download/#versions", body="windows installateur setup exe portable frython.exe sha256")
+    add("download", "Téléchargements · Windows", "Installateur Windows et exécutable portable", f"Frython-Setup-{VERSION}.exe sans droits administrateur et frython.exe autonome avec empreintes SHA-256.", "download/#versions", body="windows installateur setup exe portable frython.exe sha256")
     add("download", "Téléchargements · Gestionnaires", "Gestionnaires de paquets : curl, Homebrew, Winget, Scoop, APT, Docker", "Disponibilité réelle des canaux de distribution : curl direct disponible, Homebrew/Winget/Scoop/APT/Docker pas encore publiés.", "download/#gestionnaires", body="curl homebrew winget scoop apt docker paquets gestionnaires")
     add("download", "Téléchargements · Versions", f"Versions et intégrité : stable {VERSION}, SHA-256, PGP", "Tableau des canaux stable, LTS et nightly ; fichiers, tailles, empreintes SHA-256 et statut des signatures PGP.", "download/#versions", body="versions stables lts nightly sha256 sha-256 pgp intégrité")
     add("download", "Téléchargements · Désinstallation", "Mettre à jour ou désinstaller Frython", "Guide de mise à jour de l'installateur, du portable et des sources ; désinstallation propre de Frython et des paquets .fy.", "download/#desinstallation", body="mettre à jour mise à jour désinstaller uninstall dépannage")
