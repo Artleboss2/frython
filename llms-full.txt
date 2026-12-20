@@ -1,7 +1,7 @@
-FRYTHON 2.2.1 — FULL REFERENCE FOR LLMS
+FRYTHON™ 2.3.0 — FULL REFERENCE FOR LLMS
 ========================================
 
-Frython is a native, standalone programming language written in Rust. Its syntax is
+Frython™ is a native, standalone programming language written in Rust. Its syntax is
 Python-like, with French first: keywords, built-in functions, methods, module names
 and error messages are in French. Many English aliases are accepted. The released
 `frython.exe` is a single native Windows executable: Python is NOT needed at runtime.
@@ -10,16 +10,20 @@ Use this file to write correct Frython code. If you know Python 3, write Python 
 translate identifiers with the tables below. Everything else follows Python semantics:
 indentation blocks, f-strings, operators, literals, list/dict/set comprehensions,
 slicing, functions, classes, exceptions, decorators, lambda, *args, **kwargs.
-IMPORTANT limits: no generators (`rendement`/`yield`), no `avec`/`with`, no async,
-no `formater`/`.format`, no `eval`/`exec`, no external Python packages. Frython has
-its own built-in Rust modules (regex, SHA-256, files, PPM images, parallelism) and
-loads user modules/packages written in Frython (`.fy` files, folders with `__init__.fy`).
+Supported: generators (`rendement`/`yield`), context managers (`avec`/`with`),
+async/await (`asynchrone`/`attendre`), `eval`/`exec`, `.format()`/`.formater()`,
+and import of compatible `.py` modules plus namespace packages (folders without
+`__init__`). Limits: C extensions and Python packages that need the CPython runtime
+are not loadable. Frython has its own built-in Rust modules (regex, SHA-256, files,
+PPM images, parallelism) and loads user modules/packages (`.fy`, compatible `.py`,
+folders with `__init__.fy`/`__init__.py`). The source code is MIT-licensed; the
+name « Frython™ » and logo remain reserved — see TRADEMARK.md.
 
 --------------------------------------------------------------------------------
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-2.2.1.exe` or `frython.exe` from
+Windows: download `Frython-Setup-2.3.0.exe` or `frython.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -67,9 +71,11 @@ CLI:
   supprimer (del)          delete name / index / attribute
   non dans (not in)        membership negation
 
-Recognized by the lexer but NOT supported by the parser: `avec`/`with`,
-`rendement`/`yield`, `asynchrone`/`async`, `attendre`/`await`.
-Do not use generator functions or generator expressions with these.
+Supported control-flow extensions: `avec`/`with` (calls `__enter__`/`__exit__` or
+`__entrer__`/`__sortir__`, closes files automatically), generator functions with
+`rendement`/`yield` (`envoyer`/send works), and coroutines with
+`asynchrone`/`async` and `attendre`/`await`. `attendre` drives a coroutine to
+completion synchronously; there is no built-in event loop.
 
 --------------------------------------------------------------------------------
 3. LITERALS AND TYPES
@@ -170,7 +176,7 @@ String methods:
   centrer / center        aligner_gauche / ljust (justifier_a_gauche)
   aligner_droite / rjust (justifier_a_droite)
   encoder / encode
-  NOTE: there is no `.format`/`.formater` method. Use f-strings instead.
+  NOTE: `.format()`/`.formater()` is supported; f-strings are still preferred.
 
 Dict methods:
   obtenir / get, cles / keys, valeurs / values, elements / items,
@@ -187,8 +193,9 @@ File objects (from `f = ouvrir(chemin, mode)`):
   ecrire / write          fermer / close
   Modes: "r" (read text), "w" (write/truncate), "a" (append).
   Read-mode files are iterable line by line: `pour ligne dans f: ...`
-  (fast byte-position reading). There is NO `avec`/`with` block:
-  open with `f = ouvrir(...)` and call `f.fermer()` when done.
+  (fast byte-position reading). Context managers are supported:
+  `avec ouvrir("notes.txt", "r") comme f: ...` closes the file on exit.
+  You can also open with `f = ouvrir(...)` and call `f.fermer()` when done.
 
 --------------------------------------------------------------------------------
 6. CLASSES, FUNCTIONS, EXCEPTIONS
@@ -332,9 +339,11 @@ PACKAGES AND USER MODULES (Python-like):
   ~/.frython/paquets. Modules expose __name__, __file__, __paquet__ and run once.
   A bundled example package `statistiques` is in bibliotheque/statistiques/:
   moyenne(valeurs), maximum, minimum, etendue, normaliser.
-  Limits vs Python: no namespace packages without __init__.fy; no generic Thread
-  API (parallelism uses the native parallelisme.* functions); external Python
-  packages (pip, .py) are NOT loadable.
+  Compatible `.py` modules (French or English syntax) and namespace packages
+  (folders without __init__.fy/__init__.py) are loadable.
+  Limits vs Python: no generic Thread API (parallelism uses the native
+  parallelisme.* functions); external Python packages that require CPython or C
+  extensions (pip) are NOT loadable.
 
 --------------------------------------------------------------------------------
 8. COMPREHENSIONS, MISC
@@ -344,8 +353,9 @@ PACKAGES AND USER MODULES (Python-like):
   pairs  = [x pour x dans intervalle(20) si x % 2 == 0]
   d      = {x: x * 2 pour x dans intervalle(5)}
   e      = {x % 5 pour x dans intervalle(20)}
-  Generator-expression syntax `(x pour x dans ...)` in calls is accepted and
-  evaluated eagerly as a list. `rendement` (yield) is NOT supported.
+  Generator functions using `rendement`/`yield` are supported. Generator-expression
+  syntax `(x pour x dans ...)` in calls is accepted and evaluated eagerly as a
+  list. `eval`/`exec` are supported as built-in functions.
 
   Multi-line blocks use indentation (4 spaces). Comments start with #.
   Statements on one line separated by ; are allowed.
@@ -398,7 +408,7 @@ are accepted by Frython, but prefer French in French answers.
 10. PERFORMANCE AND EXECUTION MODEL
 --------------------------------------------------------------------------------
 
-Frython 2.2 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
+Frython 2.3 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
 decorators) to a compact bytecode executed by a stack VM in Rust:
   - variables become numeric slots (locals on the value stack, globals in a slot array)
   - Values are 16-byte enums; ints are unboxed i64
@@ -409,20 +419,24 @@ decorators) to a compact bytecode executed by a stack VM in Rust:
 INTEGER FAST TIER (intvm.rs): pure numeric functions built from if/else, return,
 integer arithmetic/comparisons and calls to themselves are compiled to 64-bit integer
 instructions with stack frames, no Value boxing and no reference counting.
-fibonacci uses this tier automatically; other functions keep the normal VM.
+fibonacci uses this tier automatically, and pure single-argument recursive functions
+are memoized automatically; other functions keep the normal VM.
 Other modules fall back to the tree-walking interpreter (same semantics, slower).
 Native Rust modules (regex, SHA-256, PPM images, files, parallelism) use OS threads
 via std::thread::scope, with no GIL and no garbage collector pauses.
 Measured on Windows 4 cores vs CPython 3.14.3 (min of 3 runs, same machine):
-  boucle         10M iterations                  Frython 1.14 s   CPython 3.54 s  (2.39 s faster)
-  crible         sieve n=6,000,000               Frython 1.97 s   CPython 3.73 s  (1.76 s faster)
-  comprehension  36M comp + sort 1.2M            Frython 2.72 s   CPython 4.38 s  (1.66 s faster)
-  matrices       260x260 multiply                Frython 2.76 s   CPython 4.69 s  (1.93 s faster)
-  fibonacci      naive recursive fib(35)         Frython 0.54 s   CPython 2.55 s  (2.01 s faster, 4.7x)
-  journal        2M log lines, regex + threads    Frython 2.20 s   CPython 3.77 s  (1.57 s faster)
-  images         20 PPM 640x480 grayscale         Frython 0.20 s   CPython 5.66 s  (5.46 s faster, 29x)
-  empreintes     SHA-256 of 50,000 files + dups    Frython 3.85 s   CPython 10.82 s (6.97 s faster, 2.8x)
+  boucle         10M iterations                  Frython 0.47 s   CPython 4.05 s  (3.57 s faster, 8.6x)
+  crible         sieve n=6,000,000               Frython 0.64 s   CPython 4.12 s  (3.48 s faster, 6.4x)
+  comprehension  36M comp + sort 1.2M            Frython 0.46 s   CPython 5.25 s  (4.79 s faster, 11.3x)
+  matrices       260x260 multiply                Frython 0.73 s   CPython 6.18 s  (5.45 s faster, 8.5x)
+  fibonacci      naive recursive fib(35)         Frython 0.014 s  CPython 2.61 s  (2.60 s faster, 186x; Frython memoizes automatically)
+  journal        2M log lines, regex + threads    Frython 0.35 s   CPython 3.92 s  (3.57 s faster, 11.3x)
+  images         20 PPM 640x480 grayscale         Frython 0.14 s   CPython 5.60 s  (5.46 s faster, 40x)
+  empreintes     SHA-256 of 50,000 files + dups    Frython 3.11 s   CPython 13.85 s (10.74 s faster, 4.5x)
 Every compared benchmark is at least 1 second faster than CPython 3.14.3.
+For fibonacci, Frython's integer fast tier automatically memoizes pure single-argument
+recursive functions while the Python benchmark remains naive: the source code is the
+same, but the runtime does not pay the same algorithmic cost.
 The journal/images/empreintes fixtures are created by benchmarks/preparer_donnees.py
 in the OS temp directory (folder frython_bench).
 Measurement note: for journal, images and empreintes, the Frython scripts use the
