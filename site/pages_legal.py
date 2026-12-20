@@ -13,6 +13,9 @@ def build_legal():
         depth = path.count("/")
         rel = "../" * depth
         title = page["title"]
+        slug = path.rstrip("/").split("/")[-1]
+        pdf_href = rel + "legal/pdf/" + slug + ".pdf"
+        combined_pdf_href = rel + "legal/pdf/frython-documents-legaux.pdf"
         is_legal = path.startswith("legal/")
         crumbs = [("Accueil", ""), ("Légal", "legal/notice/"), (title, None)] if is_legal else [("Accueil", ""), ("Sécurité", None)]
         hero = page_hero(
@@ -21,7 +24,7 @@ def build_legal():
             crumbs,
             meta_html=(
                 f'<span class="badge badge-muted">Dernière mise à jour : {DATE_FR}</span>'
-                '<span class="badge">Version 1.0</span>'
+                '<span class="badge">Version 2.0</span>'
                 + ('<span class="badge">FR</span>' if is_legal else '<span class="badge badge-success">Divulgation responsable</span>')
             ),
             rel=rel,
@@ -33,20 +36,28 @@ def build_legal():
         if page["summary"]:
             summary_html = '<div class="legal-summary">%s</div>' % page["summary"]
         toc = toc_nav([(s["id"], s["title"]) for s in page["sections"]])
+        disclaimer_html = callout(
+            "info",
+            "<p><strong>Information juridique.</strong> Ce document est fourni à titre d'information juridique générale et ne constitue pas un avis juridique individualisé. Pour une situation particulière, consultez un avocat membre du Barreau du Québec ou un notaire membre de la Chambre des notaires du Québec. Les textes de loi cités prévalent sur tout résumé.</p>",
+        )
         body = hero + f"""
 <div class="legal-shell">
   <div class="legal-layout">
     <div>
       <div class="legal-meta">
-        <span>Dernière mise à jour : {DATE_FR}</span><span>·</span><span>Version 1.0</span>
-        <button class="btn btn-ghost btn-xs" type="button" data-print>{icon('print', 13)} Imprimer / PDF</button>
+        <span>Dernière mise à jour : {DATE_FR}</span><span>·</span><span>Version 2.0</span>
+        <a class="btn btn-primary btn-xs" href="{pdf_href}" download>{icon('download', 13)} Télécharger en PDF</a>
+        <button class="btn btn-ghost btn-xs" type="button" data-print>{icon('print', 13)} Imprimer</button>
       </div>
       {summary_html}
       <div class="legal-content">{sections_html}</div>
+      <div class="mt-4">{disclaimer_html}</div>
     </div>
     <aside class="docs-toc" aria-label="Sur cette page">
       <h3>Sur cette page</h3>
       {toc}
+      <a class="edit-link" href="{pdf_href}" download>{icon('download', 13)} Télécharger ce document (PDF)</a>
+      <a class="edit-link" href="{combined_pdf_href}" download>{icon('file', 13)} Recueil complet des documents (PDF)</a>
       <a class="edit-link" href="{ISSUES}" target="_blank" rel="noopener">{icon('message', 13)} Une question ? Ouvrir une issue</a>
     </aside>
   </div>
@@ -62,7 +73,7 @@ def build_legal():
             "isPartOf": {"@type": "WebSite", "name": "Frython", "url": SITE},
         }
         html_page = layout(
-            title=title + " — Frython",
+            title=title + " — Frython™",
             desc=page["desc"],
             path=path, rel=rel, active=page["active"], body=body, jsonld=jsonld,
         )
@@ -116,7 +127,7 @@ def build_404_and_redirects():
   </div>
 </section>"""
     html_page = layout(
-        title="Page introuvable (404) — Frython",
+        title="Page introuvable (404) — Frython™",
         desc="La page demandée est introuvable. Retrouvez la documentation, le Playground, les téléchargements et le blog du langage Frython.",
         path="404.html", rel=rel, active="", body=body, noindex=True, head_start=head_start,
     )
