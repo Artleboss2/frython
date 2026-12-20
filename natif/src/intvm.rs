@@ -37,8 +37,7 @@ pub struct IntCode {
     pub instrs: Vec<IntInstr>,
 }
 
-struct Builder<'a> {
-    name: &'a str,
+struct Builder {
     self_slot: usize,
     n_params: usize,
     instrs: Vec<IntInstr>,
@@ -70,7 +69,7 @@ fn block_always_returns(stmts: &[Stmt]) -> bool {
     false
 }
 
-impl<'a> Builder<'a> {
+impl Builder {
     fn const_int(e: &Expr) -> Option<i64> {
         match e {
             Expr::Int(n) => Some(*n),
@@ -114,7 +113,7 @@ impl<'a> Builder<'a> {
             }
             Expr::Call { func, args } => {
                 let Expr::Global(g) = func.as_ref() else { return false };
-                if *g != self.self_slot || args.len() > 8 {
+                if *g != self.self_slot || args.len() != self.n_params || args.len() > 8 {
                     return false;
                 }
                 if args.iter().any(|a| !matches!(a, crate::ast::Arg::Pos(_))) {
@@ -246,7 +245,7 @@ pub fn compile_int_function(name: &str, params: &[Param], body: &[Stmt], self_sl
     if !block_always_returns(body) {
         return None;
     }
-    let mut b = Builder { name, self_slot, n_params: params.len(), instrs: Vec::new() };
+    let mut b = Builder { self_slot, n_params: params.len(), instrs: Vec::new() };
     if !b.compile_block(body) {
         return None;
     }
@@ -302,6 +301,12 @@ fn int_bin(interp: &Interpreter, op: BinOp, a: i64, b: i64) -> Result<i64, Value
 
 /// Exécute une fonction compilée en palier entier.
 pub fn run(interp: &mut Interpreter, code: &IntCode, args: &[i64]) -> Result<i64, Value> {
+    if args.len() != code.n_params {
+        return Err(interp.make_exc(
+            "ErreurType",
+            format!("la fonction « {} » attend {} argument(s), {} reçu(s)", code.name, code.n_params, args.len()),
+        ));
+    }
     let mut locals: Vec<i64> = Vec::with_capacity(64);
     locals.extend_from_slice(args);
     let mut stack: Vec<i64> = Vec::with_capacity(64);
@@ -376,6 +381,7 @@ pub fn run(interp: &mut Interpreter, code: &IntCode, args: &[i64]) -> Result<i64
             }
             IntInstr::CallSelf(argc) => {
                 let argc = argc as usize;
+                debug_assert_eq!(argc, code.n_params);
                 if frames.len() + interp.call_stack.len() >= interp.recursion_limit {
                     return Err(interp.make_exc("ErreurRecursion", "profondeur maximale d'appels dépassée"));
                 }
