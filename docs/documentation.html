@@ -22,8 +22,8 @@
   "@type": "TechArticle",
   "headline": "Documentation Frython 2.2 — langage de programmation français",
   "inLanguage": "fr",
-  "version": "2.2.0",
-  "about": { "@type": "SoftwareApplication", "name": "Frython", "softwareVersion": "2.2.0", "applicationCategory": "DeveloperApplication" },
+  "version": "2.2.1",
+  "about": { "@type": "SoftwareApplication", "name": "Frython", "softwareVersion": "2.2.1", "applicationCategory": "DeveloperApplication" },
   "description": "Documentation Frython 2.2 : syntaxe française, CLI, modules natifs (regex, empreintes, fichiers, image, parallélisme), paquets .fy, travaux lourds et benchmarks face à CPython 3.14.3.",
   "url": "https://artleboss2.github.io/frython/documentation.html",
   "author": { "@type": "Organization", "name": "La Communauté Frython" }
@@ -96,7 +96,7 @@ si longueur(prenom) &gt; 3:
     <table>
       <thead><tr><th>Module (alias)</th><th>Fonctions principales</th></tr></thead>
       <tbody>
-        <tr><td><code>regex</code> (<code>re</code>, <code>expressions</code>)</td><td><code>compiler</code>, <code>chercher</code>, <code>correspond</code>, <code>trouver_tous</code>, <code>remplacer</code>, <code>diviser</code> ; groupes <code>(…)</code>/<code>(?:…)</code>, classes <code>[a-z]</code>, <code>\d \w \s \b</code>, ancres <code>^ $</code>, quantificateurs <code>* + ? {m,n}</code>, alternatives <code>|</code>. Méthodes regex : <code>.chercher()</code>, <code>.trouver_tous()</code>, <code>.remplacer()</code>, <code>.diviser()</code>, <code>.motif</code>, <code>.groupes</code>.</td></tr>
+        <tr><td><code>regex</code> (<code>re</code>, <code>expressions</code>)</td><td><code>compiler</code>, <code>chercher</code>, <code>correspond</code>, <code>trouver_tous</code>, <code>remplacer</code>, <code>diviser</code> ; groupes <code>(…)</code>/<code>(?:…)</code>, classes <code>[a-z]</code>, <code>\d \w \s \b</code>, ancres <code>^ $</code>, quantificateurs <code>* + ? {m,n}</code>, alternatives <code>|</code>. Méthodes regex : <code>.chercher()</code>, <code>.correspond()</code>, <code>.trouver_tous()</code>, <code>.remplacer()</code>, <code>.diviser()</code> ; propriétés <code>.motif</code> (chaîne) et <code>.groupes</code> (nombre de groupes). Moteur UTF-8 (chemin rapide ASCII).</td></tr>
         <tr><td><code>empreintes</code> (<code>hashlib</code>, <code>sha</code>, <code>crypto</code>)</td><td><code>sha256(texte)</code> (64 caractères hexadécimaux) ; <code>sha256_fichier(chemin)</code> en flux. Implémentation SHA-256 native FIPS 180-4.</td></tr>
         <tr><td><code>fichiers</code> (<code>os</code>, <code>fs</code>)</td><td><code>parcourir</code>, <code>lister</code>, <code>existe</code>, <code>taille</code>, <code>nom</code>, <code>extension</code>, <code>lire_texte</code>, <code>ecrire_texte</code>, <code>creer_dossier</code>, <code>effacer</code>, <code>joindre</code>, <code>dossier_parent</code>, <code>dossier_temporaire</code>.</td></tr>
         <tr><td><code>image</code> (<code>images</code>)</td><td><code>charger</code>, <code>enregistrer</code> (PPM P3/P6), <code>largeur</code>, <code>hauteur</code>, <code>niveaux_gris</code>, <code>flou</code> (boîte 3×3), <code>contours</code> (Sobel), <code>appliquer</code> ; méthodes <code>.gris()</code>, <code>.flou()</code>, <code>.contours()</code>, <code>.enregistrer()</code>.</td></tr>
@@ -126,7 +126,8 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7), paquets.mesoutils.maths
       <li><code>frython --ajouter-paquet .\mon_paquet</code> installe un dossier avec <code>__init__.fy</code> ou un fichier <code>.fy</code> ; <code>frython --paquets</code> liste ; <code>frython --retirer-paquet nom</code> retire.</li>
       <li>Chaque module s'exécute une fois puis est mis en cache ; il expose <code>__name__</code>, <code>__file__</code>, <code>__paquet__</code>.</li>
       <li>Paquet d'exemple livré dans <code>bibliotheque/statistiques/</code> : <code>moyenne</code>, <code>maximum</code>, <code>minimum</code>, <code>etendue</code>, <code>normaliser</code>.</li>
-      <li>Les paquets Python externes (pip, <code>.py</code>) ne sont pas chargeables.</li>
+      <li><code>de paquet importer sous_module</code> charge automatiquement le sous-module s'il n'est pas déjà importé par <code>__init__.fy</code>.</li>
+      <li><strong>Limites</strong> : paquets Python externes (pip, <code>.py</code>) non chargeables, packages namespace sans <code>__init__.fy</code> non pris en charge, pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>).</li>
     </ul>
 <pre><code>importer statistiques
 afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
@@ -140,7 +141,7 @@ pour ligne dans f:
     si "404" dans ligne:
         afficher(ligne)
 f.fermer()</code></pre>
-    <p>Un fichier ouvert en lecture est itérable ligne par ligne, avec une lecture rapide par position en octets. Méthodes : <code>lire</code>, <code>lire_ligne</code>, <code>lignes</code>, <code>ecrire</code>, <code>fermer</code>. Il n'y a pas de bloc <code>avec</code>/<code>with</code>.</p>
+    <p>Un fichier ouvert en lecture est itérable ligne par ligne, avec une lecture rapide par position en octets. Méthodes : <code>lire</code>, <code>lire_ligne</code>, <code>lire_lignes</code> (<code>lignes</code>, <code>lines</code>), <code>ecrire</code>, <code>fermer</code>. Il n'y a pas de bloc <code>avec</code>/<code>with</code>.</p>
   </section>
 
   <section>
@@ -193,6 +194,7 @@ afficher(longueur(empreintes), doublons)</code></pre>
       </tbody>
     </table>
     <p class="note">Les données des gros travaux sont générées par <code>python benchmarks/preparer_donnees.py</code> dans le dossier temporaire. Chaque benchmark comparé est plus rapide d'au moins 1 seconde.</p>
+    <p><strong>Note de mesure :</strong> pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython utilisent les modules natifs Rust et leurs threads, alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. La comparaison porte sur des programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.</p>
   </section>
 
   <section>
@@ -200,13 +202,13 @@ afficher(longueur(empreintes), doublons)</code></pre>
     <ul>
       <li><a href="documentation.md">documentation.md</a> — référence complète (tous les mots-clés, fonctions, méthodes, erreurs, architecture, FAQ).</li>
       <li><a href="llms.txt">llms.txt</a> et <a href="llms-full.txt">llms-full.txt</a> — versions texte pour les IA et les robots.</li>
-      <li><a href="telecharger.html">Télécharger Frython 2.2.0</a> — installateur Windows personnalisé, <code>frython.exe</code>, SHA-256.</li>
+      <li><a href="telecharger.html">Télécharger Frython 2.2.1</a> — installateur Windows personnalisé, <code>frython.exe</code>, SHA-256.</li>
       <li><a href="https://github.com/Artleboss2/frython/tree/main/examples">examples/</a> — programmes d'exemple ; <a href="https://github.com/Artleboss2/frython/tree/main/benchmarks">benchmarks/</a> — scripts comparés.</li>
     </ul>
   </section>
 </main>
 <footer>
-  <p>Frython 2.2.0 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="index.html">Accueil</a> · <a href="telecharger.html">Télécharger</a></p>
+  <p>Frython 2.2.1 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="index.html">Accueil</a> · <a href="telecharger.html">Télécharger</a></p>
 </footer>
 </body>
 </html>
