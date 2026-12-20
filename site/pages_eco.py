@@ -17,7 +17,7 @@ PACKAGES = [
     {
         "id": "statistiques",
         "name": "statistiques",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · paquet officiel",
         "icon": "st",
         "category": "data",
@@ -44,7 +44,7 @@ PACKAGES = [
     {
         "id": "regex",
         "name": "regex",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · module natif",
         "icon": "re",
         "category": "data cli",
@@ -71,7 +71,7 @@ PACKAGES = [
     {
         "id": "empreintes",
         "name": "empreintes",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · module natif",
         "icon": "em",
         "category": "crypto cli",
@@ -98,7 +98,7 @@ PACKAGES = [
     {
         "id": "fichiers",
         "name": "fichiers",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · module natif",
         "icon": "fi",
         "category": "cli data",
@@ -125,7 +125,7 @@ PACKAGES = [
     {
         "id": "image",
         "name": "image",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · module natif",
         "icon": "im",
         "category": "data",
@@ -152,7 +152,7 @@ PACKAGES = [
     {
         "id": "parallelisme",
         "name": "parallelisme",
-        "version": "2.2.1",
+        "version": "2.3.0",
         "badge": "Vérifié · module natif",
         "icon": "pa",
         "category": "cli data",
@@ -243,7 +243,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
       <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
     </div>
     {code_block(cmd_install, "powershell", "PowerShell")}
-    {callout("warning", "<p><strong>Limites.</strong> Pas de packages namespace sans <code>__init__.fy</code>, pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
+    {callout("warning", "<p><strong>Limites.</strong> Les packages namespace et les modules <code>.py</code> compatibles sont pris en charge depuis la 2.3.0. Pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes exigeant CPython ou des extensions C non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
     <div class="two-col mt-3">
       <div class="dl-card">
         <h3>{icon('package', 16)} Publier un paquet</h3>
@@ -266,8 +266,8 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
-        title="Packages Frython — modules natifs, paquet statistiques et registre en préparation",
-        desc="Catalogue officiel Frython 2.2.1 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d'installation, dépendances et historique.",
+        title="Packages Frython™ — modules natifs, paquet statistiques et registre en préparation",
+        desc="Catalogue officiel Frython 2.3.0 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
         extra_head="<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
     )
@@ -319,7 +319,7 @@ cargo build --release
 ./target/release/frython ../tests_natif/test_rapide.fy
 ./target/release/frython ../tests_natif/test_modules.fy"""
 
-    events_callout = callout("info", "<p><strong>Aucun meetup, atelier ou conférence officielle n'est programmé à ce jour.</strong> Le projet vient de publier Frython 2.2.1 et n'a pas encore de communauté événementielle. Pour être informé, suivez les <a href='" + RELEASES + "' target='_blank' rel='noopener'>releases GitHub</a> ou le <a href='../feed.xml'>flux RSS</a> — nous n'annonçons pas d'événements fictifs.</p>")
+    events_callout = callout("info", "<p><strong>Aucun meetup, atelier ou conférence officielle n'est programmé à ce jour.</strong> Le projet vient de publier Frython 2.3.0 et n'a pas encore de communauté événementielle. Pour être informé, suivez les <a href='" + RELEASES + "' target='_blank' rel='noopener'>releases GitHub</a> ou le <a href='../feed.xml'>flux RSS</a> — nous n'annonçons pas d'événements fictifs.</p>")
 
     body = page_hero(
         "Communauté & gouvernance",
@@ -424,7 +424,7 @@ cargo build --release
 </div>"""
 
     page = layout(
-        title="Communauté Frython — canaux, contribution, gouvernance et sponsors",
+        title="Communauté Frython™ — canaux, contribution, gouvernance et sponsors",
         desc="Canaux officiels Frython (GitHub Issues, Discussions, Releases, RSS), parcours de contribution pas à pas, gouvernance, calendrier des jalons et GitHub Sponsors.",
         path="community/", rel="../", active="community", body=body,
     )
@@ -521,7 +521,7 @@ def build_blog():
     <div class="section-head">
       <div class="eyebrow">Changelog</div>
       <h2>Notes de version &amp; migration</h2>
-      <p>Chronologie des versions publiées. Pour migrer depuis la 2.2.0, remplacez le binaire ou relancez l'installateur : aucune rupture de syntaxe n'a été introduite en 2.2.1.</p>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 2.2.x, remplacez le binaire ou relancez l'installateur : la 2.3.0 ajoute des fonctionnalités (générateurs, blocs <code>avec</code>, coroutines, <code>eval</code>/<code>exec</code>, <code>.format()</code>, imports <code>.py</code> et packages namespace) sans rupture de syntaxe.</p>
     </div>
     <div class="timeline reveal">{timeline}</div>
   </section>
@@ -540,14 +540,14 @@ def build_blog():
         ],
     }
     page = layout(
-        title="Blog Frython — annonces, ingénierie, tutoriels et changelog",
-        desc="Articles Frython : sortie de la 2.2.1, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.",
+        title="Blog Frython™ — annonces, ingénierie, tutoriels et changelog",
+        desc="Articles Frython : sortie de la 2.3.0, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.",
         path="blog/", rel="../", active="blog", body=body, jsonld=jsonld,
     )
     write("blog/index.html", page)
 
     add("blog", "Blog", "Blog, annonces & changelog Frython", "Article à la une, grille filtrable par catégorie, flux RSS, newsletter à venir et chronologie des versions.", "blog/", body="blog annonces changelog releases ingénierie tutoriel sécurité communauté flux rss newsletter", tags="blog changelog")
-    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.2.1", "Notes de version de Frython 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes", tags="changelog versions")
+    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.3.0", "Notes de version de Frython 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes", tags="changelog versions")
     add("blog", "Blog · RSS", "Flux RSS et lettre mensuelle", "S'abonner au flux RSS 2.0 du blog Frython ; la newsletter n'est pas encore ouverte.", "blog/#newsletter", body="rss flux newsletter lettre mensuelle double opt-in", tags="rss newsletter")
 
     for a in ARTICLES:
@@ -592,7 +592,7 @@ def build_blog():
             "articleSection": a["category_label"],
         }
         page = layout(
-            title=a["title"] + " — Blog Frython",
+            title=a["title"] + " — Blog Frython™",
             desc=a["excerpt"],
             path=a["path"], rel="../../", active="blog", body=article_body,
             jsonld=jsonld_article, og_type="article",
