@@ -4,7 +4,7 @@
 > Mots-clés, fonctions intégrées, méthodes, modules natifs, paquets et erreurs en français.
 > Binaire autonome écrit en Rust — **Python n'est pas nécessaire à l'exécution**.
 
-📄 Version courte pour IA : [`llms.txt`](llms.txt) · 📘 Version complète pour IA : [`llms-full.txt`](llms-full.txt) · 🌐 Site : <https://artleboss2.github.io/frython/> · ⬇️ Téléchargements : <https://github.com/Artleboss2/frython/releases/latest>
+📄 Version courte pour IA : [`llms.txt`](llms.txt) · 📘 Version complète pour IA : [`llms-full.txt`](llms-full.txt) · 🌐 Site : <https://frython.vercel.app/> · ⬇️ Téléchargements : <https://github.com/Artleboss2/frython/releases/latest>
 
 ---
 
