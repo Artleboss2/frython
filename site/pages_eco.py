@@ -1,0 +1,600 @@
+# -*- coding: utf-8 -*-
+"""Pages Packages, Communauté et Blog."""
+import json
+from site_core import (
+    SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
+    e, layout, page_hero, toc_nav, write,
+)
+from contenu_blog import ARTICLES, CATEGORIES, CHANGELOG, FEATURED
+from search_index import add, strip_html, excerpt
+
+REPORT_URL = ISSUES + "/new"
+
+# ---------------------------------------------------------------------------
+# Packages
+# ---------------------------------------------------------------------------
+PACKAGES = [
+    {
+        "id": "statistiques",
+        "name": "statistiques",
+        "version": "2.2.1",
+        "badge": "Vérifié · paquet officiel",
+        "icon": "st",
+        "category": "data",
+        "license": "MIT",
+        "downloads": "Inclus dans Frython",
+        "updated": "20 déc. 2026",
+        "summary": "Fonctions statistiques de base : moyenne, maximum, minimum, étendue et normalisation d'une liste de nombres.",
+        "search": "statistiques moyenne maximum minimum etendue normaliser data paquet officiel statistiques.fy",
+        "status": "Paquet officiel livré avec l'installateur Windows et la bibliothèque (dossier __init__.fy).",
+        "install": "# Déjà livré avec l'installateur (dossier bibliotheque/statistiques)\n# Pour l'installer depuis les sources :\nfrython --ajouter-paquet .\\bibliotheque\\statistiques",
+        "api": "moyenne(valeurs), maximum(valeurs), minimum(valeurs), etendue(valeurs), normaliser(valeurs) — Les fonctions renvoient 0 ou Rien sur une liste vide lorsque c'est pertinent.",
+        "readme": [
+            "Paquet d'exemple fourni avec Frython pour illustrer les modules utilisateur en français.",
+            "Un paquet est un dossier contenant __init__.fy ; il s'importe avec <code>importer statistiques</code>.",
+            "Exemple : <code>afficher(statistiques.moyenne([2, 4, 6]))</code> affiche 4.",
+            "Fonctions : <code>moyenne</code>, <code>maximum</code>, <code>minimum</code>, <code>etendue</code>, <code>normaliser</code>.",
+        ],
+        "deps": "Aucune dépendance externe — paquet .fy autonome (dossier avec __init__.fy).",
+        "history": [
+            "2.2.1 (20 déc. 2026) — livré dans l'installateur Windows et la bibliothèque, sans changement d'API.",
+            "2.2.0 (19 déc. 2026) — ajout du paquet d'exemple statistiques avec le système de paquets .fy.",
+        ],
+    },
+    {
+        "id": "regex",
+        "name": "regex",
+        "version": "2.2.1",
+        "badge": "Vérifié · module natif",
+        "icon": "re",
+        "category": "data cli",
+        "license": "MIT",
+        "downloads": "Intégré (0 Ko à installer)",
+        "updated": "20 déc. 2026",
+        "summary": "Moteur d'expressions régulières natif en Rust : compiler, chercher, correspondre, trouver_tous, remplacer, diviser. UTF-8 et accents pris en charge.",
+        "search": "regex re expressions régulières regex compiler chercher correspond trouver_tous remplacer diviser utf-8 accents data",
+        "status": "Module natif intégré à frython.exe — aucune installation requise.",
+        "install": "importer regex\n\nm = regex.compiler(\"(\\\\d+)-(\\\\d+)\")\nafficher(m.chercher(\"bloc 12-34\"))",
+        "api": "compiler(motif), chercher(motif, texte), correspond(motif, texte), trouver_tous(motif, texte), remplacer(motif, texte, remplacement), diviser(motif, texte). Objets regex : .chercher(), .correspond(), .trouver_tous(), .remplacer(), .diviser(), propriétés .motif et .groupes. Alias : re, expressions.",
+        "readme": [
+            "Syntaxe : littéraux, <code>.</code>, classes <code>[a-z]</code>/<code>[^…]</code>, <code>\\d \\D \\w \\W \\s \\S \\b \\B</code>, ancres <code>^ $</code>, groupes <code>(…)</code> et <code>(?:…)</code> (15 captures max), alternatives <code>|</code>, quantificateurs <code>* + ? {m,n}</code> gourmands ou paresseux.",
+            "Les remplacements acceptent <code>$0</code>, <code>$1</code>, <code>$2</code>… et <code>$$</code> pour un dollar littéral ; les références multi-chiffres comme <code>$10</code> fonctionnent depuis la 2.2.1.",
+            "Depuis la 2.2.1, le texte non ASCII est traité par caractères : <code>regex.chercher(\".\", \"é\")</code> renvoie <code>\"é\"</code>.",
+            "Les groupes nommés de type <code>(?P&lt;nom&gt;…)</code> ne sont pas pris en charge.",
+        ],
+        "deps": "Aucune — module Rust compilé dans le binaire Frython.",
+        "history": [
+            "2.2.1 (20 déc. 2026) — regex UTF-8 (accents, classes, \\b), remplacements $10, propriétés .motif et .groupes.",
+            "2.2.0 (19 déc. 2026) — introduction du moteur regex natif en Rust.",
+        ],
+    },
+    {
+        "id": "empreintes",
+        "name": "empreintes",
+        "version": "2.2.1",
+        "badge": "Vérifié · module natif",
+        "icon": "em",
+        "category": "crypto cli",
+        "license": "MIT",
+        "downloads": "Intégré (0 Ko à installer)",
+        "updated": "20 déc. 2026",
+        "summary": "SHA-256 natif (FIPS 180-4) pour les chaînes et les fichiers lus en flux. Alias : hashlib, sha, crypto.",
+        "search": "empreintes hashlib sha crypto sha256 sha256_fichier hash empreinte fichier flux crypto",
+        "status": "Module natif intégré à frython.exe — aucune installation requise.",
+        "install": "importer empreintes\nafficher(empreintes.sha256(\"abc\"))\n# ba7816bf...20015ad\n\nde empreintes importer sha256_fichier",
+        "api": "sha256(texte) → 64 caractères hexadécimaux ; sha256_fichier(chemin) → SHA-256 d'un fichier lu en flux. Alias du module : hashlib, sha, crypto.",
+        "readme": [
+            "Implémentation SHA-256 native en Rust, conforme FIPS 180-4, sans dépendance externe.",
+            "<code>sha256(texte)</code> renvoie une chaîne hexadécimale minuscule de 64 caractères.",
+            "<code>sha256_fichier(chemin)</code> lit le fichier en flux, adapté aux gros volumes.",
+            "Pour hacher 50 000 fichiers en parallèle, combinez-le avec <code>parallelisme.empreintes_fichiers</code>.",
+        ],
+        "deps": "Aucune — module Rust intégré au binaire Frython.",
+        "history": [
+            "2.2.1 (20 déc. 2026) — version alignée sur Frython 2.2.1.",
+            "2.2.0 (19 déc. 2026) — introduction de empreintes et du hachage en flux.",
+        ],
+    },
+    {
+        "id": "fichiers",
+        "name": "fichiers",
+        "version": "2.2.1",
+        "badge": "Vérifié · module natif",
+        "icon": "fi",
+        "category": "cli data",
+        "license": "MIT",
+        "downloads": "Intégré (0 Ko à installer)",
+        "updated": "20 déc. 2026",
+        "summary": "Parcours récursif, lecture et écriture de texte, création de dossiers, chemins et dossier temporaire. Alias : os, fs.",
+        "search": "fichiers os fs parcourir lister existe taille nom extension lire_texte ecrire_texte creer_dossier effacer joindre dossier_parent dossier_temporaire",
+        "status": "Module natif intégré à frython.exe — aucune installation requise.",
+        "install": "importer fichiers\n\nphotos = [c pour c dans fichiers.parcourir(\"photos\") si fichiers.extension(c) == \"ppm\"]",
+        "api": "parcourir(dossier), lister(dossier), existe(chemin), taille(chemin), nom(chemin), extension(chemin), lire_texte(chemin), ecrire_texte(chemin, texte), creer_dossier(chemin), effacer(chemin), joindre(a, b), dossier_parent(chemin), dossier_temporaire(). Alias : os, fs.",
+        "readme": [
+            "<code>parcourir(dossier)</code> renvoie la liste triée de tous les fichiers, récursivement, sans suivre les liens symboliques de dossiers.",
+            "<code>lister(dossier)</code> renvoie les noms triés du dossier ; <code>effacer</code> accepte un fichier ou un dossier et ne produit pas d'erreur s'il n'existe pas.",
+            "Pour lire un fichier ligne par ligne, utilisez aussi <code>f = ouvrir(\"acces.log\")</code> puis <code>pour ligne dans f:</code>, avec <code>lire_lignes</code> disponible depuis la 2.2.1.",
+            "Fonctions natives conçues pour les scripts d'automatisation et les gros travaux (parcours de 50 000 fichiers, lots d'images).",
+        ],
+        "deps": "Aucune — module Rust intégré au binaire Frython.",
+        "history": [
+            "2.2.1 (20 déc. 2026) — lire_lignes disponible sur les fichiers ; version alignée.",
+            "2.2.0 (19 déc. 2026) — introduction du module fichiers natif.",
+        ],
+    },
+    {
+        "id": "image",
+        "name": "image",
+        "version": "2.2.1",
+        "badge": "Vérifié · module natif",
+        "icon": "im",
+        "category": "data",
+        "license": "MIT",
+        "downloads": "Intégré (0 Ko à installer)",
+        "updated": "20 déc. 2026",
+        "summary": "Lecture et écriture d'images PPM (P3/P6), niveaux de gris, flou boîte 3×3 et contours de Sobel, pixel par pixel, en Rust.",
+        "search": "image images ppm charger enregistrer largeur hauteur niveaux_gris gris flou contours appliquer sobel pixel",
+        "status": "Module natif intégré à frython.exe — aucune installation requise.",
+        "install": "importer image\n\nimg = image.charger(\"photo.ppm\")\nimage.enregistrer(image.niveaux_gris(img), \"photo_gris.ppm\")",
+        "api": "charger(chemin), enregistrer(image, chemin), largeur(image), hauteur(image), niveaux_gris(image) (alias gris), flou(image) (boîte 3×3), contours(image) (Sobel sur luminance), appliquer(image, \"gris\" | \"flou\" | \"contours\"). Méthodes : .largeur(), .hauteur(), .gris(), .flou(), .contours(), .enregistrer(chemin). Alias : images.",
+        "readme": [
+            "Formats pris en charge : PPM P3 (texte) et P6 (binaire, maxval 255) ; depuis la 2.2.1, les en-têtes P6 avec fins de ligne CRLF sont lus correctement.",
+            "Filtres fournis : niveaux de gris, flou boîte 3×3, contours de Sobel sur luminance.",
+            "Pour traiter un dossier entier sur tous les cœurs, utilisez <code>parallelisme.traiter_images(chemins, filtre, dossier_sortie)</code>.",
+            "Aucune dépendance à une bibliothèque d'images externe : tout est implémenté en Rust dans le binaire.",
+        ],
+        "deps": "Aucune — module Rust intégré au binaire Frython. Le traitement par lot peut utiliser parallelisme.",
+        "history": [
+            "2.2.1 (20 déc. 2026) — lecture PPM P6 avec en-tête CRLF, version alignée.",
+            "2.2.0 (19 déc. 2026) — introduction du module image natif (PPM, gris, flou, contours).",
+        ],
+    },
+    {
+        "id": "parallelisme",
+        "name": "parallelisme",
+        "version": "2.2.1",
+        "badge": "Vérifié · module natif",
+        "icon": "pa",
+        "category": "cli data",
+        "license": "MIT",
+        "downloads": "Intégré (0 Ko à installer)",
+        "updated": "20 déc. 2026",
+        "summary": "Threads natifs Rust sans GIL : analyse de journaux, SHA-256 de fichiers et traitement d'images par lot sur tous les cœurs. Alias : threading, threads, parallel, multiprocessing.",
+        "search": "parallelisme threading threads parallel multiprocessing nb_coeurs empreintes_fichiers analyser_journal traiter_images threads gIL concurrence",
+        "status": "Module natif intégré à frython.exe — aucune installation requise.",
+        "install": "importer parallelisme\n\nresultat = parallelisme.analyser_journal(\"acces.log\", motif, 1, 2, 404)\nafficher(resultat[\"lignes\"], resultat[\"erreurs\"])",
+        "api": "nb_coeurs(), empreintes_fichiers(chemins) → dictionnaire chemin → SHA-256 ; analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404) → dictionnaire {lignes, erreurs, ips, top, threads} ; traiter_images(chemins, filtre, dossier_sortie) → nombre d'images traitées. Alias : threading, threads, parallel, multiprocessing.",
+        "readme": [
+            "Threads natifs via <code>std::thread::scope</code> de Rust, sans GIL : les cœurs travaillent réellement en parallèle.",
+            "<code>analyser_journal</code> applique un motif regex (groupes de capture numérotés) sur un fichier volumineux ; <code>top</code> contient les tuples <code>(ip, nombre)</code> triés par nombre décroissant puis IP.",
+            "Il n'existe pas d'API <code>Thread</code> générique : le multithread passe par ces fonctions natives.",
+            "Aucun ramasse-miettes : les valeurs sont libérées de façon déterministe.",
+        ],
+        "deps": "Aucune — module Rust intégré ; coopère avec regex, empreintes, fichiers et image.",
+        "history": [
+            "2.2.1 (20 déc. 2026) — version alignée ; documentation des limites précisée.",
+            "2.2.0 (19 déc. 2026) — introduction de parallelisme (journal, images, empreintes parallèles).",
+        ],
+    },
+]
+
+PKG_MAP = {
+    p["id"]: {
+        "badge": p["badge"], "name": p["name"], "summary": p["summary"], "version": p["version"],
+        "license": p["license"], "status": p["status"], "install": p["install"], "api": p["api"],
+        "readme": p["readme"], "deps": p["deps"], "history": p["history"], "report": REPORT_URL,
+    }
+    for p in PACKAGES
+}
+
+PKG_FILTERS = [("all", "Tous"), ("data", "Data"), ("crypto", "Crypto"), ("cli", "CLI"), ("web", "Web"), ("bdd", "Base de données"), ("gui", "GUI"), ("tests", "Tests")]
+
+
+def build_packages():
+    pills = "".join(
+        '<button class="filter-pill%s" type="button" data-pkg-filter="%s">%s</button>'
+        % (" is-active" if k == "all" else "", k, e(lbl))
+        for k, lbl in PKG_FILTERS
+    )
+    cards = []
+    for p in PACKAGES:
+        cards.append(
+            f"""<button class="pkg-card reveal" type="button" data-pkg-open="{p['id']}" data-pkg-card data-category="{p['category']}" data-search="{e(p['search'])}" aria-label="Voir le détail de {e(p['name'])}">
+  <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">{e(p['icon'])}</span><span class="badge badge-success">{icon('shield', 11)} {e(p['badge'])}</span></div>
+  <h3>{e(p['name'])} <span class="small muted">v{e(p['version'])}</span></h3>
+  <p>{e(p['summary'])}</p>
+  <div class="pkg-meta">
+    <span class="verified">{icon('shield', 11)} Vérifié</span>
+    <span>{e(p['license'])}</span>
+    <span>{e(p['downloads'])}</span>
+    <span>{e(p['updated'])}</span>
+  </div>
+</button>"""
+        )
+
+    cmd_install = r"""frython --ajouter-paquet .\mon_paquet   # dossier avec __init__.fy ou fichier .fy
+frython --paquets                       # liste les paquets installés et les chemins
+frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/paquets"""
+
+    body = page_hero(
+        "Registre de packages",
+        "Le catalogue des briques Frython : modules natifs vérifiés et paquet officiel statistiques. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
+        [("Accueil", ""), ("Packages", None)],
+        meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">6 entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
+        rel="../",
+    ) + f"""
+<div class="container">
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Aucun paquet tiers n'est encore publié ni installable depuis ce site, et le registre communautaire n'est pas ouvert. Les six fiches ci-dessous décrivent uniquement les modules natifs et le paquet officiel <code>statistiques</code> livrés avec Frython " + VERSION + ". Les catégories Web, Base de données, GUI et Tests n'ont pas encore de paquet.</p>")}
+
+  <div class="pkg-toolbar">
+    <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
+    <div class="search-filters" role="group" aria-label="Filtrer par catégorie">{pills}</div>
+  </div>
+  <div class="pkg-grid" data-reveal-group>
+    {''.join(cards)}
+    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et le paquet officiel <code>statistiques</code> sont proposés.</div>
+  </div>
+  <p class="small muted mt-2">Cliquez sur une fiche pour afficher son README, sa commande d'installation, ses dépendances et son historique. Badge « Vérifié » : contenu officiel livré avec Frython {VERSION}, pas une validation de tiers.</p>
+
+  <section class="section" id="installer-paquet">
+    <div class="section-head">
+      <div class="eyebrow">Paquets .fy</div>
+      <h2>Un paquet, c'est un dossier avec <code>__init__.fy</code>.</h2>
+      <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
+    </div>
+    {code_block(cmd_install, "powershell", "PowerShell")}
+    {callout("warning", "<p><strong>Limites.</strong> Pas de packages namespace sans <code>__init__.fy</code>, pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
+    <div class="two-col mt-3">
+      <div class="dl-card">
+        <h3>{icon('package', 16)} Publier un paquet</h3>
+        <p>Le registre communautaire n'est pas encore ouvert : aucune publication ni compte développeur n'est disponible. En attendant, partagez votre module sur GitHub et signalez-le dans les <a href="{ISSUES}" target="_blank" rel="noopener">issues</a>.</p>
+      </div>
+      <div class="dl-card">
+        <h3>{icon('alert', 16)} Signaler un abus ou une faille</h3>
+        <p>Pour un problème de sécurité dans Frython ou l'un de ses modules, consultez la <a href="../security/">politique de sécurité</a> et évitez de publier un exploit dans une issue publique.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="pkg-modal" hidden>
+  <div class="pkg-modal" role="dialog" aria-modal="true" aria-label="Détail du paquet">
+    <button class="modal-close" type="button" data-pkg-close aria-label="Fermer le détail">{icon('x', 15)}</button>
+    <div id="pkg-modal-body"></div>
+  </div>
+</div>"""
+
+    pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    page = layout(
+        title="Packages Frython — modules natifs, paquet statistiques et registre en préparation",
+        desc="Catalogue officiel Frython 2.2.1 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d'installation, dépendances et historique.",
+        path="packages/", rel="../", active="packages", body=body,
+        extra_head="<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
+    )
+    write("packages/index.html", page)
+
+    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des modules natifs et du paquet officiel statistiques ; registre communautaire en préparation.", "packages/", body="packages registre modules natifs statistiques regex empreintes fichiers image parallelisme", tags="packages registre modules")
+    for p in PACKAGES:
+        add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
+
+
+# ---------------------------------------------------------------------------
+# Communauté
+# ---------------------------------------------------------------------------
+def build_community():
+    channels = [
+        ("github", "Issues GitHub", "Le canal officiel pour les bugs, questions techniques et demandes de fonctionnalités. Réponses publiques, sans compte séparé.", "Ouvrir les issues", ISSUES, ""),
+        ("branch", "Dépôt & Pull Requests", "Code source Rust, exemples, tests et documentation. Les contributions passent par des pull requests relues par le mainteneur.", "Voir le dépôt", REPO, ""),
+        ("rss", "Blog & flux RSS", "Notes de version, articles techniques et annonces du projet. Le flux RSS se lit dans n'importe quel agrégateur, sans inscription.", "Lire le blog", "../blog/", ""),
+        ("award", "Releases GitHub", "Chaque version stable est publiée avec ses notes, l'installateur Windows, frython.exe et SHA256SUMS.txt.", "Voir les versions", RELEASES, ""),
+        ("message", "Discord", "Aucun serveur Discord officiel n'est ouvert à ce jour. Ce canal sera annoncé ici lorsqu'il existera réellement.", "Bientôt", None, "is-muted"),
+        ("globe", "Forum", "Pas de forum officiel pour le moment : les échanges se font sur les issues GitHub.", "Bientôt", None, "is-muted"),
+        ("users", "GitHub Discussions", "Les Discussions du dépôt ne sont pas encore activées. Elles pourraient compléter les issues pour les questions ouvertes.", "Bientôt", None, "is-muted"),
+        ("send", "Mastodon / X", "Aucun compte officiel sur les réseaux sociaux à ce jour. Le flux RSS et les releases sont les sources fiables.", "Bientôt", None, "is-muted"),
+    ]
+    channel_cards = []
+    for ic, title, desc, cta, href, extra in channels:
+        if href:
+            channel_cards.append(
+                f'<a class="channel-card reveal" href="{href}" target="_blank" rel="noopener"><div class="channel-icon">{icon(ic, 17)}</div><h3>{e(title)}</h3><p>{e(desc)}</p><span class="text-link">{e(cta)} {icon("arrow-up-right", 13)}</span></a>'
+            )
+        else:
+            channel_cards.append(
+                f'<div class="channel-card reveal {extra}"><div class="channel-icon">{icon(ic, 17)}</div><h3>{e(title)} <span class="badge badge-muted">Bientôt</span></h3><p>{e(desc)}</p></div>'
+            )
+
+    steps = [
+        ("Forker et cloner", "Créez un fork du dépôt GitHub, puis clonez-le et créez une branche descriptive : <code>git checkout -b fonctionnalite/ma-fonctionnalite</code>."),
+        ("Compiler et tester", "Rust stable requis. Compilez avec <code>cargo build --release</code> dans <code>natif/</code>, puis lancez les trois suites <code>tests_natif/test_langage.fy</code>, <code>test_rapide.fy</code> et <code>test_modules.fy</code>."),
+        ("Proposer une modification", "Commits clairs, un changement par PR, tests et documentation mis à jour. Ouvrez la pull request et décrivez le problème résolu."),
+        ("Proposer une RFC", "Pour une évolution du langage, ouvrez une issue préfixée <code>[RFC]</code> : motivation, syntaxe envisagée, compatibilité et alternatives. Les décisions sont publiques."),
+    ]
+    steps_html = "".join(
+        f'<div class="step-card reveal"><span class="step-num">{i + 1}</span><h3>{t}</h3><p>{p}</p></div>' for i, (t, p) in enumerate(steps)
+    )
+    contrib_cmd = r"""git clone https://github.com/Artleboss2/frython.git
+cd frython/natif
+cargo build --release
+./target/release/frython ../tests_natif/test_langage.fy
+./target/release/frython ../tests_natif/test_rapide.fy
+./target/release/frython ../tests_natif/test_modules.fy"""
+
+    events_callout = callout("info", "<p><strong>Aucun meetup, atelier ou conférence officielle n'est programmé à ce jour.</strong> Le projet vient de publier Frython 2.2.1 et n'a pas encore de communauté événementielle. Pour être informé, suivez les <a href='" + RELEASES + "' target='_blank' rel='noopener'>releases GitHub</a> ou le <a href='../feed.xml'>flux RSS</a> — nous n'annonçons pas d'événements fictifs.</p>")
+
+    body = page_hero(
+        "Communauté & gouvernance",
+        "Un projet open source français, encore jeune et transparent sur ce qui existe. Voici les canaux réels, le parcours de contribution, la gouvernance actuelle et les jalons du projet.",
+        [("Accueil", ""), ("Communauté", None)],
+        meta_html='<span class="badge badge-success">Issues GitHub actives</span><span class="badge">Licence MIT</span><span class="badge badge-muted">Canaux communautaires en construction</span>',
+        rel="../",
+    ) + f"""
+<div class="container">
+  <section class="section" id="canaux" style="padding-top:20px">
+    <div class="section-head">
+      <div class="eyebrow">Canaux officiels</div>
+      <h2>Où échanger dès aujourd'hui</h2>
+      <p>Seuls les canaux marqués comme actifs sont opérés par le projet. Les autres sont listés avec la mention « Bientôt » pour éviter toute confusion.</p>
+    </div>
+    <div class="channel-grid" data-reveal-group>{''.join(channel_cards)}</div>
+  </section>
+
+  <section class="section" id="contribuer">
+    <div class="section-head">
+      <div class="eyebrow">Devenir contributeur</div>
+      <h2>De l'idée à la pull request</h2>
+      <p>Vous n'avez pas besoin d'être expert Rust : tester Frython sur vos scripts, corriger la documentation, proposer un exemple ou un paquet <code>.fy</code> sont déjà des contributions précieuses.</p>
+    </div>
+    <div class="steps-grid" data-reveal-group>{steps_html}</div>
+    <div class="mt-4">{code_block(contrib_cmd, "shell", "terminal")}</div>
+    <p class="small muted mt-2">Pour les données des gros benchmarks : <code>python benchmarks/preparer_donnees.py</code>. Les tests de l'ancien paquet Python 1.x se lancent avec <code>python -m unittest tests/test_frython.py -v</code>. Vous pouvez aussi consulter les <a href="{REPO}/issues" target="_blank" rel="noopener">issues ouvertes</a> et le <a href="../docs/#contribuer">guide de contribution</a>.</p>
+  </section>
+
+  <section class="section" id="gouvernance">
+    <div class="section-head">
+      <div class="eyebrow">Core Team &amp; gouvernance</div>
+      <h2>Une gouvernance simple et lisible</h2>
+      <p>Frython n'a ni fondation ni Core Team élargie à ce jour. Voici comment le projet est réellement organisé.</p>
+    </div>
+    <div class="two-col">
+      <div class="dl-card">
+        <h3>{icon('users', 16)} Mainteneur</h3>
+        <p><strong>Arthur Godart</strong> (<a href="https://github.com/Artleboss2" target="_blank" rel="noopener">@Artleboss2</a>) est le créateur et l'unique mainteneur du projet. Il relit les contributions, publie les versions et arbitre les choix techniques.</p>
+        <p class="small muted">Le projet est porté à titre personnel ; aucune entité juridique n'a été constituée.</p>
+      </div>
+      <div class="dl-card">
+        <h3>{icon('scale', 16)} Décisions &amp; transparence</h3>
+        <ul>
+          <li>Les décisions techniques se prennent publiquement dans les issues et pull requests GitHub.</li>
+          <li>Les évolutions importantes passent par une RFC (<code>[RFC]</code>) pour documenter le pour et le contre.</li>
+          <li>Les performances sont publiées avec leur méthodologie et la note de mesure sur les modules natifs.</li>
+          <li>La licence MIT et le <a href="../legal/code-of-conduct/">code de conduite</a> s'appliquent à tous, mainteneur compris.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two-col mt-3">
+      <div class="dl-card">
+        <h3>{icon('shield', 16)} Sécurité &amp; conduite</h3>
+        <p>Les failles se signalent de manière responsable selon la <a href="../security/">politique de sécurité</a> (pas de canal PGP publié à ce jour). Les comportements inacceptables sont traités via le <a href="../legal/code-of-conduct/">code de conduite</a>.</p>
+      </div>
+      <div class="dl-card">
+        <h3>{icon('sparkles', 16)} Avec les IA</h3>
+        <p>Frython est pensé pour les assistants : <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> décrivent la syntaxe, les modules natifs et les limites réelles du langage.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="evenements">
+    <div class="section-head">
+      <div class="eyebrow">Événements &amp; jalons</div>
+      <h2>Pas d'agenda chargé — des versions réelles</h2>
+    </div>
+    {events_callout}
+    <div class="timeline mt-3">
+      {''.join(f'<div class="timeline-item reveal"><span class="timeline-date">{e(c["date"])} · {e(c["tag"])}</span><div><h3><a href="{c["href"]}" target="_blank" rel="noopener">{e(c["title"])}</a></h3><p>{e(c["text"])}</p></div></div>' for c in CHANGELOG)}
+    </div>
+  </section>
+
+  <section class="section" id="sponsors">
+    <div class="section-head">
+      <div class="eyebrow">Sponsors &amp; partenaires</div>
+      <h2>Aucun sponsor pour l'instant, et c'est dit.</h2>
+      <p>Frython ne bénéficie d'aucun parrainage financier, d'aucune subvention ni d'aucun partenaire officiel à ce jour. Aucun logo sponsor fictif n'est affiché.</p>
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card is-recommended">
+        <h3>{icon('heart', 16)} Soutenir le projet sans argent</h3>
+        <p>Les gestes les plus utiles aujourd'hui :</p>
+        <ul>
+          <li>donner une étoile au <a href="{REPO}" target="_blank" rel="noopener">dépôt GitHub</a> et en parler autour de vous ;</li>
+          <li>tester Frython sur vos scripts et ouvrir des issues précises ;</li>
+          <li>corriger la documentation ou proposer un exemple en français ;</li>
+          <li>publier vos modules <code>.fy</code> et partager vos retours.</li>
+        </ul>
+        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{REPO}" target="_blank" rel="noopener">{icon('github', 15)} Voir le dépôt</a><a class="btn btn-ghost" href="{ISSUES}" target="_blank" rel="noopener">Ouvrir une issue</a></div>
+      </div>
+      <div class="dl-card">
+        <span class="badge badge-muted">Bientôt</span>
+        <h3>Programme de sponsoring</h3>
+        <p>Aucun programme de sponsoring, de dons récurrents ou de partenariat n'est en place. Si un tel programme voit le jour, il sera annoncé sur le blog et cette page précisera les contreparties et l'usage des fonds.</p>
+        <p class="small muted">Aucune promesse commerciale, aucune exposition de logo, aucun reçu fiscal ne sont proposés à ce jour.</p>
+      </div>
+    </div>
+  </section>
+</div>"""
+
+    page = layout(
+        title="Communauté Frython — canaux, contribution, gouvernance et sponsors",
+        desc="Canaux officiels Frython (GitHub Issues, Releases, RSS), parcours de contribution pas à pas, gouvernance, calendrier des jalons et soutien au projet.",
+        path="community/", rel="../", active="community", body=body,
+    )
+    write("community/index.html", page)
+
+    add("community", "Communauté", "Communauté & gouvernance Frython", "Canaux officiels (GitHub Issues, releases, RSS), canaux à venir, contribution, gouvernance, jalons et sponsors.", "community/", body="communauté community canaux discord forum discussions github issues contribuer contribution rfc gouvernance core team événements sponsors", tags="communauté contribuer gouvernance")
+    add("community", "Communauté · Contribuer", "Devenir contributeur Frython", "Forker, compiler avec Cargo, lancer les tests natifs, ouvrir une pull request ou proposer une RFC.", "community/#contribuer", body="contribuer fork pull request rfc compiler cargo tests tester")
+    add("community", "Communauté · Gouvernance", "Gouvernance et Core Team", "Arthur Godart mainteneur ; décisions publiques sur GitHub, RFC, code de conduite.", "community/#gouvernance", body="gouvernance core team mainteneur fondation décisions")
+    add("community", "Communauté · Sponsors", "Sponsors et soutien", "Aucun sponsor à ce jour ; donner une étoile, contribuer, partager.", "community/#sponsors", body="sponsors soutien partenaires étoile github")
+
+
+# ---------------------------------------------------------------------------
+# Blog
+# ---------------------------------------------------------------------------
+def build_blog():
+    pills = '<button class="filter-pill is-active" type="button" data-post-filter="all">Tous</button>' + "".join(
+        '<button class="filter-pill" type="button" data-post-filter="%s">%s</button>' % (k, e(lbl)) for k, lbl in CATEGORIES
+    )
+    featured_code = code_block(
+        'importer regex\n\nafficher(regex.chercher(".", "é"))            # é\nafficher(regex.trouver_tous("\\\\w+", "été déjà"))   # [\'été\', \'déjà\']',
+        "frython", "regex_utf8.fy", compact=True,
+    )
+    cards = []
+    for a in ARTICLES:
+        if a["featured"]:
+            continue
+        cards.append(
+            f"""<a class="post-card reveal" href="{a['slug']}/" data-post-card data-category="{a['category']}">
+  <div class="post-meta"><span class="cat">{e(a['category_label'])}</span><span>{e(a['date_fr'])}</span><span>{e(a['read_time'])}</span></div>
+  <h3>{e(a['title'])}</h3>
+  <p>{e(a['excerpt'])}</p>
+  <span class="read">Lire l'article {icon('arrow-right', 13)}</span>
+</a>"""
+        )
+
+    featured = f"""<article class="blog-featured reveal">
+  <div>
+    <div class="post-meta"><span class="cat">À la une · {e(FEATURED['category_label'])}</span><span>{e(FEATURED['date_fr'])}</span><span>{e(FEATURED['read_time'])}</span></div>
+    <h2><a href="{FEATURED['slug']}/" style="color:inherit;text-decoration:none">{e(FEATURED['title'])}</a></h2>
+    <p>{e(FEATURED['excerpt'])}</p>
+    <a class="btn btn-primary magnetic" href="{FEATURED['slug']}/">{icon('book', 15)} Lire l'article</a>
+  </div>
+  <div class="spotlight-card" style="padding:8px">
+    {featured_code}
+    <p class="small muted" style="margin:10px 8px 4px">Regex UTF-8 : <code>regex.chercher(".", "é")</code> renvoie désormais <code>"é"</code>.</p>
+  </div>
+</article>"""
+
+    timeline = "".join(
+        f'<div class="timeline-item reveal"><span class="timeline-date">{e(c["date"])} · {e(c["tag"])}</span><div><h3><a href="{c["href"]}" target="_blank" rel="noopener">{e(c["title"])}</a></h3><p>{e(c["text"])}</p></div></div>'
+        for c in CHANGELOG
+    )
+
+    body = page_hero(
+        "Blog, annonces &amp; changelog",
+        "Notes de version, plongées d'ingénierie et tutoriels pour comprendre ce que Frython fait réellement — avec sa méthodologie, ses limites et ses chiffres.",
+        [("Accueil", ""), ("Blog", None)],
+        meta_html='<span class="badge badge-success">Flux RSS disponible</span><span class="badge">Publié par Arthur Godart</span>',
+        rel="../",
+    ) + f"""
+<div class="container">
+  {featured}
+
+  <div class="pkg-toolbar">
+    <div class="section-head" style="margin-bottom:0"><div class="eyebrow">Tous les articles</div><h2 style="margin:6px 0 0">Derniers articles</h2></div>
+    <div class="search-filters" role="group" aria-label="Filtrer les articles par catégorie">{pills}</div>
+  </div>
+  <div class="post-grid" data-reveal-group>{''.join(cards)}</div>
+
+  <div class="dl-grid mt-4" id="newsletter">
+    <div class="dl-card is-recommended">
+      <span class="badge badge-success">Flux RSS</span>
+      <h3>Suivre les annonces sans compte</h3>
+      <p>Le blog publie un flux RSS 2.0 standard, lisible dans n'importe quel agrégateur (Thunderbird, Feedly, NetNewsWire…). Aucun e-mail, aucun compte, aucun traceur : le flux est un simple fichier XML statique.</p>
+      {code_block("../feed.xml", "text", "Flux RSS", compact=True)}
+      <div class="dl-actions">
+        <a class="btn btn-primary magnetic" href="../feed.xml">{icon('rss', 15)} S'abonner au flux RSS</a>
+        <a class="btn btn-ghost" href="{RELEASES}" target="_blank" rel="noopener">Releases GitHub</a>
+      </div>
+    </div>
+    <div class="dl-card">
+      <span class="badge badge-muted">Bientôt</span>
+      <h3>Lettre mensuelle</h3>
+      <p>La newsletter mensuelle n'est pas encore ouverte : aucun service d'envoi, aucun formulaire et aucune base d'e-mails ne sont en place. Nous ne demandons donc aucune adresse et ne promettons pas de « double opt-in » qui n'existerait pas.</p>
+      <p>Lorsqu'un service d'envoi sera choisi, cette page indiquera le prestataire, la politique de confidentialité et le mécanisme de confirmation par e-mail avant toute collecte.</p>
+      <div class="dl-actions">
+        <a class="btn btn-ghost btn-sm" href="../legal/privacy/">Politique de confidentialité</a>
+        <a class="btn btn-ghost btn-sm" href="../legal/cookies/">Cookies</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="changelog">
+    <div class="section-head">
+      <div class="eyebrow">Changelog</div>
+      <h2>Notes de version &amp; migration</h2>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 2.2.0, remplacez le binaire ou relancez l'installateur : aucune rupture de syntaxe n'a été introduite en 2.2.1.</p>
+    </div>
+    <div class="timeline reveal">{timeline}</div>
+  </section>
+</div>"""
+
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Blog Frython",
+        "url": SITE + "blog/",
+        "inLanguage": "fr-FR",
+        "description": "Notes de version, ingénierie, tutoriels et sécurité autour du langage Frython.",
+        "blogPost": [
+            {"@type": "BlogPosting", "headline": a["title"], "url": SITE + a["path"], "datePublished": a["date_iso"]}
+            for a in ARTICLES
+        ],
+    }
+    page = layout(
+        title="Blog Frython — annonces, ingénierie, tutoriels et changelog",
+        desc="Articles Frython : sortie de la 2.2.1, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.",
+        path="blog/", rel="../", active="blog", body=body, jsonld=jsonld,
+    )
+    write("blog/index.html", page)
+
+    add("blog", "Blog", "Blog, annonces & changelog Frython", "Article à la une, grille filtrable par catégorie, flux RSS, newsletter à venir et chronologie des versions.", "blog/", body="blog annonces changelog releases ingénierie tutoriel sécurité communauté flux rss newsletter", tags="blog changelog")
+    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.2.1", "Notes de version de Frython 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes", tags="changelog versions")
+    add("blog", "Blog · RSS", "Flux RSS et lettre mensuelle", "S'abonner au flux RSS 2.0 du blog Frython ; la newsletter n'est pas encore ouverte.", "blog/#newsletter", body="rss flux newsletter lettre mensuelle double opt-in", tags="rss newsletter")
+
+    for a in ARTICLES:
+        toc_items = [(s["id"], s["title"]) for s in a["sections"]]
+        sections_html = "".join(
+            '<h2 id="%s">%s</h2>%s' % (s["id"], e(s["title"]), s["html"]) for s in a["sections"]
+        )
+        article_body = f"""
+<div class="article-shell">
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <div class="post-meta"><span class="cat">{e(a['category_label'])}</span><span>{e(a['date_fr'])}</span><span>{e(a['read_time'])} de lecture</span></div>
+        <h1>{e(a['title'])}</h1>
+        <p class="lead">{e(a['lead'])}</p>
+        <div class="post-meta"><span>Par Arthur Godart, mainteneur Frython</span><span>·</span><a href="../">Retour au blog</a></div>
+      </header>
+      <div class="article-body">{sections_html}</div>
+      <div class="dl-actions mt-4">
+        <a class="btn btn-secondary btn-sm" href="../">{icon('arrow-left', 14)} Tous les articles</a>
+        <a class="btn btn-ghost btn-sm" href="{ISSUES}" target="_blank" rel="noopener">Réagir sur GitHub</a>
+      </div>
+    </article>
+    <aside class="docs-toc" aria-label="Sommaire de l'article">
+      <h3>Sur cette page</h3>
+      {toc_nav(toc_items)}
+      <a class="edit-link" href="{REPO}/issues/new" target="_blank" rel="noopener">{icon('message', 13)} Suggérer une correction</a>
+    </aside>
+  </div>
+</div>"""
+        jsonld_article = {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": a["title"],
+            "description": a["excerpt"],
+            "datePublished": a["date_iso"],
+            "dateModified": a["date_iso"],
+            "inLanguage": "fr-FR",
+            "author": {"@type": "Person", "name": "Arthur Godart", "url": "https://github.com/Artleboss2"},
+            "publisher": {"@type": "Organization", "name": "Frython", "logo": {"@type": "ImageObject", "url": SITE + "assets/img/icone-512.png"}},
+            "mainEntityOfPage": SITE + a["path"],
+            "articleSection": a["category_label"],
+        }
+        page = layout(
+            title=a["title"] + " — Blog Frython",
+            desc=a["excerpt"],
+            path=a["path"], rel="../../", active="blog", body=article_body,
+            jsonld=jsonld_article, og_type="article",
+        )
+        write(a["path"] + "index.html", page)
+        add("blog", "Blog › " + a["category_label"], a["title"], a["excerpt"], a["path"], body=strip_html(sections_html), tags="blog " + a["category"] + " " + a["title"])
