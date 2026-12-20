@@ -1,4 +1,4 @@
-# 📚 Documentation Frython 2.2.0
+# 📚 Documentation Frython 2.2.1
 
 > Le langage de programmation **100 % français**, natif et rapide.
 > Mots-clés, fonctions intégrées, méthodes, modules natifs, paquets et erreurs en français.
@@ -65,13 +65,13 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.2.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et paquet d'exemple `statistiques`. **Python n'est pas nécessaire.**
+- `Frython-Setup-2.2.1.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et paquet d'exemple `statistiques`. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des deux fichiers.
 
 ```powershell
 frython --version
-# Frython 2.2.0 — Python en français 🐓 (natif, sans Python)
+# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
 frython bonjour.fy
 ```
 
@@ -92,7 +92,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.2.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
+Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.2.1.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -401,7 +401,7 @@ Il n'y a pas de `factorielle` ni de `pgcd` dans `mathematiques` (utilisez `**`, 
 
 | Module (alias) | Fonctions et objets |
 |---|---|
-| `regex` (`re`, `expressions`) | `compiler(motif)` → objet regex ; `chercher(motif, texte)` → première correspondance ou `Rien` ; `correspond(motif, texte)` → booléen (correspondance complète) ; `trouver_tous(motif, texte)` → liste ; `remplacer(motif, texte, remplacement)` (références `$1`, `$2`…) ; `diviser(motif, texte)` → liste. Le motif peut être une chaîne ou un objet regex. Méthodes d'un objet regex : `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`, `groupes`, `motif`. Syntaxe : littéraux, `.`, classes `[a-z]`/`[^…]`, `\d \D \w \W \s \S \b \B`, ancres `^ $`, groupes `(…)` et `(?:…)` (jusqu'à 15 groupes capturés), alternatives `\|`, quantificateurs `* + ? {m} {m,} {m,n}` gourmands ou paresseux (`?`). Moteur sur octets UTF-8. |
+| `regex` (`re`, `expressions`) | `compiler(motif)` → objet regex ; `chercher(motif, texte)` → première correspondance ou `Rien` ; `correspond(motif, texte)` → booléen (correspondance complète) ; `trouver_tous(motif, texte)` → liste ; `remplacer(motif, texte, remplacement)` (références `$1`, `$2`…) ; `diviser(motif, texte)` → liste. Le motif peut être une chaîne ou un objet regex. Méthodes d'un objet regex : `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser` ; propriétés `.motif` (chaîne) et `.groupes` (nombre de groupes). Syntaxe : littéraux, `.`, classes `[a-z]`/`[^…]`, `\d \D \w \W \s \S \b \B`, ancres `^ $`, groupes `(…)` et `(?:…)` (jusqu'à 15 groupes capturés), alternatives `\|`, quantificateurs `* + ? {m} {m,} {m,n}` gourmands ou paresseux (`?`). Moteur natif : chemin rapide sur octets pour le texte ASCII, moteur par caractères pour l'UTF-8 (accents, classes, `.` et `\b`). |
 | `empreintes` (`hashlib`, `sha`, `crypto`) | `sha256(texte)` → empreinte hexadécimale de 64 caractères ; `sha256_fichier(chemin)` → SHA-256 d'un fichier lu en flux. Implémentation FIPS 180-4 native. |
 | `fichiers` (`os`, `fs`) | `parcourir(dossier)` → liste triée de tous les fichiers (récursif, sans suivre les liens symboliques) ; `lister(dossier)` → noms triés ; `existe(chemin)` ; `taille(chemin)` ; `nom(chemin)` ; `extension(chemin)` ; `lire_texte(chemin)` ; `ecrire_texte(chemin, texte)` ; `creer_dossier(chemin)` ; `effacer(chemin)` (fichier ou dossier, sans erreur s'il n'existe pas) ; `joindre(a, b)` ; `dossier_parent(chemin)` ; `dossier_temporaire()`. |
 | `image` (`images`) | `charger(chemin)` → image PPM (P3 texte ou P6 binaire) ; `enregistrer(image, chemin)` ; `largeur(image)`, `hauteur(image)` ; `niveaux_gris(image)` (alias `gris`) ; `flou(image)` (boîte 3×3) ; `contours(image)` (Sobel sur luminance) ; `appliquer(image, filtre)` avec `"gris"`, `"flou"`, `"contours"`. Méthodes d'une image : `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer(chemin)`. |
@@ -433,13 +433,14 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 ```
 
 - Les sous-modules sont attachés au paquet parent : `paquets.mesoutils.maths.carre(6)` fonctionne.
+- `de paquet importer sous_module` charge automatiquement le sous-module s'il n'est pas déjà importé par `__init__.fy`.
 - Un module s'exécute une seule fois puis est mis en cache (`importer` deux fois ne le réexécute pas).
 - Chaque module possède `__name__`, `__file__` et, pour un paquet, `__paquet__`.
 - **Chemins de recherche** : dossier du script, dossier courant, `bibliotheque/` du dossier courant, `bibliotheque/` et `paquets/` à côté de l'exécutable, `FRYTHONPATH` (séparateur `;` sous Windows, `:` ailleurs), `~/.frython/paquets`.
 - **Installation** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
 - Un paquet d'exemple `statistiques` est livré dans `bibliotheque/statistiques/` (fonctions `moyenne`, `maximum`, `minimum`, `etendue`, `normaliser`).
 - Les modules utilisateur s'exécutent en mode arbre (toutes les fonctionnalités du langage) ; les scripts principaux avec imports restent compilés en bytecode pour le code courant.
-- Les paquets Python externes (pip, `.py`) ne sont pas chargeables : Frython a ses propres modules natifs et ses paquets `.fy`.
+- **Limites** : les paquets Python externes (pip, `.py`) ne sont pas chargeables, les packages namespace sans `__init__.fy` ne sont pas pris en charge, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
 
 ```python
 importer statistiques
@@ -528,6 +529,8 @@ Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps s
 | `empreintes` — SHA-256 de 50 000 fichiers + doublons | **3,85 s** | 10,82 s | **6,97 s plus rapide** (2,8×) |
 
 Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
+
+**Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), alors que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. La comparaison porte sur des programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
 ---
 
