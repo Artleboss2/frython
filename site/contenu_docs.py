@@ -1,0 +1,593 @@
+# -*- coding: utf-8 -*-
+"""Contenu complet de la page Documentation (/docs/)."""
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, VERSION, DL_SETUP, DL_EXE, DL_SUMS
+
+SIDEBAR = [
+    ("Démarrage", [
+        ("introduction", "Découvrir Frython"),
+        ("installation", "Installation"),
+        ("demarrage-rapide", "Démarrage rapide"),
+        ("cli", "CLI & REPL"),
+    ]),
+    ("Le langage", [
+        ("syntaxe", "Syntaxe & blocs"),
+        ("types", "Types & littéraux"),
+        ("operateurs", "Opérateurs & contrôle"),
+        ("fonctions", "Fonctions"),
+        ("classes", "Classes & héritage"),
+        ("exceptions", "Exceptions"),
+        ("comprehensions", "Compréhensions"),
+    ]),
+    ("Bibliothèque", [
+        ("integrees", "Fonctions intégrées"),
+        ("methodes", "Méthodes natives"),
+        ("modules-natifs", "Modules natifs"),
+        ("concurrence", "Concurrence & threads"),
+    ]),
+    ("Outils & référence", [
+        ("paquets", "Paquets & modules"),
+        ("erreurs", "Erreurs"),
+        ("limites", "Limites & compatibilité"),
+        ("benchmarks", "Benchmarks"),
+        ("architecture", "Compilateur & architecture"),
+        ("faq", "FAQ"),
+        ("contribuer", "Contribuer"),
+    ]),
+]
+
+_SECTIONS = []
+
+
+def _sec(anchor, title, toc, html_body):
+    _SECTIONS.append({"id": anchor, "num": len(_SECTIONS) + 1, "title": title, "toc": toc, "html": html_body})
+
+
+# 01 -------------------------------------------------------------------------
+_sec("introduction", "Découvrir Frython", "Découvrir Frython", f"""
+<p><strong>Frython</strong> est un langage de programmation autonome, écrit en Rust, dont la syntaxe s'inspire de Python — mais dont les mots-clés, fonctions, méthodes, modules et messages d'erreur sont en français. Le binaire <code>frython.exe</code> lit un fichier <code>.fy</code>, le compile en octets et l'exécute dans sa propre machine virtuelle. <strong>Python n'est pas nécessaire à l'exécution.</strong></p>
+{code_block('''déf bonjour(nom):
+    afficher(f"Bonjour {nom} ! 🐓")
+
+bonjour("le monde")
+
+pour i dans intervalle(5):
+    si i % 2 == 0:
+        afficher(f"{i} est pair")''', "frython", "bonjour.fy")}
+<p>La version documentée ici est <strong>Frython {VERSION}</strong> (canal stable, publiée le 20 décembre 2026). Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>, <code>import</code>…) restent acceptés, mais le français est la syntaxe principale.</p>
+<h3>Pourquoi Frython ?</h3>
+<ul>
+  <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
+  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits pour les fonctions récursives : sur les huit benchmarks comparés, Frython 2.2 devance CPython 3.14.3 d'au moins une seconde.</li>
+  <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
+  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code>.</li>
+  <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
+</ul>
+{callout("info", "<p>Frython 2.2.1 est une version corrective : regex UTF-8, désinstallation sûre des paquets, arité du palier entier, chargement automatique des sous-modules et propriétés <code>.motif</code> / <code>.groupes</code>.</p>")}
+<h3>Ce que Frython n'est pas (encore)</h3>
+<p>Frython 2.2.1 n'est pas un paquet Python et ne charge pas les paquets Python externes (pip, <code>.py</code>). Les générateurs (<code>rendement</code>), <code>avec</code>, <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code> et <code>.format()</code> ne sont pas pris en charge. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
+""")
+
+# 02 -------------------------------------------------------------------------
+_sec("installation", "Installation", "Installation", f"""
+<h3>Installateur Windows (recommandé)</h3>
+<p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
+<ul>
+  <li><code>Frython-Setup-{VERSION}.exe</code> — 3,04 Mo. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et paquet d'exemple <code>statistiques</code>.</li>
+  <li><code>frython.exe</code> — 0,93 Mo. Exécutable natif autonome, sans installation.</li>
+  <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
+</ul>
+{code_block('''frython --version
+# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
+
+frython bonjour.fy
+frython --aide''', "powershell", "PowerShell")}
+{callout("tip", '<p>Les tailles, empreintes SHA-256 et commandes de vérification sont détaillées sur la page <a href="../download/">Téléchargements</a>.</p>')}
+<h3>Depuis les sources (Rust)</h3>
+<p>Prérequis : Rust stable et une chaîne de compilation C (Build Tools C++ sous Windows). Le projet n'utilise aucune dépendance externe.</p>
+{code_block('''git clone https://github.com/Artleboss2/frython.git
+cd frython/natif
+cargo build --release
+# binaire : natif/target/release/frython.exe''', "bash", "terminal")}
+<p>L'installateur Windows se reconstruit avec <code>powershell -ExecutionPolicy Bypass -File installer\\build_windows.ps1</code> (Inno Setup 6 requis). Les binaires précompilés publiés sont destinés à Windows ; pour Linux et macOS, la compilation depuis les sources avec Cargo est la voie prévue (aucun binaire précompilé n'est publié pour ces systèmes à ce jour).</p>
+<h3>Ancien paquet Python (compatibilité 1.x)</h3>
+<p>Le dossier <code>frython/</code> reste disponible pour l'ancien paquet <code>pip install frython</code> (transpileur Python, <code>python -m frython fichier.fy</code>). Le binaire natif <code>frython.exe</code> ne l'utilise pas.</p>
+""")
+
+# 03 -------------------------------------------------------------------------
+_sec("demarrage-rapide", "Démarrage rapide", "Démarrage rapide", f"""
+<p>Créez <code>bonjour.fy</code>, puis lancez <code>frython bonjour.fy</code>.</p>
+{code_block('''afficher("Bonjour le monde ! 🐓")
+
+prenom = "Marie"
+age = 25
+
+si age >= 18:
+    afficher(f"Bienvenue, {prenom} ! Vous êtes majeur(e).")
+sinon:
+    afficher(f"Bonjour, {prenom} ! Vous êtes mineur(e).")''', "frython", "bonjour.fy")}
+<h3>Fibonacci</h3>
+{code_block('''déf fibonacci(n):
+    si n <= 1:
+        retourner n
+    retourner fibonacci(n - 1) + fibonacci(n - 2)
+
+pour i dans intervalle(10):
+    afficher(f"F({i}) = {fibonacci(i)}")
+
+afficher(fibonacci(35))   # 9227465, en 0,54 s (4,7× plus vite que CPython)''', "frython", "fibonacci.fy")}
+<h3>Classes et héritage</h3>
+{code_block('''classe Animal:
+    déf __init__(soi, nom):
+        soi.nom = nom
+
+    déf parler(soi):
+        retourner "..."
+
+classe Chien(Animal):
+    déf parler(soi):
+        retourner "Ouaf ! 🐕"
+
+rex = Chien("Rex")
+afficher(rex.nom, rex.parler())''', "frython", "classes.fy")}
+<h3>Compréhensions</h3>
+{code_block('''carres = [x ** 2 pour x dans intervalle(1, 11)]
+pairs = [x pour x dans intervalle(20) si x % 2 == 0]
+afficher(carres)
+afficher(pairs)''', "frython", "comprehensions.fy")}
+{callout("tip", '<p>Pour essayer sans rien installer, ouvrez le <a href="../playground/">Playground</a>. Il exécute un sous-ensemble du langage dans votre navigateur (interpréteur JavaScript) ; pour le compilateur complet, utilisez <code>frython.exe</code>.</p>')}
+""")
+
+# 04 -------------------------------------------------------------------------
+_sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
+{table(["Commande", "Rôle"], [
+    ["<code>frython fichier.fy</code>", "Exécuter un programme"],
+    ["<code>frython -c \"afficher('Salut')\"</code>", "Exécuter du code directement"],
+    ["<code>frython</code>", "Ouvrir la REPL interactive (blocs multi-lignes acceptés)"],
+    ["<code>frython --version</code>", "Afficher la version"],
+    ["<code>frython --mots-cles</code>", "Lister les mots-clés, fonctions intégrées et modules"],
+    ["<code>frython --aide</code>", "Afficher l'aide"],
+    ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un module <code>.fy</code> ou un dossier avec <code>__init__.fy</code>"],
+    ["<code>frython --paquets</code>", "Lister les paquets installés et les chemins de recherche"],
+    ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
+])}
+<p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
+{code_block('''🐓 Frython 2.2.1 — Python en français (natif)
+🐓 >>> afficher("Ça marche !")
+Ça marche !
+🐓 >>> quitter()
+Au revoir ! 👋''', "text", "REPL")}
+{callout("warning", "<p><code>--retirer-paquet</code> n'accepte qu'un <strong>nom d'enfant direct</strong> du dossier <code>~/.frython/paquets</code>. Depuis la version 2.2.1, les chemins, <code>.</code>, <code>..</code> et les lecteurs Windows sont refusés.</p>")}
+""")
+
+# 05 -------------------------------------------------------------------------
+_sec("syntaxe", "Syntaxe, blocs et mots-clés", "Syntaxe & blocs", f"""
+<p>Les blocs sont délimités par <code>:</code> puis une indentation de 4 espaces (comme en Python). Les commentaires commencent par <code>#</code>. Les instructions simples peuvent être séparées par <code>;</code> sur une même ligne.</p>
+{table(["Frython", "Python", "Rôle"], [
+    ["<code>si</code> / <code>sinonsi</code> / <code>sinon</code>", "<code>if</code> / <code>elif</code> / <code>else</code>", "Conditions"],
+    ["<code>tantque</code> / <code>pour</code> / <code>dans</code>", "<code>while</code> / <code>for</code> / <code>in</code>", "Boucles et appartenance"],
+    ["<code>casser</code> / <code>continuer</code> / <code>passer</code>", "<code>break</code> / <code>continue</code> / <code>pass</code>", "Contrôle de boucle"],
+    ["<code>déf</code> / <code>retourner</code>", "<code>def</code> / <code>return</code>", "Fonctions"],
+    ["<code>classe</code> / <code>soi</code>", "<code>class</code> / <code>self</code>", "Classes et méthodes"],
+    ["<code>lambda</code>", "<code>lambda</code>", "Fonction anonyme"],
+    ["<code>essayer</code> / <code>sauf</code> / <code>enfin</code> (<code>finalement</code>)", "<code>try</code> / <code>except</code> / <code>finally</code>", "Exceptions"],
+    ["<code>lever</code> / <code>affirmer</code>", "<code>raise</code> / <code>assert</code>", "Lever une erreur, assertion"],
+    ["<code>importer</code> / <code>de</code> (<code>depuis</code>) / <code>comme</code>", "<code>import</code> / <code>from</code> / <code>as</code>", "Modules et alias"],
+    ["<code>et</code> / <code>ou</code> / <code>non</code> / <code>est</code>", "<code>and</code> / <code>or</code> / <code>not</code> / <code>is</code>", "Logique et identité"],
+    ["<code>Vrai</code> / <code>Faux</code> / <code>Rien</code>", "<code>True</code> / <code>False</code> / <code>None</code>", "Valeurs spéciales"],
+    ["<code>global</code> / <code>nonlocal</code> / <code>supprimer</code>", "<code>global</code> / <code>nonlocal</code> / <code>del</code>", "Portée, suppression"],
+])}
+<p>Les alias anglais sont acceptés (<code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>return</code>, <code>class</code>, <code>self</code>, <code>True</code>, <code>False</code>, <code>None</code>…). En revanche, <code>avec</code>/<code>with</code>, <code>rendement</code>/<code>yield</code>, <code>asynchrone</code>/<code>async</code> et <code>attendre</code>/<code>await</code> sont reconnus par le lexeur puis rejetés explicitement.</p>
+{callout("info", "<p>Un identifiant ne peut pas être un mot-clé réservé : par exemple, <code>classe</code> est réservé — utilisez <code>classe_joueur</code>.</p>")}
+""")
+
+# 06 -------------------------------------------------------------------------
+_sec("types", "Types et littéraux", "Types & littéraux", f"""
+{table(["Type", "Exemples", "Nom du type"], [
+    ["Entier", "<code>42</code>, <code>-7</code>, <code>1_000_000</code>, <code>0xFF</code>, <code>0b1010</code>, <code>0o17</code>", "<code>entier</code>"],
+    ["Décimal", "<code>3.14</code>, <code>1e-3</code>", "<code>decimal</code>"],
+    ["Chaîne", "<code>\"texte\"</code>, <code>'texte'</code>, <code>\"\"\"multi-ligne\"\"\"</code>, <code>r\"brut\"</code>", "<code>chaine</code>"],
+    ["Chaîne formatée", "<code>f\"Bonjour {nom}, {x:.2f}\"</code>", "<code>chaine</code>"],
+    ["Booléen", "<code>Vrai</code>, <code>Faux</code>", "<code>booleen</code>"],
+    ["Rien", "<code>Rien</code>", "—"],
+    ["Liste", "<code>[1, 2, 3]</code>", "<code>liste</code>"],
+    ["Tuple", "<code>(1, 2, 3)</code>", "<code>tuple</code>"],
+    ["Dictionnaire", "<code>{\"a\": 1, \"b\": 2}</code>", "<code>dictionnaire</code>"],
+    ["Ensemble", "<code>{1, 2, 3}</code>", "<code>ensemble</code>"],
+    ["Intervalle", "<code>intervalle(5)</code>, <code>intervalle(1, 10)</code>, <code>intervalle(0, 10, 2)</code>", "<code>intervalle</code>"],
+])}
+<p>Les chaînes acceptent les séquences d'échappement (<code>\\n</code>, <code>\\t</code>, <code>\\\\</code>, <code>\\\"</code>, <code>\\u00e9</code>…). Les f-strings acceptent les formats : <code>{{x:.2f}}</code>, <code>{{n:d}}</code>, <code>{{x:&gt;10}}</code>, <code>{{x:x}}</code>… Il n'existe pas de méthode <code>.format()</code>/<code>.formater()</code> : utilisez les f-strings.</p>
+{code_block('''nom = "Frython"
+prix = 1234.5
+afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
+liste = [10, 20, 30, 40, 50]
+afficher(liste[1:4], liste[::-1], liste[-1])
+d = {"langage": "Frython", "version": "2.2.1"}
+afficher(d["langage"], longueur(d))''', "frython", "types.fy")}
+""")
+
+# 07 -------------------------------------------------------------------------
+_sec("operateurs", "Opérateurs et structures de contrôle", "Opérateurs & contrôle", f"""
+<ul>
+  <li><strong>Arithmétiques</strong> : <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code></li>
+  <li><strong>Comparaison</strong> : <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>dans</code>, <code>non dans</code>, <code>est</code>, <code>non est</code></li>
+  <li><strong>Logiques</strong> : <code>et</code>, <code>ou</code>, <code>non</code> — court-circuit et retour de l'opérande comme en Python</li>
+  <li><strong>Binaires</strong> : <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code></li>
+  <li><strong>Affectation augmentée</strong> : <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>**=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code></li>
+  <li><strong>Ternaire</strong> : <code>a si condition sinon b</code></li>
+  <li><strong>Indexation et tranches</strong> : <code>l[0]</code>, <code>l[-1]</code>, <code>l[1:5]</code>, <code>l[::-1]</code></li>
+</ul>
+{code_block('''si x > 0:
+    afficher("positif")
+sinonsi x < 0:
+    afficher("négatif")
+sinon:
+    afficher("zéro")
+
+tantque i < 10:
+    i += 1
+    si i == 5:
+        continuer
+    si i == 8:
+        casser
+
+pour element dans liste:
+    afficher(element)
+
+mention = "majeur" si age >= 18 sinon "mineur"
+plus_grand = maximum(a, b)''', "frython", "controle.fy")}
+<p>Les comparaisons peuvent être enchaînées (<code>0 &lt; x &lt; 10</code>). L'opérateur <code>dans</code> fonctionne sur les chaînes, listes, tuples, dictionnaires et ensembles ; <code>non dans</code> est son opposé.</p>
+""")
+
+# 08 -------------------------------------------------------------------------
+_sec("fonctions", "Fonctions, fermetures et décorateurs", "Fonctions", f"""
+{code_block('''déf saluer(nom, salutation="Bonjour", *autres, **options):
+    retourner f"{salutation}, {nom}"
+
+déf decorateur(f):
+    déf enveloppe(*args, **kwargs):
+        afficher("avant")
+        retourner f(*args, **kwargs)
+    retourner enveloppe
+
+@decorateur
+déf calcul(x):
+    retourner x * 2
+
+double = lambda x: x * 2''', "frython", "fonctions.fy")}
+<p>Les fonctions acceptent les valeurs par défaut, <code>*reste</code>, <code>**options</code>, les arguments nommés, les décorateurs, les fonctions imbriquées, les fermetures (<code>nonlocal</code>, <code>global</code>) et la récursion. Frython n'a pas de générateurs ni de <code>rendement</code> (<code>yield</code>).</p>
+{callout("tip", "<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières et d'appels récursifs à elles-mêmes (comme <code>fibonacci</code>) sont compilées en instructions entières 64 bits dans <code>intvm.rs</code>, sans encapsulation <code>Value</code>. Les débordements et divisions par zéro restent détectés.</p>")}
+""")
+
+# 09 -------------------------------------------------------------------------
+_sec("classes", "Classes, héritage et méthodes spéciales", "Classes & héritage", f"""
+{code_block('''classe Point:
+    déf __init__(soi, x, y):
+        soi.x = x
+        soi.y = y
+
+    déf norme(soi):
+        retourner (soi.x ** 2 + soi.y ** 2) ** 0.5
+
+    déf __str__(soi):
+        retourner f"Point({soi.x}, {soi.y})"
+
+classe PointColore(Point):
+    déf __init__(soi, x, y, couleur):
+        super().__init__(x, y)
+        soi.couleur = couleur
+
+p = PointColore(3, 4, "champagne")
+afficher(p, p.norme())''', "frython", "points.fy")}
+<p>Sont pris en charge : l'héritage simple et multiple, <code>super()</code>, <code>__init__</code>, les attributs de classe, les méthodes, les décorateurs et les méthodes spéciales <code>__str__</code>, <code>__repr__</code>, <code>__len__</code>, <code>__getitem__</code>, <code>__setitem__</code>, <code>__contains__</code>, <code>__iter__</code>, <code>__next__</code>, <code>__call__</code>, <code>__eq__</code>, <code>__lt__</code>…</p>
+{callout("info", "<p>Les modules qui utilisent des classes, fermetures, <code>lambda</code>, <code>global</code>/<code>nonlocal</code> ou des décorateurs s'exécutent dans l'interpréteur d'arbre (mode environnement), 100 % fonctionnel mais plus lent que le mode bytecode réservé au code simple.</p>")}
+""")
+
+# 10 -------------------------------------------------------------------------
+_sec("exceptions", "Exceptions et erreurs", "Exceptions", f"""
+{code_block('''essayer:
+    x = 1 // 0
+sauf ErreurDivisionZero comme e:
+    afficher("Division par zéro :", e)
+sauf (ErreurType, ErreurValeur):
+    afficher("Autre erreur")
+sinon:
+    afficher("Aucune erreur")
+finalement:
+    afficher("Fin")
+
+lever ErreurValeur("valeur invalide")
+affirmer x > 0, "x doit être positif"''', "frython", "exceptions.fy")}
+<p>Les mots-clés sont <code>essayer</code>, <code>sauf</code>, <code>sinon</code>, <code>enfin</code> (alias <code>finalement</code>), <code>lever</code> et <code>affirmer</code>. Les noms d'erreurs français et leurs alias anglais sont acceptés (voir <a href="#erreurs">Erreurs</a>). Un objet erreur expose <code>.message</code> et <code>.type</code> ; les traces d'appels s'affichent en français (« Pile d'appels (du plus ancien au plus récent) »).</p>
+""")
+
+# 11 -------------------------------------------------------------------------
+_sec("comprehensions", "Compréhensions et syntaxes particulières", "Compréhensions", f"""
+{code_block('''carres = [x * x pour x dans intervalle(10)]
+pairs  = [x pour x dans intervalle(20) si x % 2 == 0]
+table  = {x: x * 2 pour x dans intervalle(5)}
+uniques = {x % 5 pour x dans intervalle(20)}
+grille = [(x, y) pour x dans intervalle(3) pour y dans intervalle(3)]''', "frython", "comprehensions.fy")}
+<ul>
+  <li>Compréhensions de liste, d'ensemble et de dictionnaire ; plusieurs <code>pour</code> et filtres <code>si</code>.</li>
+  <li>La syntaxe génératrice <code>(x pour x dans …)</code> et les appels <code>f(x pour x dans …)</code> sont acceptés et évalués comme des listes (pas de générateurs paresseux).</li>
+  <li><code>rendement</code> (<code>yield</code>), <code>avec</code> (<code>with</code>) et <code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>) ne sont pas pris en charge et produisent une erreur explicite.</li>
+  <li><code>certains</code> (alias <code>any</code>) est vrai si au moins un élément est vrai ; <code>aucun</code> est vrai si aucun élément n'est vrai (négation de <code>certains</code>).</li>
+</ul>
+""")
+
+# 12 -------------------------------------------------------------------------
+_sec("integrees", "Fonctions intégrées", "Fonctions intégrées", f"""
+{table(["Frython", "Alias anglais", "Rôle"], [
+    ["<code>afficher</code>", "<code>print</code>", "Afficher des valeurs (<code>sep=</code>/<code>separateur=</code>, <code>fin=</code>/<code>end=</code>)"],
+    ["<code>saisir</code>", "<code>input</code>", "Lire une ligne au clavier"],
+    ["<code>longueur</code>", "<code>len</code>", "Longueur d'une chaîne, liste, tuple, dictionnaire, ensemble, intervalle"],
+    ["<code>intervalle</code>", "<code>range</code>", "Plage de nombres (<code>intervalle(stop)</code>, <code>(start, stop, step)</code>)"],
+    ["<code>liste</code>, <code>tuple</code>, <code>dictionnaire</code>, <code>ensemble</code>", "<code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>", "Construire des collections"],
+    ["<code>chaine</code>, <code>entier</code>, <code>decimal</code>, <code>booleen</code>", "<code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code>", "Conversions"],
+    ["<code>repr</code>, <code>type</code>", "<code>repr</code>", "Représentation, nom du type"],
+    ["<code>enumerer</code>, <code>zipper</code>", "<code>enumerate</code>, <code>zip</code>", "Itérateurs combinés"],
+    ["<code>mapper</code>, <code>filtrer</code>", "<code>map</code>, <code>filter</code>", "Transformation, filtrage"],
+    ["<code>trier</code>, <code>inverser</code>", "<code>sorted</code>, <code>reversed</code>", "Tri (<code>key=</code>, <code>inverse=</code>) et inversion"],
+    ["<code>somme</code>, <code>maximum</code>, <code>minimum</code>", "<code>sum</code>, <code>max</code>, <code>min</code>", "Agrégats"],
+    ["<code>absolu</code>, <code>arrondir</code>, <code>puissance</code>", "<code>abs</code>, <code>round</code>, <code>pow</code>", "Maths simples"],
+    ["<code>tous</code>, <code>certains</code>, <code>aucun</code>", "<code>all</code>, <code>any</code>, —", "Quantificateurs (<code>aucun</code> = <code>non certains</code>)"],
+    ["<code>suivant</code>, <code>iter</code>, <code>iterer</code>", "<code>next</code>, <code>iter</code>", "Itérateurs"],
+    ["<code>ouvrir</code>", "<code>open</code>", "Ouvrir un fichier (<code>\"r\"</code>, <code>\"w\"</code>, <code>\"a\"</code>)"],
+    ["<code>divmod</code>, <code>caractere</code>, <code>ordinal</code>", "<code>divmod</code>, <code>chr</code>, <code>ord</code>", "Divers"],
+    ["<code>super</code>, <code>estinstance</code>", "<code>super</code>, <code>isinstance</code>", "Héritage, test de classe"],
+    ["<code>aide</code>, <code>sortir</code>, <code>quitter</code>", "<code>help</code>, <code>exit</code>", "Aide et sortie"],
+])}
+<p><code>afficher(x, sep=\" \", fin=\"\\n\")</code> accepte aussi <code>separateur</code> et <code>end</code>. <code>trier(liste, inverse=Vrai, key=...)</code> accepte <code>reverse</code> et <code>cle</code>.</p>
+{callout("warning", "<p><code>estinstance(1, entier)</code> renvoie <code>Faux</code> : le deuxième argument doit être une classe utilisateur (ou <code>type(x)</code>). Les modules <code>mathématiques</code> ne fournissent ni <code>factorielle</code> ni <code>pgcd</code> ni <code>arrondir</code> — utilisez <code>**</code>, <code>//</code>, le <code>arrondir</code> global ou vos propres fonctions.</p>")}
+""")
+
+# 13 -------------------------------------------------------------------------
+_sec("methodes", "Méthodes des types natifs", "Méthodes natives", f"""
+<h3>Listes</h3>
+<p><code>ajouter</code> (<code>append</code>), <code>etendre</code> (<code>extend</code>, <code>ajouter_tout</code>), <code>inserer</code> (<code>insert</code>), <code>retirer</code> (<code>remove</code>), <code>extraire</code> (<code>pop</code>), <code>vider</code> (<code>clear</code>), <code>trier</code> (<code>sort</code>), <code>inverser</code> (<code>reverse</code>), <code>indice</code> (<code>index</code>), <code>compter</code> (<code>count</code>), <code>copier</code> (<code>copy</code>). <code>liste.trier(key=..., inverse=Vrai)</code> est pris en charge.</p>
+<h3>Chaînes</h3>
+<p><code>majuscule</code> (<code>upper</code>), <code>minuscule</code> (<code>lower</code>), <code>capitaliser</code> (<code>capitalize</code>), <code>titrer</code> (<code>title</code>, <code>titre</code>), <code>remplacer</code> (<code>replace</code>), <code>diviser</code> (<code>split</code>, <code>decouper</code>), <code>joindre</code> (<code>join</code>), <code>supprimer_espaces</code> (<code>strip</code>, <code>nettoyer</code>), <code>commencer_par</code> (<code>startswith</code>, <code>commence_par</code>), <code>finir_par</code> (<code>endswith</code>, <code>finit_par</code>), <code>trouver</code> (<code>find</code>), <code>compter</code> (<code>count</code>), <code>indice</code> (<code>index</code>), <code>est_alpha</code>, <code>est_digit</code>, <code>est_alphanum</code>, <code>est_espace</code>, <code>est_majuscule</code>, <code>est_minuscule</code>, <code>est_numerique</code>, <code>centrer</code> (<code>center</code>), <code>aligner_gauche</code> (<code>ljust</code>), <code>aligner_droite</code> (<code>rjust</code>), <code>encoder</code> (<code>encode</code>).</p>
+{callout("deprecated", "<p>Il n'y a <strong>pas</strong> de méthode <code>formater</code>/<code>format</code>. Utilisez les f-strings : <code>f\"{x:.2f}\"</code>.</p>")}
+<h3>Dictionnaires et ensembles</h3>
+<p><strong>Dictionnaires</strong> : <code>obtenir</code> (<code>get</code>), <code>cles</code> (<code>keys</code>), <code>valeurs</code> (<code>values</code>), <code>elements</code> (<code>items</code>), <code>mettre_a_jour</code> (<code>update</code>), <code>extraire</code> (<code>pop</code>, <code>retirer</code>), <code>vider</code> (<code>clear</code>), <code>copier</code> (<code>copy</code>), <code>definir_defaut</code> (<code>setdefault</code>, <code>defini</code>).</p>
+<p><strong>Ensembles</strong> : <code>ajouter</code> (<code>add</code>), <code>retirer</code> (<code>remove</code>), <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>vider</code> (<code>clear</code>), <code>copier</code> (<code>copy</code>). Appartenance : <code>x dans ensemble</code>, <code>x non dans ensemble</code>.</p>
+<h3>Fichiers</h3>
+<p>Modes de <code>ouvrir</code> : <code>\"r\"</code> (lecture), <code>\"w\"</code> (écriture), <code>\"a\"</code> (ajout). Méthodes : <code>lire</code> (<code>read</code>), <code>lire_ligne</code> (<code>readline</code>), <code>lire_lignes</code> (<code>lignes</code>, <code>lines</code>), <code>ecrire</code> (<code>write</code>), <code>fermer</code> (<code>close</code>). Un fichier ouvert en lecture est itérable ligne par ligne : <code>pour ligne dans f: ...</code>.</p>
+{code_block('''f = ouvrir("notes.txt", "w")
+f.ecrire("Bonjour\\n")
+f.fermer()
+
+f = ouvrir("notes.txt", "r")
+pour ligne dans f:
+    afficher(ligne.supprimer_espaces())
+f.fermer()''', "frython", "fichiers.fy")}
+{callout("warning", "<p>Il n'y a pas de bloc <code>avec</code>/<code>with</code> : ouvrez avec <code>f = ouvrir(...)</code>, puis fermez avec <code>f.fermer()</code>. <code>lire_lignes</code> est disponible depuis Frython 2.2.1.</p>")}
+""")
+
+# 14 -------------------------------------------------------------------------
+_sec("modules-natifs", "Modules natifs et modules historiques", "Modules natifs", f"""
+<h3>Modules historiques</h3>
+{table(["Module", "Alias", "Contenu principal"], [
+    ["<code>mathematiques</code> (<code>mathématiques</code>)", "<code>math</code>", "Constantes <code>pi</code>, <code>e</code>, <code>tau</code>, <code>inf</code>, <code>nan</code> ; <code>racine_carree</code> (<code>sqrt</code>), <code>cos</code>/<code>cosinus</code>, <code>sin</code>/<code>sinus</code>, <code>tan</code>, <code>acos</code>, <code>asin</code>, <code>atan</code>, <code>atan2</code>, <code>log</code> (base optionnelle), <code>log10</code>, <code>exp</code>, <code>plancher</code> (<code>floor</code>), <code>plafond</code> (<code>ceil</code>), <code>puissance</code> (<code>pow</code>), <code>hypot</code>, <code>fabs</code>"],
+    ["<code>aleatoire</code> (<code>aléatoire</code>)", "<code>random</code>", "<code>graine</code> (<code>seed</code>), <code>entier</code> (<code>randint</code>, bornes incluses), <code>choisir</code> (<code>choice</code>, <code>choix</code>), <code>melanger</code> (<code>shuffle</code>), <code>aleatoire</code> (<code>random</code>), <code>uniforme</code> (<code>uniform</code>)"],
+    ["<code>temps</code>", "<code>time</code>", "<code>temps</code> (<code>time</code>), <code>dormir</code> (<code>sleep</code>), <code>chrono</code> (<code>perf_counter</code>)"],
+    ["<code>systeme</code> (<code>système</code>)", "<code>sys</code>", "<code>arguments</code> (<code>argv</code>), <code>sortie</code> (<code>exit</code>, <code>sortir</code>)"],
+])}
+<h3>Modules natifs (Rust, sans dépendance externe)</h3>
+{table(["Module", "Fonctions et objets"], [
+    ["<code>regex</code> (<code>re</code>, <code>expressions</code>)", "<code>compiler</code>, <code>chercher</code>, <code>correspond</code>, <code>trouver_tous</code>, <code>remplacer</code>, <code>diviser</code>. Un objet regex expose <code>.chercher()</code>, <code>.correspond()</code>, <code>.trouver_tous()</code>, <code>.remplacer()</code>, <code>.diviser()</code>, et les propriétés <code>.motif</code> (chaîne) et <code>.groupes</code> (nombre de groupes)."],
+    ["<code>empreintes</code> (<code>hashlib</code>, <code>sha</code>, <code>crypto</code>)", "<code>sha256(texte)</code> → 64 caractères hexadécimaux ; <code>sha256_fichier(chemin)</code> en flux (FIPS 180-4)."],
+    ["<code>fichiers</code> (<code>os</code>, <code>fs</code>)", "<code>parcourir</code>, <code>lister</code>, <code>existe</code>, <code>taille</code>, <code>nom</code>, <code>extension</code>, <code>lire_texte</code>, <code>ecrire_texte</code>, <code>creer_dossier</code>, <code>effacer</code>, <code>joindre</code>, <code>dossier_parent</code>, <code>dossier_temporaire</code>."],
+    ["<code>image</code> (<code>images</code>)", "<code>charger</code>, <code>enregistrer</code> (PPM P3/P6), <code>largeur</code>, <code>hauteur</code>, <code>niveaux_gris</code> (<code>gris</code>), <code>flou</code> (boîte 3×3), <code>contours</code> (Sobel), <code>appliquer(image, \"gris\" | \"flou\" | \"contours\")</code>. Méthodes : <code>.largeur()</code>, <code>.hauteur()</code>, <code>.gris()</code>, <code>.flou()</code>, <code>.contours()</code>, <code>.enregistrer(chemin)</code>."],
+    ["<code>parallelisme</code> (<code>threading</code>, <code>threads</code>, <code>parallel</code>, <code>multiprocessing</code>)", "<code>nb_coeurs()</code>, <code>empreintes_fichiers(chemins)</code>, <code>analyser_journal(...)</code>, <code>traiter_images(chemins, filtre, dossier_sortie)</code> — voir <a href=\"#concurrence\">Concurrence &amp; threads</a>."],
+])}
+<p><strong>Syntaxe regex</strong> : littéraux, <code>.</code>, classes <code>[a-z]</code>/<code>[^…]</code>, <code>\\d \\D \\w \\W \\s \\S \\b \\B</code>, ancres <code>^ $</code>, groupes capturants <code>(…)</code> et non capturants <code>(?:…)</code> (jusqu'à 15 captures), alternatives <code>|</code>, quantificateurs <code>* + ? {{m}} {{m,}} {{m,n}}</code> gourmands ou paresseux (<code>?</code>). Le moteur est conscient de l'UTF-8 : le texte ASCII garde un chemin rapide sur octets, le texte non ASCII est traité par caractères (accents, classes, <code>.</code> et <code>\\b</code>). Les remplacements acceptent <code>$0</code>, <code>$1</code>, <code>$2</code>… et <code>$$</code> pour un dollar littéral.</p>
+{code_block('''importer regex
+m = regex.compiler("(\\\\d+)-(\\\\d+)")
+afficher(m.motif, m.groupes)
+afficher(m.chercher("bloc 12-34"))
+afficher(regex.trouver_tous("\\\\d+", "1, 22, 333"))
+afficher(regex.remplacer("(\\\\w+)@(\\\\w+)", "alice@test", "$2/$1"))
+
+importer empreintes
+afficher(empreintes.sha256("abc"))
+# ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+de empreintes importer sha256_fichier''', "frython", "modules.fy")}
+{callout("info", "<p>Depuis Frython 2.2.1 : <code>regex.chercher(\".\", \"é\")</code> renvoie <code>\"é\"</code>, les références de remplacement multi-chiffres comme <code>$10</code> fonctionnent, et <code>.motif</code> / <code>.groupes</code> sont de vraies propriétés.</p>")}
+""")
+
+# 15 -------------------------------------------------------------------------
+_sec("concurrence", "Concurrence et threads natifs", "Concurrence & threads", f"""
+<p>Frython n'a pas de GIL : le module <code>parallelisme</code> s'appuie sur <code>std::thread::scope</code> de Rust. Les threads sont de vrais threads du système d'exploitation, sans verrou global, et les valeurs sont libérées de façon déterministe (pas de ramasse-miettes).</p>
+<ul>
+  <li><code>parallelisme.nb_coeurs()</code> → nombre de cœurs CPU.</li>
+  <li><code>parallelisme.empreintes_fichiers(chemins)</code> → dictionnaire <code>chemin → SHA-256</code>, calculé sur plusieurs threads (jusqu'à 2 × cœurs).</li>
+  <li><code>parallelisme.analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)</code> → dictionnaire avec les clés <code>lignes</code>, <code>erreurs</code>, <code>ips</code>, <code>top</code> (liste de tuples <code>(ip, nombre)</code> triée par nombre décroissant puis IP) et <code>threads</code>.</li>
+  <li><code>parallelisme.traiter_images(chemins, filtre, dossier_sortie)</code> → nombre d'images traitées en parallèle (<code>\"gris\"</code>, <code>\"flou\"</code>, <code>\"contours\"</code>).</li>
+</ul>
+{code_block('''# Analyseur de journal serveur géant (regex + threads natifs)
+importer parallelisme
+resultat = parallelisme.analyser_journal(
+    "acces.log",
+    "^(\\\\d+\\\\.\\\\d+\\\\.\\\\d+\\\\.\\\\d+) - - \\\\[[^\\\\]]+\\\\] \\"(?:GET|POST) [^\\"]*\\" (\\\\d{3})",
+    1, 2, 404)
+afficher(resultat["lignes"], resultat["erreurs"], resultat["top"])
+
+# Filtres d'images par lot, pixel par pixel, sur tous les cœurs
+importer fichiers
+photos = [c pour c dans fichiers.parcourir("photos") si fichiers.extension(c) == "ppm"]
+n = parallelisme.traiter_images(photos, "gris", "photos_filtrees")
+
+# SHA-256 de 50 000 fichiers en parallèle + doublons
+chemins = fichiers.parcourir("donnees")
+empreintes = parallelisme.empreintes_fichiers(chemins)
+vus = ensemble()
+doublons = 0
+pour h dans empreintes.valeurs():
+    si h dans vus:
+        doublons += 1
+    sinon:
+        vus.ajouter(h)
+afficher(longueur(empreintes), doublons)''', "frython", "gros_travaux.fy")}
+{callout("warning", "<p><strong>Limite.</strong> Il n'existe pas d'API <code>Thread</code> générique ni de module <code>multiprocessing</code> à la Python : le multithread passe uniquement par les fonctions natives <code>parallelisme.*</code>. L'itération directe sur un fichier reste disponible : <code>f = ouvrir(\"acces.log\")</code> puis <code>pour ligne dans f:</code>.</p>")}
+""")
+
+# 16 -------------------------------------------------------------------------
+_sec("paquets", "Paquets et modules utilisateur", "Paquets & modules", f"""
+<p>Frython charge des modules <code>.fy</code> et des <strong>paquets</strong> : dossiers contenant un fichier <code>__init__.fy</code>, imbriqués sur plusieurs niveaux.</p>
+{code_block('''importer mesoutils
+de mesoutils.maths importer carre, cube
+importer paquets.mesoutils comme mu
+importer paquets.mesoutils.maths
+afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))''', "frython", "imports.fy")}
+<ul>
+  <li>Les sous-modules sont attachés au paquet parent : <code>paquets.mesoutils.maths.carre(6)</code> fonctionne.</li>
+  <li>Depuis la version 2.2.1, <code>de paquet importer sous_module</code> charge automatiquement le sous-module si <code>__init__.fy</code> ne l'a pas déjà importé.</li>
+  <li>Un module s'exécute une seule fois puis est mis en cache ; <code>importer</code> deux fois ne le réexécute pas.</li>
+  <li>Chaque module expose <code>__name__</code>, <code>__file__</code> et, pour un paquet, <code>__paquet__</code>.</li>
+  <li><strong>Chemins de recherche</strong> : dossier du script, dossier courant, <code>bibliotheque/</code> du dossier courant, <code>bibliotheque/</code> et <code>paquets/</code> à côté de l'exécutable, <code>FRYTHONPATH</code> (séparateur <code>;</code> sous Windows, <code>:</code> ailleurs), <code>~/.frython/paquets</code>.</li>
+</ul>
+{code_block('''frython --ajouter-paquet .\\mon_paquet     # dossier avec __init__.fy ou fichier .fy
+frython --paquets                         # liste les paquets installés et les chemins
+frython --retirer-paquet mon_paquet       # désinstalle proprement''', "powershell", "PowerShell")}
+<p>Un paquet d'exemple, <code>statistiques</code>, est livré dans <code>bibliotheque/statistiques/</code> (fonctions <code>moyenne</code>, <code>maximum</code>, <code>minimum</code>, <code>etendue</code>, <code>normaliser</code>) :</p>
+{code_block('''importer statistiques
+afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))''', "frython", "statistiques.fy")}
+{callout("warning", "<p><strong>Limites.</strong> Les paquets Python externes (pip, <code>.py</code>) ne sont pas chargeables, les packages namespace sans <code>__init__.fy</code> ne sont pas pris en charge, et il n'y a pas d'API <code>Thread</code> générique.</p>")}
+""")
+
+# 17 -------------------------------------------------------------------------
+_sec("erreurs", "Erreurs et exceptions", "Erreurs", f"""
+<p>Les noms canoniques sont en français ; les alias anglais sont acceptés. Un objet erreur expose <code>.message</code> et <code>.type</code>.</p>
+{table(["Français", "Anglais", "Cas typique"], [
+    ["<code>Erreur</code> / <code>Exception</code>", "<code>Exception</code>", "Erreur générique"],
+    ["<code>ErreurValeur</code>", "<code>ValueError</code>", "Valeur invalide"],
+    ["<code>ErreurType</code>", "<code>TypeError</code>", "Mauvais type"],
+    ["<code>ErreurNom</code>", "<code>NameError</code>", "Nom non défini"],
+    ["<code>ErreurIndex</code>", "<code>IndexError</code>", "Indice hors limites"],
+    ["<code>ErreurCle</code>", "<code>KeyError</code>", "Clé absente"],
+    ["<code>ErreurDivisionZero</code>", "<code>ZeroDivisionError</code>", "Division par zéro"],
+    ["<code>ErreurFichier</code>", "<code>FileNotFoundError</code>", "Fichier introuvable"],
+    ["<code>ErreurPermission</code>", "<code>PermissionError</code>", "Accès refusé"],
+    ["<code>ErreurAttribut</code>", "<code>AttributeError</code>", "Attribut absent"],
+    ["<code>ErreurRecursion</code>", "<code>RecursionError</code>", "Récursion trop profonde"],
+    ["<code>ErreurSyntaxe</code>", "<code>SyntaxError</code>", "Erreur de syntaxe"],
+    ["<code>ErreurAssertion</code>", "<code>AssertionError</code>", "Assertion fausse"],
+    ["<code>ErreurImport</code>", "<code>ImportError</code> / <code>ModuleNotFoundError</code>", "Module inconnu"],
+    ["<code>ErreurDebordement</code>", "<code>OverflowError</code>", "Débordement"],
+    ["<code>ErreurArret</code>", "<code>StopIteration</code>", "Fin d'itérateur"],
+    ["<code>ErreurFinFichier</code>", "<code>EOFError</code>", "Fin de fichier"],
+    ["<code>InterruptionClavier</code>", "<code>KeyboardInterrupt</code>", "Interruption clavier"],
+    ["<code>ErreurOS</code>", "<code>OSError</code>", "Erreur système"],
+    ["<code>ErreurRuntime</code>", "<code>RuntimeError</code>", "Erreur d'exécution"],
+    ["<code>ErreurTimeout</code>", "<code>TimeoutError</code>", "Délai dépassé"],
+    ["<code>ErreurUnicode</code>", "<code>UnicodeError</code>", "Erreur d'encodage"],
+])}
+{code_block('''essayer:
+    afficher(10 // 0)
+sauf ErreurDivisionZero comme e:
+    afficher(e.type, e.message)''', "frython", "erreurs.fy")}
+""")
+
+# 18 -------------------------------------------------------------------------
+_sec("limites", "Limites et compatibilité", "Limites & compatibilité", f"""
+<p>Frython reprend la sémantique de Python pour l'essentiel (indentation, f-strings, opérateurs, littéraux, compréhensions, tranches, fonctions, classes, exceptions, décorateurs, <code>lambda</code>, <code>*args</code>, <code>**kwargs</code>), avec ses propres limites.</p>
+{table(["Fonctionnalité", f"Statut dans Frython {VERSION}"], [
+    ["Modules <code>.fy</code>, paquets avec <code>__init__.fy</code>, sous-modules", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["Modules natifs Rust (regex, SHA-256, fichiers, images PPM, parallélisme)", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["Générateurs, <code>rendement</code> (<code>yield</code>)", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["<code>avec</code> / <code>with</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["<code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>)", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["<code>eval</code> / <code>exec</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["Méthode <code>.format()</code> / <code>formater</code>", "<span class=\"badge badge-warning\">Non pris en charge</span> — utilisez les f-strings"],
+    ["Paquets Python externes (pip, <code>.py</code>), <code>functools</code>", "<span class=\"badge badge-warning\">Non chargeables</span>"],
+    ["Packages namespace sans <code>__init__.fy</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["API <code>Thread</code> générique", "<span class=\"badge badge-warning\">Non disponible</span> — utiliser <code>parallelisme.*</code>"],
+    ["Serveur HTTP, API web, async/await, IA intégrée, interop C/Python", f"<span class=\"badge badge-muted\">Hors périmètre de la version {VERSION}</span>"],
+])}
+{callout("deprecated", "<p><strong>Non pris en charge.</strong> Les mots <code>avec</code>/<code>with</code>, <code>rendement</code>/<code>yield</code>, <code>asynchrone</code>/<code>async</code> et <code>attendre</code>/<code>await</code> sont reconnus par le lexeur mais rejetés avec une erreur explicite. Utilisez <code>ouvrir()</code>/<code>fermer()</code>, les f-strings, les compréhensions et les modules natifs.</p>")}
+<p>Les assistants IA connaissent Python : fournissez-leur <a href="../llms.txt">llms.txt</a> ou <a href="../llms-full.txt">llms-full.txt</a> pour obtenir du code Frython correct.</p>
+""")
+
+# 19 -------------------------------------------------------------------------
+_sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
+<p>Mesures réalisées sur la même machine Windows (4 cœurs) face à <strong>CPython 3.14.3</strong>, avec le même algorithme dans les deux langages. Temps d'exécution : meilleur de 3 exécutions. Scripts dans <a href="{REPO}/tree/main/benchmarks" target="_blank" rel="noopener"><code>benchmarks/</code></a>.</p>
+{table(["Benchmark", "Frython 2.2", "CPython 3.14.3", "Écart"], [
+    ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>1,14 s</strong>", "3,54 s", "2,39 s plus rapide (3,1×)"],
+    ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>1,97 s</strong>", "3,73 s", "1,76 s plus rapide (1,9×)"],
+    ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>2,72 s</strong>", "4,38 s", "1,66 s plus rapide (1,6×)"],
+    ["<code>matrices</code> — multiplication 260 × 260", "<strong>2,76 s</strong>", "4,69 s", "1,93 s plus rapide (1,7×)"],
+    ["<code>fibonacci</code> — récursif naïf <code>fib(35)</code>", "<strong>0,54 s</strong>", "2,55 s", "2,01 s plus rapide (4,7×)"],
+    ["<code>journal</code> — 2 000 000 de lignes, regex + threads", "<strong>2,20 s</strong>", "3,77 s", "1,57 s plus rapide (1,7×)"],
+    ["<code>images</code> — 20 images 640×480 en niveaux de gris", "<strong>0,20 s</strong>", "5,66 s", "5,46 s plus rapide (29×)"],
+    ["<code>empreintes</code> — SHA-256 de 50 000 fichiers + doublons", "<strong>3,85 s</strong>", "10,82 s", "6,97 s plus rapide (2,8×)"],
+])}
+{callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.</p>")}
+<h3>Mémoire et démarrage</h3>
+<p>Sur le pic de mémoire de travail mesuré, Frython consomme moins que CPython sur cinq scripts (<code>boucle</code>, <code>comprehension</code>, <code>matrices</code>, <code>fibonacci</code>, <code>images</code>), mais davantage sur <code>crible</code> (141 Mo contre 56 Mo), <code>journal</code> (189 Mo contre 13 Mo) et <code>empreintes</code> (49 Mo contre 29 Mo). Au démarrage, la médiane est de <strong>13,0 ms</strong> pour <code>frython.exe -c "passer"</code> contre <strong>60,9 ms</strong> pour <code>python -c pass</code> (5 exécutions).</p>
+<p>Les données des trois gros travaux sont générées par <code>python benchmarks/preparer_donnees.py</code> dans le dossier temporaire. Les temps varient selon la charge de la machine : relancez les scripts pour comparer. Voir aussi les <a href="../#benchmarks">graphiques de benchmarks</a> sur l'accueil.</p>
+""")
+
+# 20 -------------------------------------------------------------------------
+_sec("architecture", "Compilateur, VM et architecture", "Compilateur & architecture", f"""
+{code_block('''Code Frython (.fy)
+       ↓
+  [LEXEUR]       natif/src/lexer.rs     mots-clés FR/EN, indentation, chaînes, nombres, f-strings
+       ↓
+  [PARSEUR]      natif/src/parser.rs    descente récursive → AST (natif/src/ast.rs)
+       ↓
+  [RÉSOLVEUR]    natif/src/resolver.rs  mode rapide : variables → emplacements numérotés
+       ↓
+  [COMPILATEUR]  natif/src/vm.rs        AST → bytecode (super-instructions) ou arbre
+       ↓
+  [VM / INTERP]  natif/src/vm.rs + interp.rs   exécution, appels, exceptions, classes, modules
+       ↓
+     Résultat''', "text", "pipeline")}
+{table(["Fichier", "Responsabilité"], [
+    ["<code>lexer.rs</code>", "Tokenisation (mots-clés français et alias, opérateurs, indentation)"],
+    ["<code>parser.rs</code> / <code>ast.rs</code>", "Analyse syntaxique complète (blocs, compréhensions, classes, f-strings)"],
+    ["<code>resolver.rs</code>", "Résolution des noms et emplacements ; décide du mode rapide"],
+    ["<code>vm.rs</code>", "Compilateur bytecode + machine virtuelle à pile, super-instructions"],
+    ["<code>intvm.rs</code>", "Palier entier 64 bits pour les fonctions récursives pures (<code>fibonacci</code>, factorielle, PGCD…)"],
+    ["<code>interp.rs</code>", "Interpréteur d'arbre (classes, fermetures, lambda), opérateurs, itérateurs, exceptions, modules et paquets"],
+    ["<code>value.rs</code>", "Valeurs compactes de 16 octets, environnements, types, objets module/image/regex"],
+    ["<code>builtins.rs</code>", "Fonctions intégrées, méthodes, modules historiques, tri natif"],
+    ["<code>regex.rs</code>, <code>crypto.rs</code>, <code>image.rs</code>, <code>stdlib.rs</code>", "Modules natifs Rust : regex, SHA-256, images PPM, fichiers, threads"],
+    ["<code>main.rs</code>", "CLI, REPL, aide, liste des mots-clés, gestion des paquets"],
+])}
+<p><strong>Mode rapide.</strong> Les modules sans classes, closures, lambdas, <code>global</code>/<code>nonlocal</code> ni décorateurs sont compilés en bytecode : variables en emplacements numérotés, <code>Value</code> de 16 octets, entiers <code>i64</code> non encapsulés, trames d'appel sur la pile, super-instructions (test + saut fusionnés, <code>x % c</code>, <code>x * x</code>, <code>x += 1</code>, appels récursifs fusionnés) et tri natif des entiers et des chaînes.</p>
+<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
+<p><strong>Mode environnement.</strong> Les modules avec classes, closures, <code>lambda</code>, <code>global</code>/<code>nonlocal</code> ou générateurs utilisent l'interpréteur d'arbre : mêmes sémantiques, exécution plus lente. Il n'y a ni ramasse-miettes ni GIL ; le cœur Rust n'utilise aucune dépendance externe.</p>
+""")
+
+# 21 -------------------------------------------------------------------------
+_FAQ = [
+    ("Frython est-il un paquet Python ?", "Non. Frython 2.x est un langage natif écrit en Rust. <code>frython.exe</code> est un binaire autonome ; Python n'est pas nécessaire à l'exécution. L'ancien paquet <code>pip install frython</code> (1.x) reste disponible pour la rétrocompatibilité."),
+    ("Frython est-il plus rapide que Python ?", "Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif <code>fib(35)</code> (4,7×), analyse de 2 M de lignes de journal, filtres d'images (29×) et SHA-256 de 50 000 fichiers en parallèle (2,8×). Voir la section Benchmarks et sa note de mesure."),
+    ("Puis-je écrire du Python classique ?", "La syntaxe est celle de Python et les alias anglais (<code>def</code>, <code>print</code>, <code>range</code>, <code>for</code>, <code>in</code>…) sont acceptés. Le français est la syntaxe principale."),
+    ("Quels modules sont disponibles ?", "Modules natifs : <code>regex</code>, <code>empreintes</code>, <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> ; modules historiques : <code>mathematiques</code>, <code>aleatoire</code>, <code>temps</code>, <code>systeme</code>. Les paquets Python externes (pip) ne sont pas chargeables ; Frython charge ses propres modules <code>.fy</code> et paquets avec <code>__init__.fy</code>."),
+    ("Frython gère-t-il les gros travaux et le multithread ?", "Oui : <code>parallelisme.analyser_journal</code> analyse des millions de lignes avec regex sur plusieurs threads, <code>parallelisme.traiter_images</code> applique des filtres pixel par pixel en parallèle et <code>parallelisme.empreintes_fichiers</code> calcule le SHA-256 de dizaines de milliers de fichiers. Les threads sont natifs (Rust <code>std::thread::scope</code>), sans GIL."),
+    ("Quelles fonctionnalités ne sont pas prises en charge ?", "<code>rendement</code> (yield), les générateurs paresseux, <code>eval</code>/<code>exec</code>, <code>avec</code> (with), <code>asynchrone</code>/<code>attendre</code> (async/await), la méthode <code>formater</code>/<code>format</code>, les paquets Python externes et les packages namespace sans <code>__init__.fy</code>."),
+    ("Les IA peuvent-elles écrire du Frython ?", "Oui : fournissez <a href=\"../llms.txt\">llms.txt</a> ou <a href=\"../llms-full.txt\">llms-full.txt</a> à votre assistant. Le code Frython est du Python avec la table de traduction française."),
+    ("Sur quelles plateformes Frython fonctionne-t-il ?", "Windows (installateur et <code>frython.exe</code> fournis). Le code Rust se compile aussi avec <code>cargo build --release</code> dans <code>natif/</code> pour Linux et macOS ; aucun binaire précompilé n'est publié pour ces deux systèmes à ce jour."),
+    ("Le Playground exécute-t-il le vrai compilateur Frython ?", "Non. Le Playground du site est une démonstration : un mini-interpréteur écrit en JavaScript exécute un sous-ensemble du langage directement dans votre navigateur (sans serveur). Les modules <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> et les classes n'y sont pas disponibles. Pour le compilateur complet, installez <code>frython.exe</code>."),
+]
+_faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in _FAQ)
+_sec("faq", "Questions fréquentes", "FAQ", _faq_html)
+
+# 22 -------------------------------------------------------------------------
+_sec("contribuer", "Contribuer et licence", "Contribuer", f"""
+<ol>
+  <li>Forkez le <a href="{REPO}" target="_blank" rel="noopener">dépôt GitHub</a>.</li>
+  <li>Créez une branche : <code>git checkout -b fonctionnalite/ma-fonctionnalite</code>.</li>
+  <li>Lancez les tests du langage : <code>natif/target/release/frython.exe tests_natif/test_langage.fy</code>, <code>test_rapide.fy</code> et <code>test_modules.fy</code>.</li>
+  <li>Générez les données (<code>python benchmarks/preparer_donnees.py</code>) et testez les benchmarks et l'ancien paquet Python (<code>python -m unittest tests/test_frython.py -v</code>).</li>
+  <li>Ouvrez une <a href="{REPO}/pulls" target="_blank" rel="noopener">Pull Request</a> et suivez le <a href="../legal/code-of-conduct/">code de conduite</a>. Pour une faille de sécurité, consultez la <a href="../security/">politique de sécurité</a>.</li>
+</ol>
+<p><strong>Licence MIT</strong> — libre d'utilisation, de modification et de distribution. Voir <a href="../legal/license/">Licence &amp; crédits</a>.</p>
+""")
+
+
+SECTIONS = [dict(s, num="%02d" % (i + 1)) for i, s in enumerate(_SECTIONS)]
+FAQ = _FAQ
