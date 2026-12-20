@@ -128,6 +128,25 @@ impl Parser {
             self.expect(&Tok::Newline, "fin de ligne");
             decorators.push(d);
         }
+        if self.at_kw(Kw::Asynchrone) {
+            self.pos += 1;
+            if self.at_kw(Kw::Def) {
+                let mut d = self.parse_def()?;
+                d.decorators = decorators;
+                d.is_async = true;
+                return Ok(Stmt::Def(d));
+            }
+            if !decorators.is_empty() {
+                return Err(syntax_err(self.line(), "un décorateur doit précéder une fonction ou une classe"));
+            }
+            if self.at_kw(Kw::Avec) {
+                return self.parse_with();
+            }
+            if self.at_kw(Kw::Pour) {
+                return self.parse_for();
+            }
+            return Err(syntax_err(self.line(), "après « asynchrone », attendez « déf », « avec » ou « pour »"));
+        }
         if self.at_kw(Kw::Def) {
             let mut d = self.parse_def()?;
             d.decorators = decorators;
@@ -144,6 +163,7 @@ impl Parser {
             Tok::Kw(Kw::Tantque) => self.parse_while(),
             Tok::Kw(Kw::Pour) => self.parse_for(),
             Tok::Kw(Kw::Essayer) => self.parse_try(),
+            Tok::Kw(Kw::Avec) => self.parse_with(),
             Tok::Kw(Kw::Importer) => self.parse_import(),
             Tok::Kw(Kw::De) => self.parse_from_import(),
             _ => {
@@ -207,7 +227,28 @@ impl Parser {
         self.expect(&Tok::RParen, ")")?;
         self.expect(&Tok::Colon, ":")?;
         let body = self.parse_block()?;
-        Ok(Def { name, params, body, decorators: Vec::new(), n_locals: 0, is_fast: false })
+        Ok(Def { name, params, body, decorators: Vec::new(), n_locals: 0, is_fast: false, is_async: false })
+    }
+
+    fn parse_with(&mut self) -> Result<Stmt, String> {
+        self.expect_kw(Kw::Avec, "avec")?;
+        let mut items = Vec::new();
+        loop {
+            let context = self.parse_expr()?;
+            let target = if self.eat_kw(Kw::Comme) {
+                let te = self.parse_expr()?;
+                Some(self.to_target(te).map_err(|e| syntax_err(self.line(), &e))?)
+            } else {
+                None
+            };
+            items.push(WithItem { context, target });
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        self.expect(&Tok::Colon, ":")?;
+        let body = self.parse_block()?;
+        Ok(Stmt::With(items, body))
     }
 
     fn parse_params(&mut self, stop: &Tok) -> Result<Vec<Param>, String> {
@@ -508,13 +549,6 @@ impl Parser {
             }
             return Ok(if is_global { Stmt::Global(names) } else { Stmt::Nonlocal(names) });
         }
-        if self.at_kw(Kw::Rendement) {
-            return Err(syntax_err(self.line(), "les générateurs (rendement) ne sont pas encore pris en charge"));
-        }
-        if self.at_kw(Kw::Avec) || self.at_kw(Kw::Asynchrone) || self.at_kw(Kw::Attendre) {
-            return Err(syntax_err(self.line(), "cette construction n'est pas encore prise en charge"));
-        }
-
         let first = self.parse_expr_list()?;
         let line = self.line();
         if self.at(&Tok::Eq) {
@@ -594,6 +628,20 @@ impl Parser {
     pub fn parse_expr(&mut self) -> Result<Expr, String> {
         if self.at_kw(Kw::Lambda) {
             return self.parse_lambda();
+        }
+        if self.at_kw(Kw::Rendement) {
+            self.pos += 1;
+            if self.at_line_end()
+                || self.at(&Tok::Comma)
+                || self.at(&Tok::RParen)
+                || self.at(&Tok::RBracket)
+                || self.at(&Tok::RBrace)
+                || self.at(&Tok::Colon)
+            {
+                return Ok(Expr::Yield(None));
+            }
+            let value = self.parse_expr()?;
+            return Ok(Expr::Yield(Some(Box::new(value))));
         }
         self.parse_ternary()
     }
@@ -776,6 +824,10 @@ impl Parser {
     }
 
     fn parse_unary(&mut self) -> Result<Expr, String> {
+        if self.eat_kw(Kw::Attendre) {
+            let e = self.parse_unary()?;
+            return Ok(Expr::Await(Box::new(e)));
+        }
         if self.eat(&Tok::Minus) {
             let e = self.parse_unary()?;
             return Ok(Expr::Unary(UnOp::Neg, Box::new(e)));
@@ -1163,6 +1215,19 @@ pub fn parse_fstring(raw: &str, line: u32) -> Result<Vec<FPart>, String> {
         parts.push(FPart::Lit(unescape(&lit)));
     }
     Ok(parts)
+}
+
+pub fn parse_expression_source(source: &str) -> Result<Expr, String> {
+    let toks = Lexer::new(source)
+        .tokenize()
+        .map_err(|e| format!("ErreurSyntaxe: ligne {}: {}", e.line, e.msg))?;
+    let mut p = Parser::new(toks);
+    let expr = p.parse_expr().map_err(|e| format!("ErreurSyntaxe: {}", e))?;
+    while p.eat(&Tok::Newline) {}
+    if !p.at(&Tok::Eof) {
+        return Err("ErreurSyntaxe: texte en trop après l'expression".to_string());
+    }
+    Ok(expr)
 }
 
 pub fn parse_source(source: &str) -> Result<Vec<Stmt>, String> {
