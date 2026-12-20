@@ -2,7 +2,7 @@
 """Pages Packages, Communauté et Blog."""
 import json
 from site_core import (
-    SITE, VERSION, DATE_FR, REPO, ISSUES, DISCUSSIONS, SPONSORS, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
+    SITE, VERSION, DATE_FR, REPO, ISSUES, DISCUSSIONS, SPONSORS, SPONSOR_BUTTON, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
     e, layout, page_hero, toc_nav, write,
 )
 from contenu_blog import ARTICLES, CATEGORIES, CHANGELOG, FEATURED
@@ -417,7 +417,7 @@ cargo build --release
         <h3>{icon('award', 16)} GitHub Sponsors</h3>
         <p>Soutenez le développement de Frython par un don ponctuel ou mensuel via GitHub Sponsors. Le projet ne promet ni contrepartie commerciale ni exposition de logo automatique : les fonds soutiennent le temps de maintenance, les tests et la documentation.</p>
         <p class="small muted">Aucun palier de sponsoring n'est affiché ici. Consultez la page GitHub Sponsors du mainteneur pour les modalités à jour.</p>
-        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{SPONSORS}" target="_blank" rel="noopener">{icon('heart', 15)} Ouvrir GitHub Sponsors</a></div>
+        <div class="dl-actions"><a class="btn btn-primary magnetic" href="{SPONSORS}" target="_blank" rel="noopener">{icon('heart', 15)} Ouvrir GitHub Sponsors</a><span class="sponsor-embed">{SPONSOR_BUTTON}</span></div>
       </div>
     </div>
   </section>
