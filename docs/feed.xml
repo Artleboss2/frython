@@ -2,60 +2,60 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Blog Frython</title>
-    <link>https://artleboss2.github.io/frython/blog/</link>
-    <atom:link href="https://artleboss2.github.io/frython/feed.xml" rel="self" type="application/rss+xml" />
+    <link>https://frython.vercel.app/blog/</link>
+    <atom:link href="https://frython.vercel.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Notes de version, ingénierie, tutoriels et sécurité autour du langage de programmation français Frython.</description>
     <language>fr-FR</language>
     <lastBuildDate>Sun, 20 Dec 2026 12:00:00 +0000</lastBuildDate>
     <image>
-      <url>https://artleboss2.github.io/frython/assets/img/icone-512.png</url>
+      <url>https://frython.vercel.app/assets/img/icone-512.png</url>
       <title>Blog Frython</title>
-      <link>https://artleboss2.github.io/frython/blog/</link>
+      <link>https://frython.vercel.app/blog/</link>
     </image>
     <item>
       <title>Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée</title>
-      <link>https://artleboss2.github.io/frython/blog/frython-2-2-1/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/frython-2-2-1/</guid>
+      <link>https://frython.vercel.app/blog/frython-2-2-1/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/frython-2-2-1/</guid>
       <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
       <category>Release</category>
       <description>La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.</description>
     </item>
     <item>
       <title>Frython 2.2 : palier entier, modules natifs et gros travaux</title>
-      <link>https://artleboss2.github.io/frython/blog/frython-2-2-palier-entier-et-gros-travaux/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/frython-2-2-palier-entier-et-gros-travaux/</guid>
+      <link>https://frython.vercel.app/blog/frython-2-2-palier-entier-et-gros-travaux/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/frython-2-2-palier-entier-et-gros-travaux/</guid>
       <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
       <category>Release</category>
       <description>Comment Frython 2.2 passe devant CPython 3.14.3 sur huit benchmarks, ajoute le multithread natif sans GIL et ouvre les paquets .fy.</description>
     </item>
     <item>
       <title>Anatomie de la VM Frython : super-instructions et palier entier</title>
-      <link>https://artleboss2.github.io/frython/blog/anatomie-vm-frython/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/anatomie-vm-frython/</guid>
+      <link>https://frython.vercel.app/blog/anatomie-vm-frython/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/anatomie-vm-frython/</guid>
       <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
       <category>Ingénierie</category>
       <description>Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.</description>
     </item>
     <item>
       <title>Analyser 2 millions de lignes de journal avec regex et threads natifs</title>
-      <link>https://artleboss2.github.io/frython/blog/analyser-journal-2-millions-lignes/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/analyser-journal-2-millions-lignes/</guid>
+      <link>https://frython.vercel.app/blog/analyser-journal-2-millions-lignes/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/analyser-journal-2-millions-lignes/</guid>
       <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
       <category>Tutoriel</category>
       <description>Un script Frython complet pour compter les erreurs 404 et classer les IP sur un journal volumineux, avec parallelisme.analyser_journal et le moteur regex natif.</description>
     </item>
     <item>
       <title>Sécurité des paquets : pourquoi --retirer-paquet refuse désormais les chemins</title>
-      <link>https://artleboss2.github.io/frython/blog/securite-paquet-retirer/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/securite-paquet-retirer/</guid>
+      <link>https://frython.vercel.app/blog/securite-paquet-retirer/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/securite-paquet-retirer/</guid>
       <pubDate>Wed, 16 Dec 2026 12:00:00 +0000</pubDate>
       <category>Sécurité</category>
       <description>Un nom de paquet comme « .. » pouvait viser le dossier parent. Frython 2.2.1 verrouille la désinstallation et rappelle les bonnes pratiques d'intégrité.</description>
     </item>
     <item>
       <title>Un site officiel et un registre communautaire en préparation</title>
-      <link>https://artleboss2.github.io/frython/blog/feuille-de-route-site-et-registre/</link>
-      <guid isPermaLink="true">https://artleboss2.github.io/frython/blog/feuille-de-route-site-et-registre/</guid>
+      <link>https://frython.vercel.app/blog/feuille-de-route-site-et-registre/</link>
+      <guid isPermaLink="true">https://frython.vercel.app/blog/feuille-de-route-site-et-registre/</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
       <category>Communauté</category>
       <description>Nouveau site Frython, Playground exécuté dans le navigateur, documentation enrichie : ce qui est disponible aujourd'hui, ce qui reste à construire et comment contribuer.</description>
