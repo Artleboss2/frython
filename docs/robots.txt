@@ -48,4 +48,4 @@ Allow: /
 User-agent: cohere-training-data-crawler
 Allow: /
 
-Sitemap: https://artleboss2.github.io/frython/sitemap.xml
+Sitemap: https://frython.vercel.app/sitemap.xml
