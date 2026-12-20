@@ -14,7 +14,8 @@ Ce registre conserve des preuves datées de l'utilisation publique du nom et du 
 | 2026-12-19 | Mise à jour correctif et documentation | v2.1.1 | tag `v2.1.1` (`c60aed4`) ; release du 2026-12-19T22:42:23Z |
 | 2026-12-19 | Publication de la version 2.2 | v2.2.0 | tag `v2.2.0` (`8fa5729`) ; release du 2026-12-19T23:56:18Z |
 | 2026-12-19 (tag) / 2026-12-20 (release) | Version stable 2.2.1, site officiel en ligne, documents légaux PDF | v2.2.1 | tag `v2.2.1` (`462c0f0`, commit daté du 2026-12-19) ; release GitHub publiée le 2026-12-20T00:21:42Z |
-| 2026-12-20 | Adoption publique du symbole ™ (« Frython™ »), publication de `TRADEMARK.md`, des preuves datées et mise à jour du site et des pages légales | site / dépôt | ce fichier ; `trademark-evidence/2026-12-20/` ; commit de ce changement sur `main` |
+| 2026-12-20 | Adoption publique du symbole ™ (« Frython™ »), publication de `TRADEMARK.md`, des preuves datées et mise à jour du site et des pages légales | site / dépôt | ce fichier ; `trademark-evidence/2026-12-20/` ; commits sur `main` et site en ligne <https://frython.vercel.app/> |
+| 2026-12-20 | Publication de Frython™ 2.3.0 (générateurs, blocs `avec`, coroutines, `eval`/`exec`, `.format()`, imports `.py` et packages namespace), installateur Windows et mise à jour du site | v2.3.0 | tag `v2.3.0` (commit `3513ce6`) ; release GitHub publiée le 2026-12-20T18:57:54Z |
 
 ## Preuves conservées — 20 décembre 2026
 
@@ -25,8 +26,11 @@ Dossier : [`trademark-evidence/2026-12-20/`](trademark-evidence/2026-12-20/)
 | `site-accueil.png` | Capture du site officiel `https://frython.vercel.app/` avant l'ajout du symbole ™ (preuve d'utilisation antérieure du nom et du logo) | Chrome headless, 2026-12-20 |
 | `site-accueil-tm.png` | Capture locale du site reconstruit après ajout de « Frython™ » | `site/build_site.py` + Chrome headless, 2026-12-20 |
 | `site-marques.png` | Capture de la page locale reconstruite « Politique de marque Frython™ » (prise sur `127.0.0.1` avant publication en ligne) avec le lien vers `TRADEMARK.md` | `docs/legal/trademarks/index.html` |
-| `github-depot.png` | Capture de la page publique du dépôt GitHub `Artleboss2/frython` | Chrome headless, 2026-12-20 |
-| `journal-verifications.txt` | Sortie horodatée : date UTC, commits, tags, releases GitHub, empreintes SHA-256 des captures | généré par `site/generer_preuves_marque.py` le 2026-12-20 |
+| `github-depot.png` | Capture de la page publique du dépôt GitHub `Artleboss2/frython` avant la publication du symbole ™ | Chrome headless, 2026-12-20 |
+| `site-accueil-live-230.png` | Capture du site officiel en ligne après déploiement : « Frython™ 2.3.0 · stable · 20 décembre 2026 », en-tête Frython™, statistiques 186× / 40× / 8 sur 8 | <https://frython.vercel.app/>, Chrome headless, 2026-12-20 |
+| `github-depot-tm.png` | Capture du dépôt public après publication : fichiers `TRADEMARK.md` et `TRADEMARK-EVIDENCE.md`, dossier `trademark-evidence/2026-12-20/`, release « Frython™ 2.3.0 » et README Frython™ 2.3 | <https://github.com/Artleboss2/frython>, Chrome headless, 2026-12-20 |
+| `github-release-230.png` | Capture de la page de la release v2.3.0 : titre Frython™ 2.3.0, tag, commit `3513ce6`, notes et empreintes des fichiers | <https://github.com/Artleboss2/frython/releases/tag/v2.3.0>, Chrome headless, 2026-12-20 |
+| `journal-verifications.txt` | Sortie horodatée : date UTC, commits, tags, releases GitHub, empreintes SHA-256 des captures et vérifications textuelles | généré par `site/generer_preuves_marque.py` le 2026-12-20 |
 
 ## Comment maintenir ces preuves
 
