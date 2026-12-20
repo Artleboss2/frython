@@ -40,9 +40,6 @@ def make_background() -> None:
     gd.ellipse((860, 520, 1500, 1160), fill=(92, 18, 30))
     gd.ellipse((420, 640, 900, 1120), fill=(30, 26, 54))
     glow = glow.filter(ImageFilter.GaussianBlur(150))
-    base = Image.blend(base, Image.new("RGB", (w, h), (0, 0, 0)), 0.0)
-    base = Image.eval(base, lambda v: v)
-    base = Image.composite(Image.new("RGB", (w, h), (0, 0, 0)), base, Image.new("L", (w, h), 0))
     # Mélange additif simple des halos.
     bp = base.load()
     gp = glow.load()
