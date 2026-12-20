@@ -479,10 +479,12 @@ sauf ErreurDivisionZero:
 12. LINKS
 --------------------------------------------------------------------------------
 
-Repository: https://github.com/Artleboss2/frython
-Releases:   https://github.com/Artleboss2/frython/releases
-Docs site:  https://frython.vercel.app/
-Download:   https://frython.vercel.app/download/
-Web docs:   https://frython.vercel.app/docs/
-This file:  https://github.com/Artleboss2/frython/blob/main/llms-full.txt
-Short file: https://github.com/Artleboss2/frython/blob/main/llms.txt
+Repository:  https://github.com/Artleboss2/frython
+Releases:    https://github.com/Artleboss2/frython/releases
+Discussions: https://github.com/Artleboss2/frython/discussions
+Sponsors:    https://github.com/sponsors/Artleboss2
+Docs site:   https://frython.vercel.app/
+Download:    https://frython.vercel.app/download/
+Web docs:    https://frython.vercel.app/docs/
+This file:   https://github.com/Artleboss2/frython/blob/main/llms-full.txt
+Short file:  https://github.com/Artleboss2/frython/blob/main/llms.txt
