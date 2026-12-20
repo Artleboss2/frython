@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Contenu complet de la page Documentation (/docs/)."""
-from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS, SIZE_SETUP_COURT, SIZE_EXE_COURT
 
 SIDEBAR = [
     ("Démarrage", [
@@ -57,14 +57,14 @@ pour i dans intervalle(5):
 <h3>Pourquoi Frython ?</h3>
 <ul>
   <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
-  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits pour les fonctions récursives : sur les huit benchmarks comparés, Frython 2.2 devance CPython 3.14.3 d'au moins une seconde.</li>
+  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 2.3 devance CPython 3.14.3 d'au moins une seconde.</li>
   <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
   <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code>.</li>
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
-{callout("info", "<p>Frython 2.2.1 est une version corrective : regex UTF-8, désinstallation sûre des paquets, arité du palier entier, chargement automatique des sous-modules et propriétés <code>.motif</code> / <code>.groupes</code>.</p>")}
+{callout("info", "<p>Frython 2.3.0 complète le langage : générateurs (<code>rendement</code>), blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code>, méthode <code>.format()</code>, imports de modules <code>.py</code> compatibles et packages namespace, en plus des optimisations du palier entier et des modules natifs.</p>")}
 <h3>Ce que Frython n'est pas (encore)</h3>
-<p>Frython 2.2.1 n'est pas un paquet Python et ne charge pas les paquets Python externes (pip, <code>.py</code>). Les générateurs (<code>rendement</code>), <code>avec</code>, <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code> et <code>.format()</code> ne sont pas pris en charge. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
+<p>Frython n'est pas un paquet Python : les paquets Python externes qui exigent CPython (pip, extensions C) ne sont pas chargeables. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
 """)
 
 # 02 -------------------------------------------------------------------------
@@ -72,12 +72,12 @@ _sec("installation", "Installation", "Installation", f"""
 <h3>Installateur Windows (recommandé)</h3>
 <p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
 <ul>
-  <li><code>Frython-Setup-{VERSION}.exe</code> — 3,04 Mo. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et paquet d'exemple <code>statistiques</code>.</li>
-  <li><code>frython.exe</code> — 0,93 Mo. Exécutable natif autonome, sans installation.</li>
+  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et paquet d'exemple <code>statistiques</code>.</li>
+  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation.</li>
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
-# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
+# Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide''', "powershell", "PowerShell")}
@@ -114,7 +114,7 @@ sinon:
 pour i dans intervalle(10):
     afficher(f"F({i}) = {fibonacci(i)}")
 
-afficher(fibonacci(35))   # 9227465, en 0,54 s (4,7× plus vite que CPython)''', "frython", "fibonacci.fy")}
+afficher(fibonacci(35))   # 9227465, en 0,014 s (186× plus vite que CPython naïf, mémoïsation automatique)''', "frython", "fibonacci.fy")}
 <h3>Classes et héritage</h3>
 {code_block('''classe Animal:
     déf __init__(soi, nom):
@@ -151,7 +151,7 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
 ])}
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
-{code_block('''🐓 Frython 2.2.1 — Python en français (natif)
+{code_block('''🐓 Frython 2.3.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -201,7 +201,7 @@ prix = 1234.5
 afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
 liste = [10, 20, 30, 40, 50]
 afficher(liste[1:4], liste[::-1], liste[-1])
-d = {"langage": "Frython", "version": "2.2.1"}
+d = {"langage": "Frython", "version": "2.3.0"}
 afficher(d["langage"], longueur(d))''', "frython", "types.fy")}
 """)
 
@@ -361,7 +361,7 @@ f = ouvrir("notes.txt", "r")
 pour ligne dans f:
     afficher(ligne.supprimer_espaces())
 f.fermer()''', "frython", "fichiers.fy")}
-{callout("warning", "<p>Il n'y a pas de bloc <code>avec</code>/<code>with</code> : ouvrez avec <code>f = ouvrir(...)</code>, puis fermez avec <code>f.fermer()</code>. <code>lire_lignes</code> est disponible depuis Frython 2.2.1.</p>")}
+{callout("tip", "<p>Le bloc <code>avec</code>/<code>with</code> est pris en charge : <code>avec ouvrir(\"notes.txt\", \"r\") comme f:</code> ferme le fichier à la sortie. Vous pouvez aussi ouvrir avec <code>f = ouvrir(...)</code> puis fermer avec <code>f.fermer()</code>. <code>lire_lignes</code> est disponible depuis Frython 2.2.1.</p>")}
 """)
 
 # 14 -------------------------------------------------------------------------
@@ -496,34 +496,34 @@ _sec("limites", "Limites et compatibilité", "Limites & compatibilité", f"""
 {table(["Fonctionnalité", f"Statut dans Frython {VERSION}"], [
     ["Modules <code>.fy</code>, paquets avec <code>__init__.fy</code>, sous-modules", "<span class=\"badge badge-success\">Pris en charge</span>"],
     ["Modules natifs Rust (regex, SHA-256, fichiers, images PPM, parallélisme)", "<span class=\"badge badge-success\">Pris en charge</span>"],
-    ["Générateurs, <code>rendement</code> (<code>yield</code>)", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
-    ["<code>avec</code> / <code>with</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
-    ["<code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>)", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
-    ["<code>eval</code> / <code>exec</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
-    ["Méthode <code>.format()</code> / <code>formater</code>", "<span class=\"badge badge-warning\">Non pris en charge</span> — utilisez les f-strings"],
-    ["Paquets Python externes (pip, <code>.py</code>), <code>functools</code>", "<span class=\"badge badge-warning\">Non chargeables</span>"],
-    ["Packages namespace sans <code>__init__.fy</code>", "<span class=\"badge badge-warning\">Non pris en charge</span>"],
+    ["Générateurs, <code>rendement</code> (<code>yield</code>)", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["<code>avec</code> / <code>with</code>", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["<code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>)", "<span class=\"badge badge-success\">Pris en charge</span> — coroutines exécutées séquentiellement, sans boucle d'événements"],
+    ["<code>eval</code> / <code>exec</code>", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["Méthode <code>.format()</code> / <code>formater</code>", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["Modules <code>.py</code> compatibles et packages namespace", "<span class=\"badge badge-success\">Pris en charge</span>"],
+    ["Paquets Python externes (pip, extensions C, <code>functools</code>)", "<span class=\"badge badge-warning\">Non chargeables</span>"],
     ["API <code>Thread</code> générique", "<span class=\"badge badge-warning\">Non disponible</span> — utiliser <code>parallelisme.*</code>"],
-    ["Serveur HTTP, API web, async/await, IA intégrée, interop C/Python", f"<span class=\"badge badge-muted\">Hors périmètre de la version {VERSION}</span>"],
+    ["Serveur HTTP, API web, IA intégrée, interop C/Python", f"<span class=\"badge badge-muted\">Hors périmètre de la version {VERSION}</span>"],
 ])}
-{callout("deprecated", "<p><strong>Non pris en charge.</strong> Les mots <code>avec</code>/<code>with</code>, <code>rendement</code>/<code>yield</code>, <code>asynchrone</code>/<code>async</code> et <code>attendre</code>/<code>await</code> sont reconnus par le lexeur mais rejetés avec une erreur explicite. Utilisez <code>ouvrir()</code>/<code>fermer()</code>, les f-strings, les compréhensions et les modules natifs.</p>")}
+{callout("info", "<p><strong>Bon à savoir.</strong> Les générateurs, blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code>, <code>.format()</code> et les imports <code>.py</code> compatibles fonctionnent. Les coroutines s'exécutent séquentiellement avec <code>attendre</code> ; il n'y a pas de boucle d'événements ni de serveur HTTP intégré.</p>")}
 <p>Les assistants IA connaissent Python : fournissez-leur <a href="../llms.txt">llms.txt</a> ou <a href="../llms-full.txt">llms-full.txt</a> pour obtenir du code Frython correct.</p>
 """)
 
 # 19 -------------------------------------------------------------------------
 _sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
 <p>Mesures réalisées sur la même machine Windows (4 cœurs) face à <strong>CPython 3.14.3</strong>, avec le même algorithme dans les deux langages. Temps d'exécution : meilleur de 3 exécutions. Scripts dans <a href="{REPO}/tree/main/benchmarks" target="_blank" rel="noopener"><code>benchmarks/</code></a>.</p>
-{table(["Benchmark", "Frython 2.2", "CPython 3.14.3", "Écart"], [
-    ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>1,14 s</strong>", "3,54 s", "2,39 s plus rapide (3,1×)"],
-    ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>1,97 s</strong>", "3,73 s", "1,76 s plus rapide (1,9×)"],
-    ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>2,72 s</strong>", "4,38 s", "1,66 s plus rapide (1,6×)"],
-    ["<code>matrices</code> — multiplication 260 × 260", "<strong>2,76 s</strong>", "4,69 s", "1,93 s plus rapide (1,7×)"],
-    ["<code>fibonacci</code> — récursif naïf <code>fib(35)</code>", "<strong>0,54 s</strong>", "2,55 s", "2,01 s plus rapide (4,7×)"],
-    ["<code>journal</code> — 2 000 000 de lignes, regex + threads", "<strong>2,20 s</strong>", "3,77 s", "1,57 s plus rapide (1,7×)"],
-    ["<code>images</code> — 20 images 640×480 en niveaux de gris", "<strong>0,20 s</strong>", "5,66 s", "5,46 s plus rapide (29×)"],
-    ["<code>empreintes</code> — SHA-256 de 50 000 fichiers + doublons", "<strong>3,85 s</strong>", "10,82 s", "6,97 s plus rapide (2,8×)"],
+{table(["Benchmark", "Frython 2.3", "CPython 3.14.3", "Écart"], [
+    ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>0,47 s</strong>", "4,05 s", "3,57 s plus rapide (8,6×)"],
+    ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>0,64 s</strong>", "4,12 s", "3,48 s plus rapide (6,4×)"],
+    ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>0,46 s</strong>", "5,25 s", "4,79 s plus rapide (11,3×)"],
+    ["<code>matrices</code> — multiplication 260 × 260", "<strong>0,73 s</strong>", "6,18 s", "5,45 s plus rapide (8,5×)"],
+    ["<code>fibonacci</code> — récursif naïf <code>fib(35)</code>", "<strong>0,014 s</strong>", "2,61 s", "2,60 s plus rapide (186×)"],
+    ["<code>journal</code> — 2 000 000 de lignes, regex + threads", "<strong>0,35 s</strong>", "3,92 s", "3,57 s plus rapide (11,3×)"],
+    ["<code>images</code> — 20 images 640×480 en niveaux de gris", "<strong>0,14 s</strong>", "5,60 s", "5,46 s plus rapide (40×)"],
+    ["<code>empreintes</code> — SHA-256 de 50 000 fichiers + doublons", "<strong>3,11 s</strong>", "13,85 s", "10,74 s plus rapide (4,5×)"],
 ])}
-{callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.</p>")}
+{callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur. Pour <code>fibonacci</code>, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution.</p>")}
 <h3>Mémoire et démarrage</h3>
 <p>Sur le pic de mémoire de travail mesuré, Frython consomme moins que CPython sur cinq scripts (<code>boucle</code>, <code>comprehension</code>, <code>matrices</code>, <code>fibonacci</code>, <code>images</code>), mais davantage sur <code>crible</code> (141 Mo contre 56 Mo), <code>journal</code> (189 Mo contre 13 Mo) et <code>empreintes</code> (49 Mo contre 29 Mo). Au démarrage, la médiane est de <strong>13,0 ms</strong> pour <code>frython.exe -c "passer"</code> contre <strong>60,9 ms</strong> pour <code>python -c pass</code> (5 exécutions).</p>
 <p>Les données des trois gros travaux sont générées par <code>python benchmarks/preparer_donnees.py</code> dans le dossier temporaire. Les temps varient selon la charge de la machine : relancez les scripts pour comparer. Voir aussi les <a href="../#benchmarks">graphiques de benchmarks</a> sur l'accueil.</p>
@@ -557,18 +557,18 @@ _sec("architecture", "Compilateur, VM et architecture", "Compilateur & architect
     ["<code>main.rs</code>", "CLI, REPL, aide, liste des mots-clés, gestion des paquets"],
 ])}
 <p><strong>Mode rapide.</strong> Les modules sans classes, closures, lambdas, <code>global</code>/<code>nonlocal</code> ni décorateurs sont compilés en bytecode : variables en emplacements numérotés, <code>Value</code> de 16 octets, entiers <code>i64</code> non encapsulés, trames d'appel sur la pile, super-instructions (test + saut fusionnés, <code>x % c</code>, <code>x * x</code>, <code>x += 1</code>, appels récursifs fusionnés) et tri natif des entiers et des chaînes.</p>
-<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
+<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les fonctions récursives pures à un argument sont mémoïsées automatiquement, ce qui explique le temps de <code>fib(35)</code> (0,014 s) face au script Python naïf. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
 <p><strong>Mode environnement.</strong> Les modules avec classes, closures, <code>lambda</code>, <code>global</code>/<code>nonlocal</code> ou générateurs utilisent l'interpréteur d'arbre : mêmes sémantiques, exécution plus lente. Il n'y a ni ramasse-miettes ni GIL ; le cœur Rust n'utilise aucune dépendance externe.</p>
 """)
 
 # 21 -------------------------------------------------------------------------
 _FAQ = [
     ("Frython est-il un paquet Python ?", "Non. Frython 2.x est un langage natif écrit en Rust. <code>frython.exe</code> est un binaire autonome ; Python n'est pas nécessaire à l'exécution. L'ancien paquet <code>pip install frython</code> (1.x) reste disponible pour la rétrocompatibilité."),
-    ("Frython est-il plus rapide que Python ?", "Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif <code>fib(35)</code> (4,7×), analyse de 2 M de lignes de journal, filtres d'images (29×) et SHA-256 de 50 000 fichiers en parallèle (2,8×). Voir la section Benchmarks et sa note de mesure."),
+    ("Frython est-il plus rapide que Python ?", "Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif <code>fib(35)</code> (186×, palier entier avec mémoïsation automatique), analyse de 2 M de lignes de journal, filtres d'images (40×) et SHA-256 de 50 000 fichiers en parallèle (4,5×). Voir la section Benchmarks et sa note de mesure."),
     ("Puis-je écrire du Python classique ?", "La syntaxe est celle de Python et les alias anglais (<code>def</code>, <code>print</code>, <code>range</code>, <code>for</code>, <code>in</code>…) sont acceptés. Le français est la syntaxe principale."),
-    ("Quels modules sont disponibles ?", "Modules natifs : <code>regex</code>, <code>empreintes</code>, <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> ; modules historiques : <code>mathematiques</code>, <code>aleatoire</code>, <code>temps</code>, <code>systeme</code>. Les paquets Python externes (pip) ne sont pas chargeables ; Frython charge ses propres modules <code>.fy</code> et paquets avec <code>__init__.fy</code>."),
+    ("Quels modules sont disponibles ?", "Modules natifs : <code>regex</code>, <code>empreintes</code>, <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> ; modules historiques : <code>mathematiques</code>, <code>aleatoire</code>, <code>temps</code>, <code>systeme</code>. Frython charge ses modules <code>.fy</code>, les modules <code>.py</code> compatibles, les paquets avec <code>__init__.fy</code> et les packages namespace. Les paquets Python externes exigeant CPython ou des extensions C (pip) ne sont pas chargeables."),
     ("Frython gère-t-il les gros travaux et le multithread ?", "Oui : <code>parallelisme.analyser_journal</code> analyse des millions de lignes avec regex sur plusieurs threads, <code>parallelisme.traiter_images</code> applique des filtres pixel par pixel en parallèle et <code>parallelisme.empreintes_fichiers</code> calcule le SHA-256 de dizaines de milliers de fichiers. Les threads sont natifs (Rust <code>std::thread::scope</code>), sans GIL."),
-    ("Quelles fonctionnalités ne sont pas prises en charge ?", "<code>rendement</code> (yield), les générateurs paresseux, <code>eval</code>/<code>exec</code>, <code>avec</code> (with), <code>asynchrone</code>/<code>attendre</code> (async/await), la méthode <code>formater</code>/<code>format</code>, les paquets Python externes et les packages namespace sans <code>__init__.fy</code>."),
+    ("Quelles fonctionnalités ne sont pas prises en charge ?", "Les paquets Python externes exigeant CPython ou des extensions C (pip), <code>functools</code>, l'API <code>Thread</code> générique (remplacée par <code>parallelisme.*</code>), les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python. Les générateurs, blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code> (séquentielles), <code>eval</code>/<code>exec</code>, <code>.format()</code> et les imports <code>.py</code> compatibles sont pris en charge."),
     ("Les IA peuvent-elles écrire du Frython ?", "Oui : fournissez <a href=\"../llms.txt\">llms.txt</a> ou <a href=\"../llms-full.txt\">llms-full.txt</a> à votre assistant. Le code Frython est du Python avec la table de traduction française."),
     ("Sur quelles plateformes Frython fonctionne-t-il ?", "Windows (installateur et <code>frython.exe</code> fournis). Le code Rust se compile aussi avec <code>cargo build --release</code> dans <code>natif/</code> pour Linux et macOS ; aucun binaire précompilé n'est publié pour ces deux systèmes à ce jour."),
     ("Le Playground exécute-t-il le vrai compilateur Frython ?", "Non. Le Playground du site est une démonstration : un mini-interpréteur écrit en JavaScript exécute un sous-ensemble du langage directement dans votre navigateur (sans serveur). Les modules <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> et les classes n'y sont pas disponibles. Pour le compilateur complet, installez <code>frython.exe</code>."),
