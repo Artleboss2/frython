@@ -13,6 +13,8 @@ SITE = "https://frython.vercel.app/"
 VERSION = "2.2.1"
 REPO = "https://github.com/Artleboss2/frython"
 ISSUES = REPO + "/issues"
+DISCUSSIONS = REPO + "/discussions"
+SPONSORS = "https://github.com/sponsors/Artleboss2"
 RELEASES = REPO + "/releases"
 RELEASE_TAG = REPO + "/releases/tag/v" + VERSION
 DL_SETUP = RELEASE_TAG.replace("/tag/", "/download/") + "/Frython-Setup-" + VERSION + ".exe"
@@ -449,6 +451,7 @@ def footer(rel):
             ("Devenir contributeur", "community/#contribuer", ""),
             ("Code de conduite", "legal/code-of-conduct/", ""),
             ("Issues GitHub", ISSUES, ' target="_blank" rel="noopener"'),
+            ("Discussions GitHub", DISCUSSIONS, ' target="_blank" rel="noopener"'),
             ("Versions publiées", RELEASES, ' target="_blank" rel="noopener"'),
         ]),
         ("Organisation", [
@@ -456,6 +459,7 @@ def footer(rel):
             ("Sécurité", "security/", ""),
             ("Marques & logo", "legal/trademarks/", ""),
             ("Sponsors", "community/#sponsors", ""),
+            ("GitHub Sponsors", SPONSORS, ' target="_blank" rel="noopener"'),
             ("Contribuer", "community/#contribuer", ""),
         ]),
         ("Légal", [
