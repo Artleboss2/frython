@@ -1,0 +1,8 @@
+# Langages du dépôt sur GitHub (Linguist).
+# Le cœur du projet est Rust (natif/) et Frython (*.fy).
+# Les scripts Python (générateur du site, ancien paquet 1.x, benchmarks et outillage)
+# ne comptent pas dans la barre des langages GitHub.
+*.py linguist-detectable=false
+
+# Les sources .fy sont du Frython.
+*.fy linguist-language=Frython
