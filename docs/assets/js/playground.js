@@ -1299,10 +1299,10 @@
   function findWarnings(source) {
     const out = [];
     const declared = new Map();
-    const lines = String(source || "").split("\n");
+    const stripLiterals = (line) => line.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""');
+    const codeLines = String(source || "").split("\n").map((raw) => stripLiterals(raw.replace(/#.*$/, "")));
     const assignRe = /^\s*([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*)\s*=(?!=)/;
-    lines.forEach((raw, i) => {
-      const line = raw.replace(/#.*$/, "");
+    codeLines.forEach((line, i) => {
       const m = line.match(assignRe);
       if (m && !m[1].startsWith("_")) {
         if (!declared.has(m[1])) declared.set(m[1], { count: 0, line: i + 1 });
@@ -1313,8 +1313,7 @@
       if (info.count > 1) return;
       const re = new RegExp("(^|[^A-Za-zÀ-ÿ0-9_])" + name + "(?![A-Za-zÀ-ÿ0-9_])", "g");
       let uses = 0;
-      lines.forEach((raw) => {
-        const line = raw.replace(/#.*$/, "");
+      codeLines.forEach((line) => {
         uses += (line.match(re) || []).length;
       });
       if (uses <= 1) out.push("Avertissement : la variable « " + name + " » est définie mais jamais utilisée (ligne " + info.line + ").");
@@ -1331,6 +1330,10 @@
       const tokens = tokenize(source);
       const parser = new Parser(tokens);
       const ast = parser.parseProgram();
+      if (options && options.parseOnly) {
+        const elapsed = (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()) - started;
+        return { ok: true, output: "", error: null, timeMs: elapsed, warnings };
+      }
       const env = new Env(null);
       ctx.builtins = makeBuiltins(ctx);
       const engine = makeEval();
@@ -1467,6 +1470,8 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
     const resizer = document.querySelector("#pg-resizer");
     let errorLine = 0;
     let lintTimer = null;
+    let lintFailed = false;
+    let lastRunStatus = { text: "Prêt", cls: "" };
     const COMPLETIONS = [
       "afficher", "si", "sinonsi", "sinon", "tantque", "pour", "dans", "déf", "retourner", "casser", "continuer", "passer",
       "classe", "soi", "essayer", "sauf", "enfin", "lever", "affirmer", "importer", "de", "comme", "Vrai", "Faux", "Rien",
@@ -1622,12 +1627,24 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       saveCode();
       scheduleLint();
     }
+    function applyStatus(text, cls) {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.className = cls;
+    }
     function scheduleLint() {
       clearTimeout(lintTimer);
       lintTimer = setTimeout(() => {
-        const res = api.runFrython(editor.value, { maxSteps: 25000 });
+        const res = api.runFrython(editor.value, { parseOnly: true });
         errorLine = res.error && res.error.line ? res.error.line : 0;
         setGutter();
+        if (res.error) {
+          lintFailed = true;
+          applyStatus("Erreur de syntaxe", "err");
+        } else if (lintFailed) {
+          lintFailed = false;
+          applyStatus(lastRunStatus.text, lastRunStatus.cls);
+        }
       }, 320);
     }
 
@@ -1654,10 +1671,9 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       if (!html) html = '<span class="out-muted">(aucune sortie)</span>';
       consoleOut.innerHTML = html;
       if (timeEl) timeEl.textContent = "⏱ " + res.timeMs.toFixed(2).replace(".", ",") + " ms";
-      if (statusEl) {
-        statusEl.textContent = res.ok ? "Exécution réussie" : "Erreur";
-        statusEl.className = res.ok ? "ok" : "err";
-      }
+      lastRunStatus = { text: res.ok ? "Exécution réussie" : "Erreur", cls: res.ok ? "ok" : "err" };
+      lintFailed = false;
+      applyStatus(lastRunStatus.text, lastRunStatus.cls);
       setGutter();
       consoleOut.scrollTop = 0;
     }
@@ -1713,10 +1729,9 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       clearConsole();
       errorLine = 0;
       setGutter();
-      if (statusEl) {
-        statusEl.textContent = "Prêt";
-        statusEl.className = "";
-      }
+      lastRunStatus = { text: "Prêt", cls: "" };
+      lintFailed = false;
+      applyStatus("Prêt", "");
       editor.focus();
     });
     if (versionSelect) versionSelect.addEventListener("change", () => {
@@ -1796,17 +1811,37 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       }
     });
 
-    // Panneau console redimensionnable (bureau).
+    // Panneau console redimensionnable (bureau uniquement).
     if (resizer && ide) {
-      const syncResizerAria = () => resizer.setAttribute("aria-orientation", window.innerWidth <= 900 ? "horizontal" : "vertical");
+      const syncResizerAria = () => {
+        if (window.innerWidth <= 900) {
+          resizer.setAttribute("aria-hidden", "true");
+          ["role", "tabindex", "title", "aria-label", "aria-orientation", "aria-valuenow", "aria-valuemin", "aria-valuemax"].forEach((a) => resizer.removeAttribute(a));
+          return;
+        }
+        const cur = Math.max(32, Math.min(72, parseFloat(ide.style.getPropertyValue("--split")) || parseFloat(getComputedStyle(ide).getPropertyValue("--split")) || 58));
+        resizer.removeAttribute("aria-hidden");
+        resizer.setAttribute("role", "separator");
+        resizer.setAttribute("tabindex", "0");
+        resizer.setAttribute("title", "Glisser ou utiliser les flèches pour redimensionner");
+        resizer.setAttribute("aria-label", "Redimensionner l'éditeur et la console");
+        resizer.setAttribute("aria-orientation", "vertical");
+        resizer.setAttribute("aria-valuemin", "32");
+        resizer.setAttribute("aria-valuemax", "72");
+        resizer.setAttribute("aria-valuenow", String(Math.round(cur)));
+      };
       syncResizerAria();
       window.addEventListener("resize", syncResizerAria);
       let dragging = false;
+      const setSplit = (pct) => {
+        const next = Math.max(32, Math.min(72, pct));
+        ide.style.setProperty("--split", next + "%");
+        resizer.setAttribute("aria-valuenow", String(Math.round(next)));
+      };
       const onMove = (e) => {
         if (!dragging) return;
         const r = ide.getBoundingClientRect();
-        const pct = Math.max(32, Math.min(72, ((e.clientX - r.left) / r.width) * 100));
-        ide.style.setProperty("--split", pct + "%");
+        setSplit(((e.clientX - r.left) / r.width) * 100);
       };
       resizer.addEventListener("pointerdown", (e) => {
         if (window.innerWidth <= 900) return;
@@ -1825,9 +1860,8 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
         if (window.innerWidth <= 900) return;
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
-        const cur = parseFloat(getComputedStyle(ide).getPropertyValue("--split")) || 58;
-        const next = Math.max(32, Math.min(72, cur + (e.key === "ArrowRight" ? 4 : -4)));
-        ide.style.setProperty("--split", next + "%");
+        const cur = parseFloat(ide.style.getPropertyValue("--split")) || parseFloat(getComputedStyle(ide).getPropertyValue("--split")) || 58;
+        setSplit(cur + (e.key === "ArrowRight" ? 4 : -4));
       });
     }
 
