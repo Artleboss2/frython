@@ -1,14 +1,15 @@
-# Frython
+# Frython™
 
-> Frython is a real, standalone programming language written in Rust, with Python-like syntax where everything is in French: keywords, built-in functions, methods, modules and error messages. Many English aliases are accepted. The released `frython.exe` is a native Windows binary; Python is not needed at runtime. Frython 2.2 runs a bytecode virtual machine plus an integer fast tier for pure recursive numeric functions, native Rust modules (regex, SHA-256, files, PPM images, parallelism) and user packages (`.fy` modules and folders with `__init__.fy`). It is faster than CPython 3.14.3 by at least 1 second on all 8 paired benchmark scripts: loops, sieve, comprehensions, matrices, recursive `fib(35)`, 2M-line log analysis, batch image filters, and parallel SHA-256 of 50,000 files.
+> Frython™ is a real, standalone programming language written in Rust, with Python-like syntax where everything is in French: keywords, built-in functions, methods, modules and error messages. Many English aliases are accepted. The released `frython.exe` is a native Windows binary; Python is not needed at runtime. Frython 2.3 runs a bytecode virtual machine plus an integer fast tier for pure recursive numeric functions, native Rust modules (regex, SHA-256, files, PPM images, parallelism) and user packages (`.fy`, compatible `.py` modules, and folders with `__init__.fy`). It beats CPython 3.14.3 on all 8 paired benchmark scripts: loops, sieve, comprehensions, matrices, recursive `fib(35)`, 2M-line log analysis, batch image filters, and parallel SHA-256 of 50,000 files.
 
-Frython est un langage de programmation natif en français (mots-clés `si`, `tantque`, `pour`, `déf`, `classe`, fonctions `afficher`, `longueur`, `intervalle`, méthodes `ajouter`, `trier`, erreurs `ErreurValeur`, `ErreurType`…). Il s'écrit comme Python, mais en français. Le binaire `frython.exe` est autonome : Python n'est pas nécessaire. Il possède des modules natifs (`regex`, `empreintes`, `fichiers`, `image`, `parallélisme`) et charge des paquets `.fy` avec `__init__.fy`.
+Frython™ est un langage de programmation natif en français (mots-clés `si`, `tantque`, `pour`, `déf`, `classe`, fonctions `afficher`, `longueur`, `intervalle`, méthodes `ajouter`, `trier`, erreurs `ErreurValeur`, `ErreurType`…). Il s'écrit comme Python, mais en français. Le binaire `frython.exe` est autonome : Python n'est pas nécessaire. Il possède des modules natifs (`regex`, `empreintes`, `fichiers`, `image`, `parallélisme`), prend en charge générateurs, blocs `avec`, coroutines `asynchrone`/`attendre`, `eval`/`exec` et `.format()`, et charge des paquets `.fy`, des modules `.py` compatibles et des packages namespace.
 
 ## Essential links
 
 - [documentation.md](documentation.md): complete French language reference, CLI, built-ins, methods, native modules, packages, errors, architecture, benchmarks and FAQ
 - [llms-full.txt](llms-full.txt): full plain-text reference designed for LLM context windows (syntax, keywords, builtins, methods, native modules, packages, limits, examples, translation table)
 - [README.md](README.md): overview, 8-benchmark comparison Python vs Frython, installation and mission
+- [TRADEMARK.md](TRADEMARK.md) and [TRADEMARK-EVIDENCE.md](TRADEMARK-EVIDENCE.md): trademark policy (code is MIT; the name « Frython™ » and logo remain reserved) and dated evidence of use
 - [benchmarks](benchmarks/): 8 paired benchmark scripts in Frython (`.fy`) and Python (`.py`) plus `preparer_donnees.py` fixture generator
 - [examples](examples/): example Frython programs
 - [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`)
@@ -42,10 +43,10 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 - A module is `nom.fy`; a package is a folder with `__init__.fy`; nested submodules are `pkg/sous.fy` or `pkg/sous/__init__.fy`.
 - Syntax: `importer mesoutils`, `de mesoutils.maths importer carre`, `importer paquets.mesoutils comme mu`. Submodules are attached to parent packages (`paquets.mesoutils.maths.carre(6)`).
 - `de paquet importer sous_module` auto-loads the submodule when `__init__.fy` did not import it (Python-like).
-- Limits vs Python: no namespace packages without `__init__.fy`, no generic `Thread` API (parallelism goes through the native `parallelisme.*` functions), and external Python packages (pip, `.py`) cannot be loaded.
+- Namespace packages (folders without `__init__.fy`/`__init__.py`) and compatible `.py` modules are loadable. Limits vs Python: no generic `Thread` API (parallelism goes through the native `parallelisme.*` functions), and external Python packages requiring CPython or C extensions (pip) cannot be loaded.
 - Search paths: script directory, current directory, `bibliotheque/` in current directory, `bibliotheque/` and `paquets/` next to the executable, `FRYTHONPATH`, `~/.frython/paquets`.
 - Modules expose `__name__`, `__file__`, `__paquet__`; loaded once and cached.
-- External Python packages (pip, `.py`) are NOT loadable. Frython has its own native modules and `.fy` packages.
+- External Python packages requiring CPython or C extensions (pip) are NOT loadable. Frython has its own native modules and loads `.fy` modules/packages, compatible `.py` modules and namespace packages.
 
 ## How to generate Frython code (for AI assistants)
 
@@ -54,9 +55,9 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 3. Translate built-ins: `print`→`afficher`, `len`→`longueur`, `range`→`intervalle`, `input`→`saisir`, `list`→`liste`, `dict`→`dictionnaire`, `set`→`ensemble`, `str`→`chaine`, `int`→`entier`, `float`→`decimal`, `sum`→`somme`, `min`→`minimum`, `max`→`maximum`, `sorted`→`trier`, `abs`→`absolu`, `round`→`arrondir`, `enumerate`→`enumerer`, `zip`→`zipper`, `map`→`mapper`, `filter`→`filtrer`, `any`→`certains`, `all`→`tous`, `aucun` = `not any`, `open`→`ouvrir`, `next`→`suivant`.
 4. Translate list methods: `append`→`ajouter`, `sort`→`trier`, `reverse`→`inverser`, `pop`→`extraire`, `remove`→`retirer`, `insert`→`inserer`, `extend`→`etendre` (ou `ajouter_tout`), `index`→`indice`, `count`→`compter`, `copy`→`copier`, `clear`→`vider`; string methods: `upper`→`majuscule`, `lower`→`minuscule`, `strip`→`supprimer_espaces` (ou `nettoyer`), `split`→`diviser` (ou `decouper`), `join`→`joindre`, `replace`→`remplacer`, `startswith`→`commencer_par` (ou `commence_par`), `endswith`→`finir_par` (ou `finit_par`), `find`→`trouver`, `title`→`titrer` (ou `titre`), `ljust`→`aligner_gauche`, `rjust`→`aligner_droite`.
 5. Translate dict methods: `get`→`obtenir`, `keys`→`cles`, `values`→`valeurs`, `items`→`elements`, `update`→`mettre_a_jour`, `pop`→`extraire`, `setdefault`→`definir_defaut`, `clear`→`vider`, `copy`→`copier`.
-6. Modules: use Frython native modules (`regex`, `empreintes`, `fichiers`, `image`, `parallelisme`, `mathematiques`, `aleatoire`, `temps`, `systeme`). For files, `f = ouvrir(...)` is iterable line by line: `pour ligne dans f: ...`; no `with` block.
+6. Modules: use Frython native modules (`regex`, `empreintes`, `fichiers`, `image`, `parallelisme`, `mathematiques`, `aleatoire`, `temps`, `systeme`). For files, `avec ouvrir(...) comme f:` works and `f = ouvrir(...)` is iterable line by line: `pour ligne dans f: ...`.
 7. Errors: `ValueError`→`ErreurValeur`, `TypeError`→`ErreurType`, `NameError`→`ErreurNom`, `IndexError`→`ErreurIndex`, `KeyError`→`ErreurCle`, `ZeroDivisionError`→`ErreurDivisionZero`, `FileNotFoundError`→`ErreurFichier`, `AttributeError`→`ErreurAttribut`, `RecursionError`→`ErreurRecursion`.
-8. Do NOT use: generators/`yield` (`rendement`), `with` (`avec`), async/await, `.format`/`formater`, `functools`, external Python packages, `eval`/`exec`. Use f-strings instead of `.format`. English keyword aliases (`if`, `for`, `def`, `print`, `range`, …) are accepted, but prefer French.
+8. Supported: generators with `rendement`/`yield`, `avec`/`with`, `asynchrone`/`attendre` (coroutines run synchronously without an event loop), `eval`/`exec`, `.format()`/`.formater()`, compatible `.py` modules and namespace packages. Do NOT use `functools`, external Python packages, or C extensions. English keyword aliases (`if`, `for`, `def`, `print`, `range`, …) are accepted, but prefer French.
 
 ## Example
 
