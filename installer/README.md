@@ -10,7 +10,7 @@ Ce dossier contient tout ce qu'il faut pour produire deux vrais fichiers `.exe` 
 L'installateur n'utilise pas l'apparence par défaut d'Inno Setup :
 
 - **Thème sombre moderne** : `WizardStyle=modern dark includetitlebar`, fond dégradé bleu nuit avec halos, grille, code français en filigrane et logo Frython (`assets/fond.png`).
-- **Page d'accueil sur mesure** : titre Frython 2.2.0, texte français et liste des points forts (palier entier, threads sans GIL, modules natifs, paquets, sans droits administrateur).
+- **Page d'accueil sur mesure** : titre Frython 2.2.1, texte français et liste des points forts (palier entier, threads sans GIL, modules natifs, paquets, sans droits administrateur).
 - **Page d'options sur mesure** : cases à cocher et descriptions (PATH, association `.fy`, raccourci Bureau), reliées aux tâches d'installation via `WizardSelectTasks`.
 - **Pages intégrées personnalisées** : textes et boutons adaptés (licence MIT, dossier d'installation, installation en cours, fin « Frython est prêt ! »).
 - **Pages par défaut supprimées** : page des tâches standard et page de récapitulatif remplacées ; aucune image générique d'Inno Setup (`WizardImageFile=` et `WizardSmallImageFile=` vides).
@@ -52,14 +52,14 @@ Résultat :
 
 Options du script :
 
-- `-Version 2.2.0` : force le numéro de version (sinon il est lu dans `frython\__init__.py`).
+- `-Version 2.2.1` : force le numéro de version (sinon il est lu dans `frython\__init__.py`).
 - `-SkipInstaller` : construit seulement `frython.exe`.
 - `-SkipExe` : construit seulement l'installateur (il faut déjà `installer\build\dist\frython.exe`, attention à le mettre à jour après une modification du Rust).
 
 Test silencieux :
 
 ```powershell
-.\installer\output\Frython-Setup-2.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /MERGETASKS="!addtopath,!associate,!desktopicon" /DIR="$env:TEMP\frython_test"
+.\installer\output\Frython-Setup-2.2.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /MERGETASKS="!addtopath,!associate,!desktopicon" /DIR="$env:TEMP\frython_test"
 & "$env:TEMP\frython_test\frython.exe" --version
 & "$env:TEMP\frython_test\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
