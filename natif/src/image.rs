@@ -54,8 +54,11 @@ pub fn load_ppm(path: &str) -> Result<ImageV, String> {
     let n = w.checked_mul(h).and_then(|p| p.checked_mul(3)).ok_or("dimensions d'image trop grandes")?;
     let mut img = ImageV { width: w, height: h, data: vec![0u8; n] };
     if kind == b'6' {
-        // Un seul caractère blanc sépare l'en-tête des données binaires.
-        if pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
+        // L'en-tête se termine par un blanc (ou une paire CRLF). On ne saute
+        // jamais plusieurs blancs : le premier octet des pixels peut en être un.
+        if pos + 1 < bytes.len() && bytes[pos] == b'\r' && bytes[pos + 1] == b'\n' {
+            pos += 2;
+        } else if pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
             pos += 1;
         }
         if bytes.len() < pos + n {
@@ -138,7 +141,7 @@ pub fn edges(img: &ImageV) -> ImageV {
     let gray: Vec<i32> = img
         .data
         .chunks_exact(3)
-        .map(|p| ((299 * p[0] as i32 + 587 * p[1] as i32 + 114 * p[2] as i32) / 1000))
+        .map(|p| (299 * p[0] as i32 + 587 * p[1] as i32 + 114 * p[2] as i32) / 1000)
         .collect();
     let g = |x: usize, y: usize| gray[y * w + x];
     for y in 1..h - 1 {
@@ -162,5 +165,23 @@ pub fn apply_filter(img: &ImageV, filter: &str) -> Result<ImageV, String> {
         "flou" | "blur" => Ok(blur(img)),
         "contours" | "edges" | "sobel" => Ok(edges(img)),
         other => Err(format!("filtre d'image inconnu : « {} »", other)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn p6_entete_crlf_et_premier_octet_blanc() {
+        let path = std::env::temp_dir().join(format!("frython_ppm_crlf_{}.ppm", std::process::id()));
+        let mut data = b"P6\r\n2 1\r\n255\r\n".to_vec();
+        // Le premier octet des pixels vaut 10 (\n) : il ne doit pas être avalé.
+        data.extend_from_slice(&[10, 20, 30, 40, 50, 60]);
+        std::fs::write(&path, &data).unwrap();
+        let img = load_ppm(path.to_str().unwrap()).unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!((img.width, img.height), (2, 1));
+        assert_eq!(img.data, vec![10, 20, 30, 40, 50, 60]);
     }
 }
