@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomie de la VM Frython : super-instructions et palier entier — Blog Frython</title>
+<meta name="description" content="Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://artleboss2.github.io/frython/blog/anatomie-vm-frython/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frython">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Anatomie de la VM Frython : super-instructions et palier entier">
+<meta property="og:description" content="Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/blog/anatomie-vm-frython/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anatomie de la VM Frython : super-instructions et palier entier">
+<meta name="twitter:description" content="Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<link rel="stylesheet" href="../../assets/css/site.css?v=fdaad5f5">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Anatomie de la VM Frython : super-instructions et palier entier","description":"Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"fr-FR","author":{"@type":"Person","name":"Arthur Godart","url":"https://github.com/Artleboss2"},"publisher":{"@type":"Organization","name":"Frython","logo":{"@type":"ImageObject","url":"https://artleboss2.github.io/frython/assets/img/icone-512.png"}},"mainEntityOfPage":"https://artleboss2.github.io/frython/blog/anatomie-vm-frython/","articleSection":"Ingénierie"}</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../../" aria-label="Frython — accueil">
+      <img src="../../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../../docs/">Docs</a><a href="../../playground/">Playground</a><a href="../../packages/">Packages</a><a href="../../blog/" class="is-current" aria-current="page">Blog</a><a href="../../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../../download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<div class="article-shell">
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <div class="post-meta"><span class="cat">Ingénierie</span><span>18 décembre 2026</span><span>7 min de lecture</span></div>
+        <h1>Anatomie de la VM Frython : super-instructions et palier entier</h1>
+        <p class="lead">Sous la syntaxe française de Frython se cache une chaîne de compilation classique, écrite en Rust sans dépendance externe : lexeur, parseur, résolveur, compilateur bytecode, machine virtuelle à pile et interpréteur d&#x27;arbre. Comprendre cette architecture aide à écrire du code rapide et à savoir où se trouvent les limites.</p>
+        <div class="post-meta"><span>Par Arthur Godart, mainteneur Frython</span><span>·</span><a href="../">Retour au blog</a></div>
+      </header>
+      <div class="article-body"><h2 id="pipeline">Du fichier .fy au résultat</h2><div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">texte</span><span class="code-file">architecture</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-text">Code Frython (.fy)
+       ↓
+  [LEXEUR]       natif/src/lexer.rs     mots-clés FR/EN, indentation, chaînes, nombres, f-strings
+       ↓
+  [PARSEUR]      natif/src/parser.rs    descente récursive → AST (natif/src/ast.rs)
+       ↓
+  [RÉSOLVEUR]    natif/src/resolver.rs  mode rapide : variables → emplacements numérotés
+       ↓
+  [COMPILATEUR]  natif/src/vm.rs        AST → bytecode (super-instructions) ou arbre
+       ↓
+  [VM / INTERP]  natif/src/vm.rs + interp.rs   exécution, appels, exceptions, classes, modules
+       ↓
+     Résultat</code></pre></div>
+<p>Le lexeur reconnaît les mots-clés français et leurs alias anglais, ainsi que l'indentation significative. Le parseur construit un AST en descente récursive : blocs, compréhensions, f-strings, classes, exceptions. Le résolveur décide ensuite du mode d'exécution : s'il n'y a ni classe, ni closure, ni <code>lambda</code>, ni <code>global</code>/<code>nonlocal</code>, ni décorateur, le module part en bytecode ; sinon, il reste en mode arbre.</p>
+<h2 id="mode-rapide">Le mode rapide : petites valeurs, grandes économies</h2>
+<p>Le mode bytecode (<code>vm.rs</code>) repose sur quelques choix simples mais cumulatifs :</p>
+<ul>
+  <li><strong>Emplacements numérotés</strong> : les variables locales et globales ne sont plus cherchées par nom à l'exécution.</li>
+  <li><strong>Valeurs compactes de 16 octets</strong> : entiers <code>i64</code> non encapsulés, type stocké dans l'énumération.</li>
+  <li><strong>Trames sur la pile</strong> : un appel simple n'alloue pas de trame sur le tas.</li>
+  <li><strong>Super-instructions</strong> : test et saut fusionnés, <code>x % c</code>, <code>x * x</code>, <code>x += 1</code>, appels récursifs fusionnés, accès par indice en ligne.</li>
+  <li><strong>Tri natif</strong> : les listes d'entiers et de chaînes sont triées par les tranches Rust.</li>
+</ul>
+<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">somme_carres.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">déf</span> <span class="tok-fn">somme_carres</span>(n):
+    total <span class="tok-op">=</span> <span class="tok-num">0</span>
+    <span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">1</span>, n <span class="tok-op">+</span> <span class="tok-num">1</span>):
+        total <span class="tok-op">+=</span> i <span class="tok-op">*</span> i
+    <span class="tok-kw">retourner</span> total
+
+<span class="tok-bi">afficher</span>(somme_carres(<span class="tok-num">1_000_000</span>))</code></pre></div>
+<p>Ce type de fonction pure est exactement ce que le mode rapide compile le mieux : boucle <code>pour</code> sur un <code>intervalle</code>, addition et multiplication entières, retour direct.</p>
+<h2 id="palier-entier">Le palier entier : une VM dans la VM</h2>
+<p>Certaines fonctions numériques récursives méritent un traitement à part : <code>fibonacci</code>, factorielle, PGCD. Le palier entier (<code>intvm.rs</code>) les compile en instructions 64 bits dédiées, avec trames sur pile, sans <code>Value</code> ni compteur de références. Il ne s'active que pour des fonctions composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes.</p>
+<p>Résultat mesuré : <code>fib(35)</code> s'exécute en 0,54 s contre 2,55 s pour CPython 3.14.3. La 2.2.1 a corrigé un cas limite : un appel récursif avec un mauvais nombre d'arguments lève désormais <code>ErreurType</code> au lieu de provoquer un plantage.</p>
+<h2 id="mode-arbre">Le mode arbre : la compatibilité avant la vitesse</h2>
+<p>Les modules qui utilisent des classes, des fermetures, <code>lambda</code>, <code>global</code>/<code>nonlocal</code> ou des décorateurs restent exécutés par l'interpréteur d'arbre (<code>interp.rs</code>). Toutes les fonctionnalités du langage y sont disponibles — héritage multiple, <code>super()</code>, méthodes spéciales, générateurs syntaxiques évalués comme listes, modules et paquets — mais l'exécution est plus lente que le mode bytecode.</p>
+<p>Pour la bibliothèque standard, Frython n'utilise aucun crate externe : le moteur regex, le SHA-256, le lecteur d'images PPM, la gestion des fichiers et les threads natifs (<code>std::thread::scope</code>) sont écrits directement en Rust. C'est ce qui permet à <code>frython.exe</code> de tenir sous le mégaoctet, sans Python ni ramasse-miettes.</p>
+<div class="callout callout-tip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></svg><div><strong>Astuce</strong><p>Pour en savoir plus sur chaque fichier, consultez la section <a href="../../docs/#architecture">Compilateur &amp; architecture</a> de la documentation, ou explorez le dossier <code>natif/src</code> sur GitHub.</p></div></div></div>
+      <div class="dl-actions mt-4">
+        <a class="btn btn-secondary btn-sm" href="../"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Tous les articles</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Réagir sur GitHub</a>
+      </div>
+    </article>
+    <aside class="docs-toc" aria-label="Sommaire de l'article">
+      <h3>Sur cette page</h3>
+      <nav class="toc-list" aria-label="Sur cette page"><span class="toc-indicator" aria-hidden="true"></span><a href="#pipeline">Du fichier .fy au résultat</a><a href="#mode-rapide">Le mode rapide : petites valeurs, grandes économies</a><a href="#palier-entier">Le palier entier : une VM dans la VM</a><a href="#mode-arbre">Le mode arbre : la compatibilité avant la vitesse</a></nav>
+      <a class="edit-link" href="https://github.com/Artleboss2/frython/issues/new" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg> Suggérer une correction</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../../assets/img/logo.png" alt="Frython" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v2.2.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../../download/">Télécharger</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../packages/">Packages</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../../docs/">Référence du langage</a></li><li><a href="../../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../../docs/#modules-natifs">Modules natifs</a></li><li><a href="../../docs/#benchmarks">Benchmarks</a></li><li><a href="../../llms.txt">llms.txt</a></li><li><a href="../../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../../community/">Rejoindre la communauté</a></li><li><a href="../../community/#contribuer">Devenir contributeur</a></li><li><a href="../../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../../community/#gouvernance">Gouvernance</a></li><li><a href="../../security/">Sécurité</a></li><li><a href="../../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../../community/#sponsors">Sponsors</a></li><li><a href="../../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../../legal/notice/">Mentions légales</a></li><li><a href="../../legal/privacy/">Confidentialité</a></li><li><a href="../../legal/cookies/">Cookies</a></li><li><a href="../../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../../legal/license/">Licence MIT</a></li><li><a href="../../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython · Code source sous <a href="../../legal/license/">licence MIT</a></span>
+      <div class="legal-links"><a href="../../legal/notice/">Mentions légales</a><a href="../../legal/privacy/">Confidentialité</a><a href="../../legal/cookies/">Cookies</a><a href="../../legal/terms/">Conditions d&#x27;utilisation</a><a href="../../legal/license/">Licence</a><a href="../../legal/trademarks/">Marques</a><a href="../../security/">Sécurité</a><a href="../../legal/code-of-conduct/">Code de conduite</a><a href="../../legal/accessibility/">Accessibilité</a><a href="../../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../../legal/cookies/">politique de cookies</a> et <a href="../../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../../";</script>
+<script src="../../assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="../../assets/js/site.js?v=f08453b1" defer></script>
+</body>
+</html>
