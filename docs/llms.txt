@@ -28,7 +28,7 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 
 ## Native modules (Rust, no external dependency)
 
-- `regex` / `re` / `expressions`: `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`; syntax: literals, `.`, `[a-z]` / `[^...]`, `\d \D \w \W \s \S \b \B`, `^ $`, groups `(...)` and `(?:...)` (max 15 captures), `|`, `* + ? {m} {m,} {m,n}` greedy/lazy. Regex values have methods `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`, `groupes`, `motif`.
+- `regex` / `re` / `expressions`: `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`; syntax: literals, `.`, `[a-z]` / `[^...]`, `\d \D \w \W \s \S \b \B`, `^ $`, groups `(...)` and `(?:...)` (max 15 captures), `|`, `* + ? {m} {m,} {m,n}` greedy/lazy. Regex values have methods `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`, and properties `.motif` (source string) and `.groupes` (capture group count). UTF-8 aware: ASCII text uses a fast byte path, non-ASCII text matches per character.
 - `empreintes` / `hashlib` / `sha` / `crypto`: `sha256(texte)` -> 64 hex chars; `sha256_fichier(chemin)` streaming file hash.
 - `fichiers` / `os` / `fs`: `parcourir(dossier)`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`.
 - `image` / `images`: `charger` / `enregistrer` (PPM P3/P6), `largeur`, `hauteur`, `niveaux_gris` (`gris`), `flou` (3x3 box blur), `contours` (Sobel), `appliquer(image, "gris" | "flou" | "contours")`; image methods `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer()`.
@@ -39,6 +39,8 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 
 - A module is `nom.fy`; a package is a folder with `__init__.fy`; nested submodules are `pkg/sous.fy` or `pkg/sous/__init__.fy`.
 - Syntax: `importer mesoutils`, `de mesoutils.maths importer carre`, `importer paquets.mesoutils comme mu`. Submodules are attached to parent packages (`paquets.mesoutils.maths.carre(6)`).
+- `de paquet importer sous_module` auto-loads the submodule when `__init__.fy` did not import it (Python-like).
+- Limits vs Python: no namespace packages without `__init__.fy`, no generic `Thread` API (parallelism goes through the native `parallelisme.*` functions), and external Python packages (pip, `.py`) cannot be loaded.
 - Search paths: script directory, current directory, `bibliotheque/` in current directory, `bibliotheque/` and `paquets/` next to the executable, `FRYTHONPATH`, `~/.frython/paquets`.
 - Modules expose `__name__`, `__file__`, `__paquet__`; loaded once and cached.
 - External Python packages (pip, `.py`) are NOT loadable. Frython has its own native modules and `.fy` packages.
