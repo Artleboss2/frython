@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog Frython — annonces, ingénierie, tutoriels et changelog</title>
+<meta name="description" content="Articles Frython : sortie de la 2.2.1, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://artleboss2.github.io/frython/blog/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frython">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Blog Frython — annonces, ingénierie, tutoriels et changelog">
+<meta property="og:description" content="Articles Frython : sortie de la 2.2.1, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.">
+<meta property="og:url" content="https://artleboss2.github.io/frython/blog/">
+<meta property="og:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blog Frython — annonces, ingénierie, tutoriels et changelog">
+<meta name="twitter:description" content="Articles Frython : sortie de la 2.2.1, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.">
+<meta name="twitter:image" content="https://artleboss2.github.io/frython/assets/img/og-image.png">
+<link rel="stylesheet" href="../assets/css/site.css?v=fdaad5f5">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Blog Frython","url":"https://artleboss2.github.io/frython/blog/","inLanguage":"fr-FR","description":"Notes de version, ingénierie, tutoriels et sécurité autour du langage Frython.","blogPost":[{"@type":"BlogPosting","headline":"Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée","url":"https://artleboss2.github.io/frython/blog/frython-2-2-1/","datePublished":"2026-12-20"},{"@type":"BlogPosting","headline":"Frython 2.2 : palier entier, modules natifs et gros travaux","url":"https://artleboss2.github.io/frython/blog/frython-2-2-palier-entier-et-gros-travaux/","datePublished":"2026-12-19"},{"@type":"BlogPosting","headline":"Anatomie de la VM Frython : super-instructions et palier entier","url":"https://artleboss2.github.io/frython/blog/anatomie-vm-frython/","datePublished":"2026-12-18"},{"@type":"BlogPosting","headline":"Analyser 2 millions de lignes de journal avec regex et threads natifs","url":"https://artleboss2.github.io/frython/blog/analyser-journal-2-millions-lignes/","datePublished":"2026-12-17"},{"@type":"BlogPosting","headline":"Sécurité des paquets : pourquoi --retirer-paquet refuse désormais les chemins","url":"https://artleboss2.github.io/frython/blog/securite-paquet-retirer/","datePublished":"2026-12-16"},{"@type":"BlogPosting","headline":"Un site officiel et un registre communautaire en préparation","url":"https://artleboss2.github.io/frython/blog/feuille-de-route-site-et-registre/","datePublished":"2026-12-15"}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../" aria-label="Frython — accueil">
+      <img src="../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../docs/">Docs</a><a href="../playground/">Playground</a><a href="../packages/">Packages</a><a href="../blog/" class="is-current" aria-current="page">Blog</a><a href="../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v2.2.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../download/"><span>v2.2.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<section class="page-hero">
+  <div class="page-hero-bg" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Fil d'Ariane"><a href="../">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>
+    <h1>Blog, annonces &amp; changelog</h1>
+    <p class="lead">Notes de version, plongées d'ingénierie et tutoriels pour comprendre ce que Frython fait réellement — avec sa méthodologie, ses limites et ses chiffres.</p>
+    <div class="page-hero-meta"><span class="badge badge-success">Flux RSS disponible</span><span class="badge">Publié par Arthur Godart</span></div>
+  </div>
+</section>
+<div class="container">
+  <article class="blog-featured reveal">
+  <div>
+    <div class="post-meta"><span class="cat">À la une · Release</span><span>20 décembre 2026</span><span>5 min</span></div>
+    <h2><a href="frython-2-2-1/" style="color:inherit;text-decoration:none">Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée</a></h2>
+    <p>La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.</p>
+    <a class="btn btn-primary magnetic" href="frython-2-2-1/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/></svg> Lire l'article</a>
+  </div>
+  <div class="spotlight-card" style="padding:8px">
+    <div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">regex_utf8.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">importer</span> regex
+
+<span class="tok-bi">afficher</span>(regex.chercher(<span class="tok-str">&quot;.&quot;</span>, <span class="tok-str">&quot;é&quot;</span>))            <span class="tok-com"># é</span>
+<span class="tok-bi">afficher</span>(regex.trouver_tous(<span class="tok-str">&quot;\\w+&quot;</span>, <span class="tok-str">&quot;été déjà&quot;</span>))   <span class="tok-com"># [&#x27;été&#x27;, &#x27;déjà&#x27;]</span></code></pre></div>
+    <p class="small muted" style="margin:10px 8px 4px">Regex UTF-8 : <code>regex.chercher(".", "é")</code> renvoie désormais <code>"é"</code>.</p>
+  </div>
+</article>
+
+  <div class="pkg-toolbar">
+    <div class="section-head" style="margin-bottom:0"><div class="eyebrow">Tous les articles</div><h2 style="margin:6px 0 0">Derniers articles</h2></div>
+    <div class="search-filters" role="group" aria-label="Filtrer les articles par catégorie"><button class="filter-pill is-active" type="button" data-post-filter="all">Tous</button><button class="filter-pill" type="button" data-post-filter="release">Release</button><button class="filter-pill" type="button" data-post-filter="ingenierie">Ingénierie</button><button class="filter-pill" type="button" data-post-filter="tutoriel">Tutoriel</button><button class="filter-pill" type="button" data-post-filter="securite">Sécurité</button><button class="filter-pill" type="button" data-post-filter="communaute">Communauté</button></div>
+  </div>
+  <div class="post-grid" data-reveal-group><a class="post-card reveal" href="frython-2-2-palier-entier-et-gros-travaux/" data-post-card data-category="release">
+  <div class="post-meta"><span class="cat">Release</span><span>19 décembre 2026</span><span>6 min</span></div>
+  <h3>Frython 2.2 : palier entier, modules natifs et gros travaux</h3>
+  <p>Comment Frython 2.2 passe devant CPython 3.14.3 sur huit benchmarks, ajoute le multithread natif sans GIL et ouvre les paquets .fy.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="anatomie-vm-frython/" data-post-card data-category="ingenierie">
+  <div class="post-meta"><span class="cat">Ingénierie</span><span>18 décembre 2026</span><span>7 min</span></div>
+  <h3>Anatomie de la VM Frython : super-instructions et palier entier</h3>
+  <p>Du lexeur Rust au palier entier 64 bits : comment Frython exécute du code français sans Python, et pourquoi certains modules restent en mode arbre.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="analyser-journal-2-millions-lignes/" data-post-card data-category="tutoriel">
+  <div class="post-meta"><span class="cat">Tutoriel</span><span>17 décembre 2026</span><span>6 min</span></div>
+  <h3>Analyser 2 millions de lignes de journal avec regex et threads natifs</h3>
+  <p>Un script Frython complet pour compter les erreurs 404 et classer les IP sur un journal volumineux, avec parallelisme.analyser_journal et le moteur regex natif.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="securite-paquet-retirer/" data-post-card data-category="securite">
+  <div class="post-meta"><span class="cat">Sécurité</span><span>16 décembre 2026</span><span>4 min</span></div>
+  <h3>Sécurité des paquets : pourquoi --retirer-paquet refuse désormais les chemins</h3>
+  <p>Un nom de paquet comme « .. » pouvait viser le dossier parent. Frython 2.2.1 verrouille la désinstallation et rappelle les bonnes pratiques d&#x27;intégrité.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="feuille-de-route-site-et-registre/" data-post-card data-category="communaute">
+  <div class="post-meta"><span class="cat">Communauté</span><span>15 décembre 2026</span><span>4 min</span></div>
+  <h3>Un site officiel et un registre communautaire en préparation</h3>
+  <p>Nouveau site Frython, Playground exécuté dans le navigateur, documentation enrichie : ce qui est disponible aujourd&#x27;hui, ce qui reste à construire et comment contribuer.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a></div>
+
+  <div class="dl-grid mt-4" id="newsletter">
+    <div class="dl-card is-recommended">
+      <span class="badge badge-success">Flux RSS</span>
+      <h3>Suivre les annonces sans compte</h3>
+      <p>Le blog publie un flux RSS 2.0 standard, lisible dans n'importe quel agrégateur (Thunderbird, Feedly, NetNewsWire…). Aucun e-mail, aucun compte, aucun traceur : le flux est un simple fichier XML statique.</p>
+      <div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">texte</span><span class="code-file">Flux RSS</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-text">../feed.xml</code></pre></div>
+      <div class="dl-actions">
+        <a class="btn btn-primary magnetic" href="../feed.xml"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.2"/></svg> S'abonner au flux RSS</a>
+        <a class="btn btn-ghost" href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Releases GitHub</a>
+      </div>
+    </div>
+    <div class="dl-card">
+      <span class="badge badge-muted">Bientôt</span>
+      <h3>Lettre mensuelle</h3>
+      <p>La newsletter mensuelle n'est pas encore ouverte : aucun service d'envoi, aucun formulaire et aucune base d'e-mails ne sont en place. Nous ne demandons donc aucune adresse et ne promettons pas de « double opt-in » qui n'existerait pas.</p>
+      <p>Lorsqu'un service d'envoi sera choisi, cette page indiquera le prestataire, la politique de confidentialité et le mécanisme de confirmation par e-mail avant toute collecte.</p>
+      <div class="dl-actions">
+        <a class="btn btn-ghost btn-sm" href="../legal/privacy/">Politique de confidentialité</a>
+        <a class="btn btn-ghost btn-sm" href="../legal/cookies/">Cookies</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" id="changelog">
+    <div class="section-head">
+      <div class="eyebrow">Changelog</div>
+      <h2>Notes de version &amp; migration</h2>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 2.2.0, remplacez le binaire ou relancez l'installateur : aucune rupture de syntaxe n'a été introduite en 2.2.1.</p>
+    </div>
+    <div class="timeline reveal"><div class="timeline-item reveal"><span class="timeline-date">20 décembre 2026 · v2.2.1</span><div><h3><a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener">Frython 2.2.1 — corrections</a></h3><p>Regex UTF-8 (accents, classes, \b, remplacements $10), refus des chemins dans --retirer-paquet, vérification d&#x27;arité du palier entier, chargement automatique des sous-modules, propriétés .motif / .groupes, lire_lignes, PPM P6 avec en-tête CRLF. Tests Rust et suite modules ajoutés.</p></div></div><div class="timeline-item reveal"><span class="timeline-date">19 décembre 2026 · v2.2.0</span><div><h3><a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.0" target="_blank" rel="noopener">Frython 2.2 — palier entier, modules natifs, paquets</a></h3><p>Palier entier 64 bits (fib(35) en 0,54 s), huit benchmarks devant CPython 3.14.3, modules natifs regex, empreintes, fichiers, image et parallélisme sans GIL, paquets .fy avec __init__.fy et commandes --ajouter-paquet / --paquets / --retirer-paquet, installateur Windows personnalisé.</p></div></div><div class="timeline-item reveal"><span class="timeline-date">19 décembre 2026 · v2.1.1</span><div><h3><a href="https://github.com/Artleboss2/frython/releases/tag/v2.1.1" target="_blank" rel="noopener">Frython 2.1.1 — documentation alignée sur le langage</a></h3><p>Ajout des alias anglais de mots-clés et de méthodes françaises, suppression des fausses méthodes et fonctions de module dans la documentation, exemples réparés, benchmarks courants plus rapides d&#x27;au moins une seconde que CPython.</p></div></div><div class="timeline-item reveal"><span class="timeline-date">19 décembre 2026 · v2.1.0</span><div><h3><a href="https://github.com/Artleboss2/frython/releases/tag/v2.1.0" target="_blank" rel="noopener">Frython 2.1 — machine virtuelle rapide</a></h3><p>Compilateur bytecode et VM à pile, valeurs compactes, super-instructions, tri natif : boucle, crible, compréhension et matrices plus rapides que CPython 3.14.3. Documentation française, llms.txt et llms-full.txt enrichis.</p></div></div><div class="timeline-item reveal"><span class="timeline-date">19 décembre 2026 · v2.0.0</span><div><h3><a href="https://github.com/Artleboss2/frython/releases/tag/v2.0.0" target="_blank" rel="noopener">Frython 2.0 — naissance du langage natif</a></h3><p>Premier interpréteur autonome en Rust, sans Python à l&#x27;exécution : syntaxe française, classes, exceptions, modules historiques, REPL, CLI, installateur Windows et exécutable autonome de 676 Ko.</p></div></div></div>
+  </section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../assets/img/logo.png" alt="Frython" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v2.2.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> GitHub Pages · en ligne</div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../download/">Télécharger</a></li><li><a href="../playground/">Playground</a></li><li><a href="../packages/">Packages</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../docs/">Référence du langage</a></li><li><a href="../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../docs/#modules-natifs">Modules natifs</a></li><li><a href="../docs/#benchmarks">Benchmarks</a></li><li><a href="../llms.txt">llms.txt</a></li><li><a href="../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../community/">Rejoindre la communauté</a></li><li><a href="../community/#contribuer">Devenir contributeur</a></li><li><a href="../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../community/#gouvernance">Gouvernance</a></li><li><a href="../security/">Sécurité</a></li><li><a href="../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../community/#sponsors">Sponsors</a></li><li><a href="../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../legal/notice/">Mentions légales</a></li><li><a href="../legal/privacy/">Confidentialité</a></li><li><a href="../legal/cookies/">Cookies</a></li><li><a href="../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../legal/license/">Licence MIT</a></li><li><a href="../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython · Code source sous <a href="../legal/license/">licence MIT</a></span>
+      <div class="legal-links"><a href="../legal/notice/">Mentions légales</a><a href="../legal/privacy/">Confidentialité</a><a href="../legal/cookies/">Cookies</a><a href="../legal/terms/">Conditions d&#x27;utilisation</a><a href="../legal/license/">Licence</a><a href="../legal/trademarks/">Marques</a><a href="../security/">Sécurité</a><a href="../legal/code-of-conduct/">Code de conduite</a><a href="../legal/accessibility/">Accessibilité</a><a href="../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../legal/cookies/">politique de cookies</a> et <a href="../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../";</script>
+<script src="../assets/js/search-index.js?v=2.2.1" defer></script>
+<script src="../assets/js/site.js?v=f08453b1" defer></script>
+</body>
+</html>
