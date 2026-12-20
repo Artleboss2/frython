@@ -1299,8 +1299,64 @@
   function findWarnings(source) {
     const out = [];
     const declared = new Map();
-    const stripLiterals = (line) => line.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""');
-    const codeLines = String(source || "").split("\n").map((raw) => stripLiterals(raw.replace(/#.*$/, "")));
+    const stripStringsAndComment = (line) => {
+      let out = "";
+      let i = 0;
+      const n = line.length;
+      while (i < n) {
+        const c = line[i];
+        if (c === "#") break;
+        if ((c === "f" || c === "F") && (line[i + 1] === '"' || line[i + 1] === "'")) {
+          const quote = line[i + 1];
+          let j = i + 2;
+          let expr = "";
+          while (j < n && line[j] !== quote) {
+            if (line[j] === "\\" && j + 1 < n) { j += 2; continue; }
+            if (line[j] === "{" && line[j + 1] === "{") { j += 2; continue; }
+            if (line[j] === "}" && line[j + 1] === "}") { j += 2; continue; }
+            if (line[j] === "{") {
+              let depth = 1;
+              let k = j + 1;
+              let innerQuote = null;
+              while (k < n && depth > 0) {
+                const d = line[k];
+                if (innerQuote) {
+                  if (d === "\\" && k + 1 < n) { k += 2; continue; }
+                  if (d === innerQuote) innerQuote = null;
+                  k++;
+                  continue;
+                }
+                if (d === '"' || d === "'") { innerQuote = d; k++; continue; }
+                if (d === "{") depth++;
+                else if (d === "}") { depth--; if (depth === 0) break; }
+                k++;
+              }
+              expr += " " + line.slice(j + 1, k) + " ";
+              j = k < n ? k + 1 : k;
+              continue;
+            }
+            j++;
+          }
+          out += " " + stripStringsAndComment(expr) + " ";
+          i = j < n ? j + 1 : j;
+          continue;
+        }
+        if (c === '"' || c === "'") {
+          const quote = c;
+          i++;
+          while (i < n && line[i] !== quote) {
+            i += line[i] === "\\" && i + 1 < n ? 2 : 1;
+          }
+          if (i < n) i++;
+          out += '""';
+          continue;
+        }
+        out += c;
+        i++;
+      }
+      return out;
+    };
+    const codeLines = String(source || "").split("\n").map(stripStringsAndComment);
     const assignRe = /^\s*([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*)\s*=(?!=)/;
     codeLines.forEach((line, i) => {
       const m = line.match(assignRe);
@@ -1671,7 +1727,8 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       if (!html) html = '<span class="out-muted">(aucune sortie)</span>';
       consoleOut.innerHTML = html;
       if (timeEl) timeEl.textContent = "⏱ " + res.timeMs.toFixed(2).replace(".", ",") + " ms";
-      lastRunStatus = { text: res.ok ? "Exécution réussie" : "Erreur", cls: res.ok ? "ok" : "err" };
+      const syntaxError = res.error && res.error.kind === "ErreurSyntaxe";
+      lastRunStatus = { text: res.ok ? "Exécution réussie" : syntaxError ? "Erreur de syntaxe" : "Erreur", cls: res.ok ? "ok" : "err" };
       lintFailed = false;
       applyStatus(lastRunStatus.text, lastRunStatus.cls);
       setGutter();
@@ -1813,8 +1870,10 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
 
     // Panneau console redimensionnable (bureau uniquement).
     if (resizer && ide) {
+      const isCompactLayout = () =>
+        window.matchMedia ? window.matchMedia("(max-width: 980px)").matches : window.innerWidth <= 980;
       const syncResizerAria = () => {
-        if (window.innerWidth <= 900) {
+        if (isCompactLayout()) {
           resizer.setAttribute("aria-hidden", "true");
           ["role", "tabindex", "title", "aria-label", "aria-orientation", "aria-valuenow", "aria-valuemin", "aria-valuemax"].forEach((a) => resizer.removeAttribute(a));
           return;
@@ -1832,6 +1891,9 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       };
       syncResizerAria();
       window.addEventListener("resize", syncResizerAria);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncResizerAria).observe(ide);
+      }
       let dragging = false;
       const setSplit = (pct) => {
         const next = Math.max(32, Math.min(72, pct));
@@ -1844,7 +1906,7 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
         setSplit(((e.clientX - r.left) / r.width) * 100);
       };
       resizer.addEventListener("pointerdown", (e) => {
-        if (window.innerWidth <= 900) return;
+        if (isCompactLayout()) return;
         dragging = true;
         resizer.setPointerCapture(e.pointerId);
         document.body.style.cursor = "col-resize";
@@ -1857,7 +1919,7 @@ afficher("Cœurs détectés :", parallelisme.nb_coeurs())
       resizer.addEventListener("pointerup", stop);
       resizer.addEventListener("pointercancel", stop);
       resizer.addEventListener("keydown", (e) => {
-        if (window.innerWidth <= 900) return;
+        if (isCompactLayout()) return;
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
         const cur = parseFloat(ide.style.getPropertyValue("--split")) || parseFloat(getComputedStyle(ide).getPropertyValue("--split")) || 58;
