@@ -136,7 +136,7 @@ pub enum Key {
     Bool(bool),
     Int(i64),
     Float(u64),
-    Str(String),
+    Str(Rc<str>),
     Tuple(Vec<Key>),
 }
 
@@ -153,7 +153,7 @@ pub fn key_of(v: &Value) -> Option<Key> {
                 Key::Float(f.to_bits())
             }
         }
-        Value::Str(s) => Key::Str(s.to_string()),
+        Value::Str(s) => Key::Str(s.clone()),
         Value::Tuple(items) => {
             let mut ks = Vec::with_capacity(items.len());
             for it in items.iter() {
@@ -168,12 +168,11 @@ pub fn key_of(v: &Value) -> Option<Key> {
 pub struct DictData {
     pub entries: Vec<(Value, Value)>,
     pub index: FxMap<Key, usize>,
-    pub keys_cache: Vec<Key>,
 }
 
 impl DictData {
     pub fn new() -> Self {
-        DictData { entries: Vec::new(), index: FxMap::default(), keys_cache: Vec::new() }
+        DictData { entries: Vec::new(), index: FxMap::default() }
     }
 
     pub fn len(&self) -> usize {
@@ -195,9 +194,8 @@ impl DictData {
             self.entries[i].1 = value;
         } else {
             let i = self.entries.len();
-            self.index.insert(k.clone(), i);
+            self.index.insert(k, i);
             self.entries.push((key, value));
-            self.keys_cache.push(k);
         }
         true
     }
@@ -207,9 +205,8 @@ impl DictData {
             self.entries[i].1 = value;
         } else {
             let i = self.entries.len();
-            self.index.insert(k.clone(), i);
+            self.index.insert(k, i);
             self.entries.push((key_val, value));
-            self.keys_cache.push(k);
         }
     }
 
@@ -217,21 +214,21 @@ impl DictData {
         let Some(k) = key_of(&key) else { return false };
         if !self.index.contains_key(&k) {
             let i = self.entries.len();
-            self.index.insert(k.clone(), i);
+            self.index.insert(k, i);
             self.entries.push((key, Value::None));
-            self.keys_cache.push(k);
         }
         true
     }
 
     pub fn remove(&mut self, k: &Key) -> Option<Value> {
         let i = self.index.remove(k)?;
-        self.keys_cache.remove(i);
         let (_, v) = self.entries.remove(i);
         // Reconstruit l'index des positions suivantes.
         self.index.clear();
-        for (j, kk) in self.keys_cache.iter().enumerate() {
-            self.index.insert(kk.clone(), j);
+        for (j, (kk, _)) in self.entries.iter().enumerate() {
+            if let Some(key) = key_of(kk) {
+                self.index.insert(key, j);
+            }
         }
         Some(v)
     }
@@ -239,7 +236,6 @@ impl DictData {
     pub fn clear(&mut self) {
         self.entries.clear();
         self.index.clear();
-        self.keys_cache.clear();
     }
 }
 
@@ -267,9 +263,191 @@ pub struct SliceV {
     pub step: Option<i64>,
 }
 
+/// Liste compacte de booléens : un octet par élément.
+pub struct BoolVec {
+    pub bytes: Vec<u8>,
+}
+
+impl BoolVec {
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.bytes.len()
+    }
+
+    #[inline]
+    pub fn get(&self, i: usize) -> bool {
+        self.bytes[i] != 0
+    }
+
+    #[inline]
+    pub fn set(&mut self, i: usize, value: bool) {
+        self.bytes[i] = value as u8;
+    }
+
+    pub fn push(&mut self, value: bool) {
+        self.bytes.push(value as u8);
+    }
+
+    pub fn to_values(&self) -> Vec<Value> {
+        self.bytes.iter().map(|b| Value::Bool(*b != 0)).collect()
+    }
+
+    pub fn clear(&mut self) {
+        self.bytes.clear();
+    }
+
+    pub fn reverse(&mut self) {
+        self.bytes.reverse();
+    }
+}
+
+/// Contenu d'une liste : valeurs générales ou booléens compacts.
+pub enum ListData {
+    Values(Vec<Value>),
+    Bools(BoolVec),
+}
+
+impl ListData {
+    pub fn len(&self) -> usize {
+        match self {
+            ListData::Values(v) => v.len(),
+            ListData::Bools(b) => b.len(),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    #[inline]
+    pub fn get(&self, i: usize) -> Value {
+        match self {
+            ListData::Values(v) => v[i].clone(),
+            ListData::Bools(b) => Value::Bool(b.get(i)),
+        }
+    }
+
+    pub fn set(&mut self, i: usize, value: Value) {
+        match self {
+            ListData::Values(v) => v[i] = value,
+            ListData::Bools(b) => match value {
+                Value::Bool(x) => b.set(i, x),
+                other => {
+                    let mut vals = b.to_values();
+                    vals[i] = other;
+                    *self = ListData::Values(vals);
+                }
+            },
+        }
+    }
+
+    pub fn to_vec(&self) -> Vec<Value> {
+        match self {
+            ListData::Values(v) => v.clone(),
+            ListData::Bools(b) => b.to_values(),
+        }
+    }
+
+    pub fn push(&mut self, value: Value) {
+        match self {
+            ListData::Values(v) => v.push(value),
+            ListData::Bools(b) => match value {
+                Value::Bool(x) => b.push(x),
+                other => {
+                    let mut vals = b.to_values();
+                    vals.push(other);
+                    *self = ListData::Values(vals);
+                }
+            },
+        }
+    }
+
+    pub fn insert(&mut self, i: usize, value: Value) {
+        match self {
+            ListData::Values(v) => v.insert(i, value),
+            ListData::Bools(b) => match value {
+                Value::Bool(x) => {
+                    b.bytes.insert(i, x as u8);
+                }
+                other => {
+                    let mut vals = b.to_values();
+                    vals.insert(i, other);
+                    *self = ListData::Values(vals);
+                }
+            },
+        }
+    }
+
+    pub fn remove(&mut self, i: usize) -> Value {
+        match self {
+            ListData::Values(v) => v.remove(i),
+            ListData::Bools(b) => Value::Bool(b.bytes.remove(i) != 0),
+        }
+    }
+
+    pub fn clear(&mut self) {
+        match self {
+            ListData::Values(v) => v.clear(),
+            ListData::Bools(b) => b.clear(),
+        }
+    }
+
+    pub fn reverse(&mut self) {
+        match self {
+            ListData::Values(v) => v.reverse(),
+            ListData::Bools(b) => b.reverse(),
+        }
+    }
+
+    pub fn extend(&mut self, items: Vec<Value>) {
+        match self {
+            ListData::Values(v) => v.extend(items),
+            ListData::Bools(b) => {
+                if items.iter().all(|v| matches!(v, Value::Bool(_))) {
+                    for it in items {
+                        if let Value::Bool(x) = it {
+                            b.push(x);
+                        }
+                    }
+                } else {
+                    let mut vals = b.to_values();
+                    vals.extend(items);
+                    *self = ListData::Values(vals);
+                }
+            }
+        }
+    }
+
+    pub fn replace(&mut self, items: Vec<Value>) {
+        *self = ListData::Values(items);
+    }
+
+    /// Répète la liste `count` fois, en gardant un stockage compact si elle ne contient que des booléens.
+    pub fn repeat(&self, count: usize) -> ListData {
+        match self {
+            ListData::Bools(b) => ListData::Bools(BoolVec { bytes: b.bytes.repeat(count) }),
+            ListData::Values(items) => {
+                if items.iter().all(|v| matches!(v, Value::Bool(_))) {
+                    let mut bytes = Vec::with_capacity(items.len() * count);
+                    for _ in 0..count {
+                        bytes.extend(items.iter().map(|v| matches!(v, Value::Bool(true)) as u8));
+                    }
+                    return ListData::Bools(BoolVec { bytes });
+                }
+                let mut out = Vec::with_capacity(items.len() * count);
+                for _ in 0..count {
+                    out.extend(items.iter().cloned());
+                }
+                ListData::Values(out)
+            }
+        }
+    }
+}
+
 pub enum IterState {
+    Generator { generator: Rc<RefCell<GeneratorState>> },
     List { items: Vec<Value>, idx: usize },
-    ListRef { list: Rc<RefCell<Vec<Value>>>, idx: usize },
+    ListRef { list: Rc<RefCell<ListData>>, idx: usize },
     Range { cur: i64, stop: i64, step: i64 },
     Str { chars: Vec<char>, idx: usize },
     Dict { keys: Vec<Value>, idx: usize },
@@ -289,8 +467,24 @@ pub struct Function {
     pub n_locals: usize,
     pub is_fast: bool,
     pub simple_params: bool,
+    pub is_generator: bool,
+    pub is_async: bool,
     pub code: Option<Rc<crate::vm::Code>>,
     pub int_fn: Option<Rc<crate::intvm::IntCode>>,
+}
+
+/// État suspendu d'un générateur ou d'une coroutine.
+pub struct GeneratorState {
+    pub code: Rc<crate::vm::Code>,
+    pub env: EnvRef,
+    pub name: Rc<str>,
+    pub ip: usize,
+    pub locals: Vec<Value>,
+    pub operands: Vec<Value>,
+    pub stack_base: usize,
+    pub started: bool,
+    pub done: bool,
+    pub is_async: bool,
 }
 
 pub struct Class {
@@ -374,11 +568,12 @@ pub enum Value {
     Int(i64),
     Float(f64),
     Str(Rc<str>),
-    List(Rc<RefCell<Vec<Value>>>),
+    List(Rc<RefCell<ListData>>),
     Tuple(Rc<Vec<Value>>),
     Dict(Rc<RefCell<DictData>>),
     Set(Rc<RefCell<DictData>>),
     Range(Rc<RangeV>),
+    Generator(Rc<RefCell<GeneratorState>>),
     Iter(Rc<RefCell<IterState>>),
     Func(Rc<Function>),
     Builtin(Rc<str>),
@@ -414,6 +609,7 @@ impl Value {
             Value::Dict(_) => "dictionnaire",
             Value::Set(_) => "ensemble",
             Value::Range(..) => "intervalle",
+            Value::Generator(g) => if g.borrow().is_async { "coroutine" } else { "générateur" },
             Value::Iter(_) => "itérateur",
             Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method(_) => "fonction",
             Value::Class(_) => "classe",
@@ -432,7 +628,7 @@ impl Value {
 }
 
 pub fn list_val(items: Vec<Value>) -> Value {
-    Value::List(Rc::new(RefCell::new(items)))
+    Value::List(Rc::new(RefCell::new(ListData::Values(items))))
 }
 
 pub fn tuple_val(items: Vec<Value>) -> Value {
