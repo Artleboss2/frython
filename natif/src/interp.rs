@@ -12,6 +12,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 pub enum Flow {
     Normal,
     Return(Value),
+    Yield(Value),
     Break,
     Continue,
 }
@@ -19,6 +20,11 @@ pub enum Flow {
 pub enum Num {
     I(i64),
     F(f64),
+}
+
+pub enum GenOutcome {
+    Yielded(Value),
+    Returned(Value),
 }
 
 pub struct Interpreter {
@@ -51,7 +57,8 @@ pub const BUILTINS: &[&str] = &[
     "maximum", "max", "minimum", "min", "absolu", "abs", "arrondir", "round", "tous", "all",
     "aucun", "any", "certains", "suivant", "next", "iter", "iterer", "ouvrir", "open", "aide",
     "help", "sortir", "exit", "quitter", "puissance", "pow", "divmod", "caractere", "chr",
-    "ordinal", "ord", "super", "estinstance", "isinstance", "identite",
+    "ordinal", "ord", "super", "estinstance", "isinstance", "identite", "eval", "évaluer", "exec",
+    "exécuter", "format", "formater",
 ];
 
 pub const ERROR_NAMES: &[&str] = &[
@@ -144,7 +151,11 @@ impl Interpreter {
             let base = resolved.globals.len();
             self.gslots = resolved.globals;
             self.frames.clear();
-            if let Some(code) = crate::vm::compile_module(&resolved.stmts, base, &resolved.global_map) {
+            let int_script = crate::intvm::compile_script(&resolved.stmts, &resolved.global_map)
+                .filter(|s| crate::intvm::script_applicable(self, s));
+            if let Some(script) = int_script {
+                crate::intvm::run_script(self, &script).map(|_| Flow::Normal)
+            } else if let Some(code) = crate::vm::compile_module(&resolved.stmts, base, &resolved.global_map) {
                 self.gslots.resize(base + code.n_globals_extra, Value::None);
                 self.run_vm(&code, &globals)
             } else {
@@ -164,6 +175,68 @@ impl Interpreter {
         self.fast = false;
         let globals = self.globals.clone();
         self.exec_block(stmts, &globals)
+    }
+
+    pub fn eval_env_for(&mut self, globals_arg: Option<&Value>, locals_arg: Option<&Value>) -> Result<EnvRef, Value> {
+        let env = Env::new(Some(self.globals.clone()));
+        if self.fast {
+            let mut e = env.borrow_mut();
+            for (name, &i) in self.fast_globals.iter() {
+                if let Some(v) = self.gslots.get(i) {
+                    e.vars.insert(Rc::from(name.as_str()), v.clone());
+                }
+            }
+        }
+        let mut load_dict = |arg: Option<&Value>| -> Result<(), Value> {
+            if let Some(Value::Dict(d)) = arg {
+                let entries = d.borrow().entries.clone();
+                let mut e = env.borrow_mut();
+                for (k, v) in entries {
+                    if let Value::Str(s) = k {
+                        e.vars.insert(s, v);
+                    }
+                }
+            } else if let Some(other) = arg {
+                if !matches!(other, Value::None) {
+                    return self.err("ErreurType", "eval/exec attend un dictionnaire pour l'environnement");
+                }
+            }
+            Ok(())
+        };
+        load_dict(globals_arg)?;
+        if locals_arg.is_some() {
+            load_dict(locals_arg)?;
+        }
+        Ok(env)
+    }
+
+    pub fn sync_eval_env(&mut self, env: &EnvRef, globals_arg: Option<&Value>, locals_arg: Option<&Value>) {
+        let vars = env.borrow().vars.clone();
+        let mut store_dict = |arg: Option<&Value>| {
+            if let Some(Value::Dict(d)) = arg {
+                let mut b = d.borrow_mut();
+                for (k, v) in vars.iter() {
+                    b.insert(Value::Str(k.clone()), v.clone());
+                }
+            }
+        };
+        let provided = matches!(globals_arg, Some(Value::Dict(_))) || matches!(locals_arg, Some(Value::Dict(_)));
+        store_dict(globals_arg);
+        if locals_arg.is_some() {
+            store_dict(locals_arg);
+        }
+        if !provided {
+            for (k, v) in vars.into_iter() {
+                if self.fast {
+                    if let Some(&i) = self.fast_globals.get(k.as_ref()) {
+                        if i < self.gslots.len() {
+                            self.gslots[i] = v.clone();
+                        }
+                    }
+                }
+                self.globals.borrow_mut().set(&k, v);
+            }
+        }
     }
 
     pub(crate) fn set_binding(&mut self, env: &EnvRef, name: &str, val: Value) {
@@ -220,9 +293,52 @@ impl Interpreter {
                 }
             }
         }
+        if let Ok(fp) = std::env::var("PYTHONPATH") {
+            for part in std::env::split_paths(&fp) {
+                if !part.as_os_str().is_empty() {
+                    roots.push(part);
+                }
+            }
+        }
+        // Paquets Python purs installés localement (site-packages / dist-packages).
+        let mut py_bases: Vec<PathBuf> = Vec::new();
         if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
             if !home.is_empty() {
-                roots.push(PathBuf::from(home).join(".frython").join("paquets"));
+                roots.push(PathBuf::from(&home).join(".frython").join("paquets"));
+                py_bases.push(PathBuf::from(&home).join("AppData").join("Local").join("Programs").join("Python"));
+                py_bases.push(PathBuf::from(&home).join("AppData").join("Roaming").join("Python"));
+                py_bases.push(PathBuf::from(&home).join(".local").join("lib"));
+            }
+        }
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            if !local.is_empty() {
+                py_bases.push(PathBuf::from(&local).join("Programs").join("Python"));
+            }
+        }
+        if let Ok(appdata) = std::env::var("APPDATA") {
+            if !appdata.is_empty() {
+                py_bases.push(PathBuf::from(&appdata).join("Python"));
+            }
+        }
+        py_bases.push(PathBuf::from("C:\\Python"));
+        for base in py_bases {
+            if let Ok(rd) = std::fs::read_dir(&base) {
+                for ent in rd.flatten() {
+                    let p = ent.path();
+                    if p.is_dir() {
+                        for sub in [p.join("Lib").join("site-packages"), p.join("Lib").join("dist-packages"), p.join("site-packages")] {
+                            if sub.is_dir() {
+                                roots.push(sub);
+                            }
+                        }
+                        if p.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("Python") && n.len() > 6).unwrap_or(false) {
+                            let sub = p.join("site-packages");
+                            if sub.is_dir() {
+                                roots.push(sub);
+                            }
+                        }
+                    }
+                }
             }
         }
         roots
@@ -247,36 +363,72 @@ impl Interpreter {
             };
             let name = parts[parts.len() - 1];
             let base = PathBuf::from(&pdir);
-            let f = base.join(format!("{}.fy", name));
-            if f.is_file() {
-                let mv = self.execute_module_file(full, &f, None)?;
-                pm.env.borrow_mut().set(name, mv.clone());
-                return Ok(mv);
+            for ext in ["fy", "py"] {
+                let f = base.join(format!("{}.{}", name, ext));
+                if f.is_file() {
+                    let mv = self.execute_module_file(full, &f, None)?;
+                    pm.env.borrow_mut().set(name, mv.clone());
+                    return Ok(mv);
+                }
             }
             let dir = base.join(name);
-            let init = dir.join("__init__.fy");
-            if init.is_file() {
-                let mv = self.execute_module_file(full, &init, Some(dir))?;
+            for init_name in ["__init__.fy", "__init__.py"] {
+                let init = dir.join(init_name);
+                if init.is_file() {
+                    let mv = self.execute_module_file(full, &init, Some(dir))?;
+                    pm.env.borrow_mut().set(name, mv.clone());
+                    return Ok(mv);
+                }
+            }
+            if dir.is_dir() {
+                // Paquet namespace (dossier sans __init__).
+                let mv = self.namespace_module(full, &dir);
                 pm.env.borrow_mut().set(name, mv.clone());
                 return Ok(mv);
             }
             return self.err("ErreurImport", format!("sous-module « {} » introuvable dans le paquet « {} »", name, parent_name));
         }
         for root in self.module_roots() {
-            let f = root.join(format!("{}.fy", parts[0]));
-            if f.is_file() {
-                return self.execute_module_file(full, &f, None);
+            for ext in ["fy", "py"] {
+                let f = root.join(format!("{}.{}", parts[0], ext));
+                if f.is_file() {
+                    return self.execute_module_file(full, &f, None);
+                }
             }
             let dir = root.join(parts[0]);
-            let init = dir.join("__init__.fy");
-            if init.is_file() {
-                return self.execute_module_file(full, &init, Some(dir));
+            for init_name in ["__init__.fy", "__init__.py"] {
+                let init = dir.join(init_name);
+                if init.is_file() {
+                    return self.execute_module_file(full, &init, Some(dir));
+                }
+            }
+            if dir.is_dir() {
+                return Ok(self.namespace_module(full, &dir));
             }
         }
         self.err(
             "ErreurImport",
             format!("module « {} » introuvable (chemins : dossier du script, dossier courant, FRYTHONPATH, ~/.frython/paquets, bibliotheque)", full),
         )
+    }
+
+    fn namespace_module(&mut self, full_name: &str, dir: &Path) -> Value {
+        if let Some(v) = self.loaded_modules.get(full_name) {
+            return v.clone();
+        }
+        let env = Env::new(Some(self.builtin_env.clone()));
+        env.borrow_mut().set("__name__", Value::str(full_name));
+        env.borrow_mut().set("__file__", Value::str(dir.to_string_lossy().to_string()));
+        env.borrow_mut().set("__path__", list_val(vec![Value::str(dir.to_string_lossy().to_string())]));
+        let um = Rc::new(UserModule {
+            name: full_name.to_string(),
+            path: dir.to_string_lossy().to_string(),
+            env,
+            package_dir: Some(dir.to_string_lossy().to_string()),
+        });
+        let mv = Value::UserModule(um);
+        self.loaded_modules.insert(full_name.to_string(), mv.clone());
+        mv
     }
 
     fn execute_module_file(&mut self, full_name: &str, path: &Path, package_dir: Option<PathBuf>) -> Result<Value, Value> {
@@ -404,8 +556,30 @@ impl Interpreter {
                 }
                 Ok(Flow::Normal)
             }
+            Stmt::With(items, body) => self.exec_with(items, body, env),
             Stmt::Def(d) => {
-                let mut val = self.make_function(d.name.clone(), &d.params, Some(&d.body), None, env.clone(), d.n_locals, d.is_fast);
+                let mut val = if (d.is_async || crate::ast::block_has_yield(&d.body)) && !d.is_fast {
+                    let resolved = crate::resolver::resolve_function_locals(d);
+                    match crate::vm::compile_function_code(&resolved) {
+                        Some(code) => Value::Func(Rc::new(Function {
+                            name: Rc::from(d.name.as_str()),
+                            params: Rc::new(resolved.params.clone()),
+                            body: Some(Rc::new(Vec::new())),
+                            lambda_expr: None,
+                            closure: env.clone(),
+                            n_locals: code.n_locals,
+                            is_fast: true,
+                            simple_params: resolved.params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none()),
+                            is_generator: true,
+                            is_async: d.is_async,
+                            code: Some(code),
+                            int_fn: None,
+                        })),
+                        None => self.make_function(d.name.clone(), &resolved.params, Some(&resolved.body), None, env.clone(), resolved.n_locals, false),
+                    }
+                } else {
+                    self.make_function(d.name.clone(), &d.params, Some(&d.body), None, env.clone(), d.n_locals, d.is_fast)
+                };
                 for dec in d.decorators.iter().rev() {
                     let dv = self.eval(dec, env)?;
                     val = self.call_value(&dv, vec![val], Vec::new())?;
@@ -500,7 +674,18 @@ impl Interpreter {
                 let modv = self.load_module_value(module)?;
                 for (n, alias) in names {
                     if n == "*" {
-                        return self.err("ErreurImport", "l'importation avec « * » n'est pas prise en charge");
+                        match &modv {
+                            Value::UserModule(m) => {
+                                let vars: Vec<(Rc<str>, Value)> = m.env.borrow().vars.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+                                for (k, v) in vars {
+                                    if !k.starts_with('_') {
+                                        self.set_binding(env, &k, v);
+                                    }
+                                }
+                            }
+                            _ => return self.err("ErreurImport", "importation « * » indisponible pour ce module natif"),
+                        }
+                        continue;
                     }
                     let v = match self.get_attr(&modv, n) {
                         Ok(v) => v,
@@ -659,6 +844,7 @@ impl Interpreter {
 
     pub fn make_function(&self, name: String, params: &[Param], body: Option<&[Stmt]>, lambda: Option<&Expr>, closure: EnvRef, n_locals: usize, is_fast: bool) -> Value {
         let simple_params = params.iter().all(|p| p.kind == ParamKind::Normal && p.default.is_none());
+        let is_generator = body.map(crate::ast::block_has_yield).unwrap_or(false);
         Value::Func(Rc::new(Function {
             name: Rc::from(name.as_str()),
             params: Rc::new(params.to_vec()),
@@ -668,9 +854,155 @@ impl Interpreter {
             n_locals,
             is_fast,
             simple_params,
+            is_generator,
+            is_async: false,
             code: None,
             int_fn: None,
         }))
+    }
+
+    /// Crée l'état suspendu d'un générateur ou d'une coroutine sans exécuter
+    /// son corps. Les paramètres sont liés dans la trame locale.
+    pub fn make_generator(&mut self, func: &Rc<Function>, args: &[Value], kwargs: &[(String, Value)], recv: Option<Value>) -> Result<Value, Value> {
+        let some_code = func.code.clone();
+        let Some(code) = some_code else {
+            return self.err("ErreurRuntime", format!("le générateur « {} » n'est pas compilable dans ce contexte", func.name));
+        };
+        let params = &func.params;
+        let mut frame = vec![Value::None; func.n_locals.max(params.len())];
+        let pos_end = params.iter().position(|p| p.kind != ParamKind::Normal).unwrap_or(params.len());
+        let mut pos_idx = 0usize;
+        let first_normal = params.iter().position(|p| p.kind == ParamKind::Normal);
+        for (i, p) in params.iter().enumerate() {
+            match p.kind {
+                ParamKind::VarArgs => {
+                    let rest = if pos_idx < args.len() { args[pos_idx..].to_vec() } else { Vec::new() };
+                    frame[i] = tuple_val(rest);
+                    pos_idx = args.len();
+                }
+                ParamKind::KwArgs => {
+                    let d = dict_rc();
+                    for (k, v) in kwargs {
+                        d.borrow_mut().insert(Value::str(k.clone()), v.clone());
+                    }
+                    frame[i] = Value::Dict(d);
+                }
+                ParamKind::Normal => {
+                    if Some(i) == first_normal && recv.is_some() {
+                        frame[i] = recv.clone().unwrap();
+                        continue;
+                    }
+                    if let Some((_, v)) = kwargs.iter().find(|(k, _)| k == &p.name) {
+                        frame[i] = v.clone();
+                    } else if pos_idx < args.len() {
+                        frame[i] = args[pos_idx].clone();
+                        pos_idx += 1;
+                    } else if let Some(d) = &p.default {
+                        let global_env = self.globals.clone();
+                        frame[i] = self.eval(d, &global_env)?;
+                    } else {
+                        return self.err("ErreurType", format!("la fonction « {} » attend l'argument « {} »", func.name, p.name));
+                    }
+                }
+            }
+        }
+        let _ = pos_end;
+        if pos_idx < args.len() && !params.iter().any(|p| p.kind == ParamKind::VarArgs) {
+            return self.err("ErreurType", format!("la fonction « {} » accepte au plus {} argument(s)", func.name, params.len()));
+        }
+        let state = GeneratorState {
+            code,
+            env: func.closure.clone(),
+            name: func.name.clone(),
+            ip: 0,
+            locals: frame,
+            operands: Vec::new(),
+            stack_base: 0,
+            started: false,
+            done: false,
+            is_async: func.is_async,
+        };
+        Ok(Value::Generator(Rc::new(RefCell::new(state))))
+    }
+
+    /// Reprend un générateur : `Yielded(v)` pour un rendement, `Returned(v)`
+    /// à la fin (ou si le générateur est déjà terminé).
+    pub fn resume_generator(&mut self, gen: &Rc<RefCell<GeneratorState>>, sent: Value) -> Result<GenOutcome, Value> {
+        let (code, env, ip_start, frame, operands, started, gen_name) = {
+            let mut g = gen.borrow_mut();
+            if g.done {
+                return Ok(GenOutcome::Returned(Value::None));
+            }
+            let started = g.started;
+            let frame = if started {
+                g.locals.clone()
+            } else {
+                g.started = true;
+                std::mem::take(&mut g.locals)
+            };
+            let ip_start = if started { g.ip } else { 0 };
+            let operands = if started { std::mem::take(&mut g.operands) } else { Vec::new() };
+            (g.code.clone(), g.env.clone(), ip_start, frame, operands, started, g.name.clone())
+        };
+        let base = self.vstack.len();
+        {
+            let mut g = gen.borrow_mut();
+            g.stack_base = base;
+        }
+        self.vstack.extend(operands);
+        if started {
+            self.vstack.push(sent);
+        }
+        self.frames.push(frame);
+        self.call_stack.push(gen_name);
+        let res = self.vm_loop_gen(&code, &env, gen.clone(), ip_start);
+        self.call_stack.pop();
+        match res {
+            Ok(Flow::Yield(v)) => Ok(GenOutcome::Yielded(v)),
+            Ok(Flow::Return(v)) => {
+                self.frames.pop();
+                self.vstack.truncate(base);
+                let mut g = gen.borrow_mut();
+                g.done = true;
+                g.locals.clear();
+                g.operands.clear();
+                Ok(GenOutcome::Returned(v))
+            }
+            Ok(Flow::Normal) => {
+                self.frames.pop();
+                self.vstack.truncate(base);
+                let mut g = gen.borrow_mut();
+                g.done = true;
+                g.locals.clear();
+                g.operands.clear();
+                Ok(GenOutcome::Returned(Value::None))
+            }
+            Ok(Flow::Break) | Ok(Flow::Continue) => {
+                self.frames.pop();
+                self.vstack.truncate(base);
+                let mut g = gen.borrow_mut();
+                g.done = true;
+                Err(self.make_exc("ErreurRuntime", "flux invalide hors d'une boucle dans un générateur"))
+            }
+            Err(e) => {
+                self.frames.pop();
+                self.vstack.truncate(base);
+                let mut g = gen.borrow_mut();
+                g.done = true;
+                g.locals.clear();
+                g.operands.clear();
+                Err(e)
+            }
+        }
+    }
+
+    pub fn drive_coroutine(&mut self, gen: &Rc<RefCell<GeneratorState>>) -> Result<Value, Value> {
+        loop {
+            match self.resume_generator(gen, Value::None)? {
+                GenOutcome::Yielded(_) => continue,
+                GenOutcome::Returned(v) => return Ok(v),
+            }
+        }
     }
 
     /// Lit une variable locale selon le mode de trame courant (pile ou dictionnaire).
@@ -740,7 +1072,7 @@ impl Interpreter {
             Target::Tuple(items) => {
                 let vals: Vec<Value> = match &val {
                     Value::Tuple(t) => t.as_ref().clone(),
-                    Value::List(l) => l.borrow().clone(),
+                    Value::List(l) => l.borrow().to_vec(),
                     Value::Str(s) => s.chars().map(|c| Value::str(c.to_string())).collect(),
                     other => self.collect(other)?,
                 };
@@ -968,6 +1300,14 @@ impl Interpreter {
                 }
                 Ok(Value::str(out))
             }
+            Expr::Yield(_) => self.err("ErreurRuntime", "rendement hors d'une fonction génératrice"),
+            Expr::Await(inner) => {
+                let v = self.eval(inner, env)?;
+                match v {
+                    Value::Generator(g) => self.drive_coroutine(&g),
+                    other => self.err("ErreurType", format!("attendre attend une coroutine, pas « {} »", other.type_name())),
+                }
+            }
             Expr::ListComp(body, clauses) => {
                 let mut out = Vec::new();
                 self.comp_list(body, clauses, 0, env, &mut out)?;
@@ -1141,6 +1481,9 @@ impl Interpreter {
         if self.call_stack.len() >= self.recursion_limit {
             return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
         }
+        if func.is_generator {
+            return self.make_generator(func, &args, &kwargs, recv);
+        }
         if func.is_fast {
             return self.call_fast_function(func, &args, &kwargs, recv);
         }
@@ -1293,6 +1636,9 @@ impl Interpreter {
     fn call_fast_function(&mut self, func: &Rc<Function>, args: &[Value], kwargs: &[(String, Value)], recv: Option<Value>) -> Result<Value, Value> {
         if self.call_stack.len() >= self.recursion_limit {
             return self.err("ErreurRecursion", "profondeur maximale d'appels dépassée");
+        }
+        if func.is_generator {
+            return self.make_generator(func, args, kwargs, recv);
         }
         let global_env = self.globals.clone();
         // Chemin ultra-rapide : fonction compilée simple, arguments déjà sur la pile.
@@ -1456,6 +1802,7 @@ impl Interpreter {
                 Ok(Rc::new(RefCell::new(IterState::Dict { keys, idx: 0 })))
             }
             Value::Range(r) => Ok(Rc::new(RefCell::new(IterState::Range { cur: r.start, stop: r.stop, step: r.step }))),
+            Value::Generator(g) => Ok(Rc::new(RefCell::new(IterState::Generator { generator: g.clone() }))),
             Value::File(f) => {
                 if f.borrow().closed {
                     return self.err("ErreurValeur", "itération sur un fichier fermé");
@@ -1468,6 +1815,13 @@ impl Interpreter {
 
     pub fn iter_next(&mut self, it: &mut IterState) -> Result<Option<Value>, Value> {
         match it {
+            IterState::Generator { generator } => {
+                let g = generator.clone();
+                match self.resume_generator(&g, Value::None)? {
+                    GenOutcome::Yielded(v) => Ok(Some(v)),
+                    GenOutcome::Returned(_) => Ok(None),
+                }
+            }
             IterState::List { items, idx } => {
                 if *idx < items.len() {
                     let v = items[*idx].clone();
@@ -1480,7 +1834,7 @@ impl Interpreter {
             IterState::ListRef { list, idx } => {
                 let b = list.borrow();
                 if *idx < b.len() {
-                    let v = b[*idx].clone();
+                    let v = b.get(*idx);
                     drop(b);
                     *idx += 1;
                     Ok(Some(v))
@@ -1602,6 +1956,76 @@ impl Interpreter {
         }
     }
 
+    fn try_get_method(&mut self, obj: &Value, names: &[&str]) -> Option<Value> {
+        for n in names {
+            if let Ok(m) = self.get_attr(obj, n) {
+                return Some(m);
+            }
+        }
+        None
+    }
+
+    fn close_file_value(&self, obj: &Value) {
+        if let Value::File(f) = obj {
+            let mut b = f.borrow_mut();
+            if !b.closed {
+                b.closed = true;
+            }
+        }
+    }
+
+    fn exec_with(&mut self, items: &[WithItem], body: &[Stmt], env: &EnvRef) -> Result<Flow, Value> {
+        if items.is_empty() {
+            return self.exec_block(body, env);
+        }
+        let ctx = self.eval(&items[0].context, env)?;
+        let is_file = matches!(ctx, Value::File(_));
+        let enter_m = if is_file { None } else { self.try_get_method(&ctx, &["__enter__", "__entrer__"]) };
+        let exit_m = if is_file { None } else { self.try_get_method(&ctx, &["__exit__", "__sortir__"]) };
+        if enter_m.is_none() && !is_file {
+            return self.err("ErreurType", format!("l'objet de type « {} » n'est pas un gestionnaire de contexte", ctx.type_name()));
+        }
+        if exit_m.is_none() && !is_file {
+            return self.err("ErreurType", format!("l'objet de type « {} » n'a pas de méthode __exit__", ctx.type_name()));
+        }
+        let entered = match enter_m {
+            Some(m) => self.call_value(&m, Vec::new(), Vec::new())?,
+            None => ctx.clone(),
+        };
+        if let Some(target) = &items[0].target {
+            self.assign_target(target, entered, env)?;
+        }
+        let result = self.exec_with(&items[1..], body, env);
+        match result {
+            Ok(flow) => {
+                if let Some(m) = exit_m {
+                    self.call_value(&m, vec![Value::None, Value::None, Value::None], Vec::new())?;
+                } else {
+                    self.close_file_value(&ctx);
+                }
+                Ok(flow)
+            }
+            Err(e) => {
+                let suppressed = if let Some(m) = exit_m {
+                    let ty = match &e {
+                        Value::Exc(x) => Value::str(x.kind.clone()),
+                        _ => Value::None,
+                    };
+                    let r = self.call_value(&m, vec![ty, e.clone(), Value::None], Vec::new())?;
+                    self.truthy(&r)
+                } else {
+                    self.close_file_value(&ctx);
+                    false
+                };
+                if suppressed {
+                    Ok(Flow::Normal)
+                } else {
+                    Err(e)
+                }
+            }
+        }
+    }
+
     pub fn collect(&mut self, v: &Value) -> Result<Vec<Value>, Value> {
         let it = self.as_iterator(v)?;
         let mut out = Vec::new();
@@ -1692,6 +2116,7 @@ impl Interpreter {
                 "groupes" | "groups" => Ok(Value::Int(r.group_count() as i64)),
                 _ => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
             },
+            Value::Generator(_) => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
             Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_) => {
                 Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
             }
@@ -1795,7 +2220,7 @@ impl Interpreter {
                 Value::List(l) => {
                     let items = l.borrow();
                     let ids = self.slice_indices(items.len(), sl.start, sl.stop, step)?;
-                    Ok(list_val(ids.into_iter().map(|i| items[i].clone()).collect()))
+                    Ok(list_val(ids.into_iter().map(|i| items.get(i)).collect()))
                 }
                 Value::Tuple(t) => {
                     let ids = self.slice_indices(t.len(), sl.start, sl.stop, step)?;
@@ -1819,7 +2244,7 @@ impl Interpreter {
                 Value::List(l) => {
                     let b = l.borrow();
                     let i = self.as_index(idx, b.len())?;
-                    Ok(b[i].clone())
+                    Ok(b.get(i))
                 }
                 Value::Tuple(t) => {
                     let i = self.as_index(idx, t.len())?;
@@ -1858,7 +2283,7 @@ impl Interpreter {
             Value::List(l) => {
                 let len = l.borrow().len();
                 let i = self.as_index(idx, len)?;
-                l.borrow_mut()[i] = val;
+                l.borrow_mut().set(i, val);
                 Ok(())
             }
             Value::Dict(d) => {
@@ -2004,8 +2429,8 @@ impl Interpreter {
                     Ok(Value::str(s))
                 }
                 (Value::List(x), Value::List(y)) => {
-                    let mut v = x.borrow().clone();
-                    v.extend(y.borrow().iter().cloned());
+                    let mut v = x.borrow().to_vec();
+                    v.extend(y.borrow().to_vec());
                     Ok(list_val(v))
                 }
                 (Value::Tuple(x), Value::Tuple(y)) => {
@@ -2034,12 +2459,8 @@ impl Interpreter {
                         }
                         (Value::List(l), Value::Int(n)) | (Value::Int(n), Value::List(l)) => {
                             let count = (*n).max(0) as usize;
-                            let items = l.borrow();
-                            let mut out = Vec::with_capacity(items.len() * count);
-                            for _ in 0..count {
-                                out.extend(items.iter().cloned());
-                            }
-                            return Ok(list_val(out));
+                            let data = l.borrow().repeat(count);
+                            return Ok(Value::List(Rc::new(RefCell::new(data))));
                         }
                         (Value::Tuple(t), Value::Int(n)) | (Value::Int(n), Value::Tuple(t)) => {
                             let count = (*n).max(0) as usize;
@@ -2255,7 +2676,7 @@ impl Interpreter {
             (Value::Bool(x), Value::Float(y)) | (Value::Float(y), Value::Bool(x)) => Ok((*x as i64 as f64) == *y),
             (Value::Str(x), Value::Str(y)) => Ok(x == y),
             (Value::List(x), Value::List(y)) => {
-                let (xv, yv) = (x.borrow().clone(), y.borrow().clone());
+                let (xv, yv) = (x.borrow().to_vec(), y.borrow().to_vec());
                 if xv.len() != yv.len() {
                     return Ok(false);
                 }
@@ -2279,12 +2700,12 @@ impl Interpreter {
             }
             (Value::List(x), Value::Tuple(y)) | (Value::Tuple(y), Value::List(x)) => {
                 let xv = match a {
-                    Value::List(l) => l.borrow().clone(),
+                    Value::List(l) => l.borrow().to_vec(),
                     Value::Tuple(t) => t.as_ref().clone(),
                     _ => unreachable!(),
                 };
                 let yv = match b {
-                    Value::List(l) => l.borrow().clone(),
+                    Value::List(l) => l.borrow().to_vec(),
                     Value::Tuple(t) => t.as_ref().clone(),
                     _ => unreachable!(),
                 };
@@ -2377,7 +2798,7 @@ impl Interpreter {
                 _ => self.err("ErreurType", "« dans » sur une chaîne attend une chaîne"),
             },
             Value::List(l) => {
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 for it in items.iter() {
                     if self.values_equal(it, item)? {
                         return Ok(true);
@@ -2449,7 +2870,7 @@ impl Interpreter {
                 }
             }
             Value::List(l) => {
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 let mut parts = Vec::with_capacity(items.len());
                 for it in &items {
                     parts.push(self.to_display(it, true)?);
@@ -2534,6 +2955,7 @@ impl Interpreter {
                 format!("tranche({}:{}:{})", f(sl.start), f(sl.stop), f(sl.step))
             }
             Value::File(f) => format!("<fichier {}>", f.borrow().path),
+            Value::Generator(g) => if g.borrow().is_async { "<coroutine>".to_string() } else { "<générateur>".to_string() },
             Value::TypeName(n) => n.to_string(),
         })
     }
