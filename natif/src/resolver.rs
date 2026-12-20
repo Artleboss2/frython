@@ -65,6 +65,10 @@ fn stmt_ok(s: &Stmt) -> bool {
         }
         Stmt::Raise(e) => e.as_ref().map(expr_ok).unwrap_or(true),
         Stmt::Assert(c, m, _) => expr_ok(c) && m.as_ref().map(expr_ok).unwrap_or(true),
+        Stmt::With(items, body) => {
+            items.iter().all(|it| expr_ok(&it.context) && it.target.as_ref().map(target_ok).unwrap_or(true))
+                && body.iter().all(stmt_ok)
+        }
     }
 }
 
@@ -92,6 +96,10 @@ fn stmt_in_func_ok(s: &Stmt) -> bool {
         }
         Stmt::Raise(e) => e.as_ref().map(expr_ok).unwrap_or(true),
         Stmt::Assert(c, m, _) => expr_ok(c) && m.as_ref().map(expr_ok).unwrap_or(true),
+        Stmt::With(items, body) => {
+            items.iter().all(|it| expr_ok(&it.context) && it.target.as_ref().map(target_ok).unwrap_or(true))
+                && body.iter().all(stmt_in_func_ok)
+        }
     }
 }
 
@@ -137,6 +145,8 @@ fn expr_ok(e: &Expr) -> bool {
             FPart::Lit(_) => true,
             FPart::Val { expr, .. } => expr_ok(expr),
         }),
+        Expr::Yield(e) => e.as_ref().map(|x| expr_ok(x)).unwrap_or(true),
+        Expr::Await(e) => expr_ok(e),
     }
 }
 
@@ -179,6 +189,14 @@ fn collect_names(stmts: &[Stmt], out: &mut HashSet<String>) {
                 if let Some(f) = finally {
                     collect_names(f, out);
                 }
+            }
+            Stmt::With(items, body) => {
+                for it in items {
+                    if let Some(t) = &it.target {
+                        collect_target_names(t, out);
+                    }
+                }
+                collect_names(body, out);
             }
             Stmt::Import(items) => {
                 for (m, alias) in items {
@@ -387,6 +405,12 @@ impl Resolver {
                     }
                 }
             }
+            Expr::Yield(e) => {
+                if let Some(x) = e {
+                    self.resolve_expr(x, sc);
+                }
+            }
+            Expr::Await(x) => self.resolve_expr(x, sc),
             Expr::ListComp(body, clauses) => {
                 let mut child = sc.clone();
                 for c in clauses.iter_mut() {
@@ -503,6 +527,15 @@ impl Resolver {
                         self.resolve_expr(x, sc);
                     }
                 }
+                Stmt::With(items, body) => {
+                    for it in items.iter_mut() {
+                        self.resolve_expr(&mut it.context, sc);
+                        if let Some(t) = &mut it.target {
+                            self.resolve_target(t, sc);
+                        }
+                    }
+                    self.resolve_stmts(body, sc, top);
+                }
                 Stmt::Break | Stmt::Continue | Stmt::Pass | Stmt::Import(_) | Stmt::FromImport { .. } | Stmt::ClassDef { .. } | Stmt::Delete(_) | Stmt::Global(_) | Stmt::Nonlocal(_) => {}
             }
         }
@@ -542,6 +575,19 @@ impl Resolver {
         d.n_locals = self.locals_count;
         d.is_fast = true;
     }
+}
+
+/// Résout uniquement les variables locales d'une fonction (sans lier les noms
+/// globaux). Utilisé pour compiler les générateurs et coroutines des modules
+/// qui ne sont pas en mode rapide : les noms globaux restent des `Expr::Name`
+/// évalués dans l'environnement lexical au moment de l'exécution.
+pub fn resolve_function_locals(d: &Def) -> Def {
+    let mut r = Resolver { global_map: HashMap::new(), global_init: Vec::new(), locals_count: 0 };
+    let top = Scope { vars: HashMap::new(), is_global: true };
+    let mut def = d.clone();
+    let mut dummy = top.clone();
+    r.resolve_def(&mut def, &mut dummy, &top);
+    def
 }
 
 pub fn resolve_module(mut stmts: Vec<Stmt>) -> ResolvedModule {
