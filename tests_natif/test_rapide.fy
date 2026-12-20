@@ -93,6 +93,32 @@ affirmer(longueur(e) == 3)
 affirmer(2 dans e)
 carres = [x * x pour x dans intervalle(5)]
 affirmer(carres == [0, 1, 4, 9, 16])
+
+# Listes booléennes compactes
+bools = [Vrai] * 130
+affirmer(longueur(bools) == 130)
+affirmer(bools[0] et bools[129])
+bools[5] = Faux
+bools[-1] = Faux
+affirmer(bools[5] == Faux et bools[129] == Faux)
+copie = bools.copier()
+copie[6] = Faux
+affirmer(bools[6] == Vrai et copie[6] == Faux)
+affirmer(bools[4:8] == [Vrai, Faux, Vrai, Vrai])
+bools.ajouter(Faux)
+bools.inserer(0, Faux)
+affirmer(longueur(bools) == 132)
+affirmer(bools.extraire() == Faux)
+bools.retirer(Faux)
+affirmer(longueur(bools) == 130)
+mixte = [Vrai] * 4
+mixte[2] = 7
+affirmer(mixte == [Vrai, Vrai, 7, Vrai])
+affirmer(mixte.compter(Vrai) == 3)
+affirmer(Vrai dans mixte)
+affirmer([Vrai, Faux] * 3 == [Vrai, Faux, Vrai, Faux, Vrai, Faux])
+affirmer(longueur([Faux] * 0) == 0)
+affirmer(chaine([Vrai, Faux]) == "[Vrai, Faux]")
 pairs = [x pour x dans intervalle(10) si x % 2 == 0]
 affirmer(pairs == [0, 2, 4, 6, 8])
 affirmer(somme([x * 2 pour x dans intervalle(4)]) == 12)
