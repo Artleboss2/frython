@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Contenu complet de la page Documentation (/docs/)."""
-from site_core import code_block, callout, table, e, icon, REPO, ISSUES, VERSION, DL_SETUP, DL_EXE, DL_SUMS
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS
 
 SIDEBAR = [
     ("Démarrage", [
@@ -585,6 +585,7 @@ _sec("contribuer", "Contribuer et licence", "Contribuer", f"""
   <li>Générez les données (<code>python benchmarks/preparer_donnees.py</code>) et testez les benchmarks et l'ancien paquet Python (<code>python -m unittest tests/test_frython.py -v</code>).</li>
   <li>Ouvrez une <a href="{REPO}/pulls" target="_blank" rel="noopener">Pull Request</a> et suivez le <a href="../legal/code-of-conduct/">code de conduite</a>. Pour une faille de sécurité, consultez la <a href="../security/">politique de sécurité</a>.</li>
 </ol>
+<p>Pour une question ouverte, une idée ou le partage d'un projet, utilisez les <a href="{DISCUSSIONS}" target="_blank" rel="noopener">GitHub Discussions</a>. Pour soutenir le développement, le programme <a href="{SPONSORS}" target="_blank" rel="noopener">GitHub Sponsors</a> est ouvert.</p>
 <p><strong>Licence MIT</strong> — libre d'utilisation, de modification et de distribution. Voir <a href="../legal/license/">Licence &amp; crédits</a>.</p>
 """)
 
