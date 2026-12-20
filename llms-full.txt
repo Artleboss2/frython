@@ -481,8 +481,8 @@ sauf ErreurDivisionZero:
 
 Repository: https://github.com/Artleboss2/frython
 Releases:   https://github.com/Artleboss2/frython/releases
-Docs site:  https://artleboss2.github.io/frython/
-Download:   https://artleboss2.github.io/frython/telecharger.html
-Web docs:   https://artleboss2.github.io/frython/documentation.html
+Docs site:  https://frython.vercel.app/
+Download:   https://frython.vercel.app/download/
+Web docs:   https://frython.vercel.app/docs/
 This file:  https://github.com/Artleboss2/frython/blob/main/llms-full.txt
 Short file: https://github.com/Artleboss2/frython/blob/main/llms.txt
