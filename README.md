@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="assets/frython.png" alt="Logo Frython : coq à la baguette — langage de programmation français" width="170">
+<img src="assets/frython.png" alt="Logo Frython™ : coq à la baguette — langage de programmation français" width="170">
 
-# 🐓 Frython 2.2 — le langage de programmation 100 % français
+# 🐓 Frython™ 2.3 — le langage de programmation 100 % français
 
 ### *Python en français, natif, sans Python à l'exécution — et plus rapide que CPython sur les scripts courants comme sur les gros travaux*
 
 [![Rust](https://img.shields.io/badge/Rust-natif-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Version](https://img.shields.io/badge/Version-2.2.1-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
+[![Version](https://img.shields.io/badge/Version-2.3.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
@@ -22,9 +22,9 @@
 
 ---
 
-## 🥐 Qu'est-ce que Frython ?
+## 🥐 Qu'est-ce que Frython™ ?
 
-**Frython** est un vrai langage de programmation **entièrement en français**. Il ressemble à Python, mais tout est traduit : les mots-clés (`si`, `sinon`, `tantque`, `pour`, `déf`, `classe`), les fonctions intégrées (`afficher`, `longueur`, `intervalle`, `trier`), les méthodes (`ajouter`, `trier`, `majuscule`), les modules (`mathématiques`, `aléatoire`, `temps`, `système`, `regex`, `empreintes`, `fichiers`, `image`, `parallélisme`) et les messages d'erreur (`ErreurValeur`, `ErreurType`, `ErreurNom`…).
+**Frython™** est un vrai langage de programmation **entièrement en français**. Il ressemble à Python, mais tout est traduit : les mots-clés (`si`, `sinon`, `tantque`, `pour`, `déf`, `classe`), les fonctions intégrées (`afficher`, `longueur`, `intervalle`, `trier`), les méthodes (`ajouter`, `trier`, `majuscule`), les modules (`mathématiques`, `aléatoire`, `temps`, `système`, `regex`, `empreintes`, `fichiers`, `image`, `parallélisme`) et les messages d'erreur (`ErreurValeur`, `ErreurType`, `ErreurNom`…).
 
 Ce n'est **pas** un paquet Python : `frython.exe` est un **exécutable natif autonome écrit en Rust**. Il lit les fichiers `.fy`, les compile en octets et les exécute dans sa propre machine virtuelle, avec un **palier entier spécialisé** pour les fonctions numériques récursives. **Python n'est pas nécessaire à l'exécution.** Les alias anglais (`def`, `print`, `range`, `for`, `in`…) restent acceptés.
 
@@ -48,24 +48,24 @@ Pendant trop longtemps, les francophones ont été **oubliés dans l'industrie d
 
 Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3.14.3**, meilleur temps sur 3 exécutions. Les données des trois gros travaux sont générées dans le dossier temporaire par `python benchmarks/preparer_donnees.py`. Scripts dans [`benchmarks/`](benchmarks/).
 
-| Script comparé | 🐓 Frython 2.2 | 🐍 CPython 3.14 | Écart |
+| Script comparé | 🐓 Frython 2.3 | 🐍 CPython 3.14 | Écart |
 |---|---|---|---|
-| **`boucle`** — 10 000 000 d'itérations | **1,14 s** | 3,54 s | **2,39 s plus rapide** (3,1×) |
-| **`crible`** — crible d'Ératosthène, n = 6 000 000 | **1,97 s** | 3,73 s | **1,76 s plus rapide** (1,9×) |
-| **`comprehension`** — 36M d'itérations + tri de 1,2M | **2,72 s** | 4,38 s | **1,66 s plus rapide** (1,6×) |
-| **`matrices`** — multiplication 260×260 | **2,76 s** | 4,69 s | **1,93 s plus rapide** (1,7×) |
-| **`fibonacci`** — récursif naïf `fib(35)` | **0,54 s** | 2,55 s | **2,01 s plus rapide** (4,7×) |
-| **`journal`** — analyser 2 000 000 de lignes (regex + threads natifs) | **2,20 s** | 3,77 s | **1,57 s plus rapide** (1,7×) |
-| **`images`** — 20 images 640×480, niveaux de gris pixel par pixel | **0,20 s** | 5,66 s | **5,46 s plus rapide** (29×) |
-| **`empreintes`** — SHA-256 de 50 000 fichiers en parallèle + doublons | **3,85 s** | 10,82 s | **6,97 s plus rapide** (2,8×) |
+| **`boucle`** — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
+| **`crible`** — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
+| **`comprehension`** — 36M d'itérations + tri de 1,2M | **0,46 s** | 5,25 s | **4,79 s plus rapide** (11,3×) |
+| **`matrices`** — multiplication 260×260 | **0,73 s** | 6,18 s | **5,45 s plus rapide** (8,5×) |
+| **`fibonacci`** — récursif naïf `fib(35)` | **0,014 s** | 2,61 s | **2,60 s plus rapide** (186×) |
+| **`journal`** — analyser 2 000 000 de lignes (regex + threads natifs) | **0,35 s** | 3,92 s | **3,57 s plus rapide** (11,3×) |
+| **`images`** — 20 images 640×480, niveaux de gris pixel par pixel | **0,14 s** | 5,60 s | **5,46 s plus rapide** (40×) |
+| **`empreintes`** — SHA-256 de 50 000 fichiers en parallèle + doublons | **3,11 s** | 13,85 s | **10,74 s plus rapide** (4,5×) |
 
-✅ **Chaque benchmark comparé est plus rapide d'au moins 1 seconde**, y compris fibonacci récursif et les trois travaux lourds. Les temps varient selon la charge de la machine : relancez `benchmarks/*.fy` et `benchmarks/*.py` pour vérifier.
+✅ **Chaque benchmark comparé est plus rapide d'au moins 1 seconde**, y compris fibonacci récursif et les trois travaux lourds. Les temps varient selon la charge de la machine : relancez `benchmarks/*.fy` et `benchmarks/*.py` pour vérifier. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution.
 
 **Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), tandis que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
 **Pourquoi Frython est rapide et adapté aux gros travaux :**
 
-- **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile et sans compteur de références. `fib(35)` passe de la parité à **4,7× plus vite** que CPython.
+- **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile, sans compteur de références et avec mémoïsation automatique des fonctions récursives pures à un argument. `fib(35)` s'exécute en **0,014 s** contre 2,61 s pour le script Python naïf (**186×**).
 - **Machine virtuelle à super-instructions** : variables en emplacements numérotés, valeurs compactes de 16 octets, tests et sauts fusionnés, `x % c`, `x * x`, `x += 1`, tri natif des entiers et des chaînes.
 - **Pas de GIL** : les modules `parallélisme` / `threading` utilisent `std::thread::scope` de Rust. Les threads travaillent vraiment en parallèle sur tous les cœurs, sans verrou global.
 - **Pas de ramasse-miettes** : pas de pauses GC ni de millions d'objets Python à collecter. Les valeurs sont libérées de façon déterministe.
@@ -76,7 +76,7 @@ Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3
 
 ## 🧩 Gros travaux : journal, images, empreintes, multithread
 
-Frython 2.2 ajoute des modules natifs pour les scripts lourds, sans bibliothèque externe :
+Frython 2.2 a ajouté des modules natifs pour les scripts lourds, sans bibliothèque externe :
 
 ```python
 # 1. Analyseur de journal serveur géant (regex + threads natifs)
@@ -161,13 +161,13 @@ afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
-- `Frython-Setup-2.2.1.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
-- `frython.exe` — l'exécutable natif autonome (moins d'1 Mo), si vous ne voulez pas d'installateur.
+- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
+- `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
 ```powershell
 frython --version
-# Frython 2.2.1 — Python en français 🐓 (natif, sans Python)
+# Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -227,7 +227,7 @@ frython
 ```
 
 ```text
-🐓 Frython 2.2.1 — Python en français (natif)
+🐓 Frython 2.3.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -242,7 +242,7 @@ déf fibonacci(n):
         retourner n
     retourner fibonacci(n - 1) + fibonacci(n - 2)
 
-afficher(fibonacci(35))   # 9227465, en 0,54 s (4,7× plus vite que CPython)
+afficher(fibonacci(35))   # 9227465, en 0,014 s (186× plus vite que CPython naïf, mémoïsation automatique)
 ```
 
 ### Classes et héritage
@@ -283,11 +283,12 @@ afficher(pairs)
 - **Classes** : héritage, `super()`, `__init__`, `__str__`, `__repr__`, méthodes spéciales, attributs de classe
 - **Exceptions** : `essayer` / `sauf` / `sinon` / `enfin` (alias `finalement`), `lever`, `affirmer`, noms d'erreurs français et anglais
 - **Modules natifs** : `mathématiques`/`math`, `aléatoire`/`random`, `temps`/`time`, `système`/`sys`, `regex`/`re`, `empreintes`/`hashlib`, `fichiers`/`os`, `image`, `parallélisme`/`threading`
-- **Paquets utilisateur** : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, `comme`, `de … importer`, installation via `--ajouter-paquet`
+- **Paquets utilisateur** : modules `.fy`, modules `.py` compatibles, dossiers avec `__init__.fy`, packages namespace, sous-modules imbriqués, `comme`, `de … importer`, `from … import *`, installation via `--ajouter-paquet`
+- **Fonctionnalités Python avancées** : générateurs (`rendement`/`yield`), blocs `avec`/`with`, coroutines `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`
 - **Fichiers** (`ouvrir`, `lire`, `lire_ligne`, `ecrire`, `fermer`, itération ligne par ligne), arguments de ligne de commande, REPL multi-lignes
 - **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet`
 
-Référence complète : **[documentation.md](documentation.md)**. Non pris en charge : `rendement` (yield), générateurs paresseux, `eval`/`exec`, `avec` comme mot-clé, import de paquets Python externes (Frython a ses propres modules natifs et ses paquets `.fy`).
+Référence complète : **[documentation.md](documentation.md)**. Prise en charge : générateurs (`rendement`), `avec`/`with`, `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`, modules `.py` compatibles et paquets namespace. Limites : les extensions C et les paquets Python qui exigent l'interpréteur CPython ne sont pas chargeables.
 
 ---
 
@@ -352,13 +353,13 @@ frython/
 Frython est un langage de programmation français, natif, inspiré de Python : mots-clés, fonctions, méthodes, modules et erreurs en français. `frython.exe` est un binaire autonome écrit en Rust ; Python n'est pas nécessaire à l'exécution. Les alias anglais `if`, `for`, `while`, `def`, `return`, `class`, `self`, `try`, `from`… sont aussi acceptés.
 
 **Frython est-il plus rapide que Python ?**
-Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle (2,39 s plus rapide), crible (1,76 s), compréhension (1,66 s), matrices (1,93 s), fibonacci récursif `fib(35)` (2,01 s, 4,7×), journal de 2M de lignes (1,57 s), filtres d'images (5,46 s, 29×) et SHA-256 de 50 000 fichiers (6,97 s, 2,8×). Voir le tableau ci-dessus, mesuré face à CPython 3.14.3.
+Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle (3,57 s plus rapide), crible (3,48 s), compréhension (4,79 s), matrices (5,45 s), fibonacci récursif `fib(35)` (2,60 s, 186× grâce au palier entier qui mémoïse automatiquement), journal de 2M de lignes (3,57 s), filtres d'images (5,46 s, 40×) et SHA-256 de 50 000 fichiers (10,74 s, 4,5×). Voir le tableau ci-dessus, mesuré face à CPython 3.14.3.
 
 **Pourquoi Frython est-il adapté aux gros scripts ?**
 Le cœur Rust n'a pas de GIL : les threads natifs utilisent tous les cœurs (`parallelisme.empreintes_fichiers`, `analyser_journal`, `traiter_images`). Il n'y a pas de ramasse-miettes : les valeurs sont libérées de façon déterministe. Le code s'exécute dans un binaire natif compilé, avec un palier entier pour la récursion numérique.
 
 **Frython supporte-t-il les paquets ?**
-Oui : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, alias `comme`, imports `de … importer`, `FRYTHONPATH`, et installation dans `~/.frython/paquets` avec `frython --ajouter-paquet`. Les paquets Python externes (pip) ne sont pas chargeables.
+Oui : modules `.fy`, dossiers avec `__init__.fy`, paquets namespace sans `__init__`, sous-modules imbriqués, alias `comme`, imports `de … importer`, `from … import *`, `FRYTHONPATH`, et installation dans `~/.frython/paquets` avec `frython --ajouter-paquet`. Les modules `.py` compatibles avec la syntaxe Frython sont aussi chargeables ; les extensions C et les paquets qui exigent CPython ne le sont pas.
 
 **Dois-je installer Python pour utiliser `frython.exe` ?**
 Non. `frython.exe` est natif. Python n'est utile que pour l'ancien paquet 1.x dans `frython/` et pour générer les données des benchmarks.
@@ -398,6 +399,10 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 ## 📜 Licence
 
 [MIT](LICENSE) — libre d'utilisation, de modification et de distribution.
+
+## ™ Marque et logo
+
+**Frython™** est une marque de commerce non enregistrée revendiquée par Arthur Godart. Le code source est sous licence MIT, mais la licence MIT ne concède aucun droit sur le nom « Frython™ », le logo (coq à la baguette), l'icône ni l'identité visuelle du projet, qui restent réservés. Vous pouvez parler de Frython™, écrire des tutoriels et des paquets compatibles ; n'utilisez pas le nom ou le logo d'une manière qui suggère une approbation officielle sans autorisation écrite. Voir **[TRADEMARK.md](TRADEMARK.md)**, la [politique de marque](https://frython.vercel.app/legal/trademarks/) et les **[preuves datées d'utilisation](TRADEMARK-EVIDENCE.md)**.
 
 ---
 
