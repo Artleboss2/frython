@@ -1,7 +1,7 @@
 FRYTHON — NOTICE ET ATTRIBUTIONS
 ================================
 
-Frython 2.2.1 — https://artleboss2.github.io/frython/
+Frython 2.2.1 — https://frython.vercel.app/
 Dépôt : https://github.com/Artleboss2/frython
 Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
 
@@ -29,7 +29,7 @@ Les polices suivantes sont distribuées sous SIL Open Font License, Version 1.1
 - Pages statiques générées par site/build_site.py (Python, bibliothèque standard).
 - Aucune bibliothèque JavaScript ou CSS tierce n'est chargée à l'exécution.
 - Icônes SVG originales intégrées dans le HTML.
-- Hébergement : GitHub Pages (GitHub, Inc.).
+- Hébergement : Vercel, Inc. (site principal, https://frython.vercel.app/) et GitHub Pages (GitHub, Inc., miroir).
 - Les marques GitHub, Rust, Python, CPython, Inno Setup et autres marques citées
   appartiennent à leurs propriétaires respectifs.
 
