@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Articles du blog Frython et notes de version (changelog)."""
-from site_core import code_block, callout, table, icon, REPO, ISSUES, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE
+from site_core import code_block, callout, table, icon, REPO, ISSUES, DISCUSSIONS, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE
 
 CATEGORIES = [
     ("release", "Release"),
@@ -285,9 +285,9 @@ ARTICLES.append(A(
   <li><strong>Pages légales et accessibilité</strong> — mentions légales, confidentialité, cookies, licence MIT, marques, sécurité, code de conduite, accessibilité et DMCA.</li>
 </ul>
 """),
-        S("registre", "Le registre de packages n'est pas encore ouvert", """
+        S("registre", "Le registre de packages n'est pas encore ouvert", f"""
 <p>La page <a href="../../packages/">Packages</a> présente un catalogue de modules natifs et du paquet officiel <code>statistiques</code> fournis avec Frython. Aucun paquet communautaire tiers n'est hébergé à ce jour, aucun compte développeur n'est ouvert et aucun compteur de téléchargements n'est affiché : nous préférons un registre honnête à des statistiques inventées.</p>
-<p>Avant d'ouvrir un registre, il faudra au minimum : des conditions de publication claires, un mécanisme de signalement d'abus, une vérification des licences, et des moyens de modération. En attendant, partagez vos modules <code>.fy</code> sur GitHub ou parlez-en dans les <a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">issues</a>. La communauté n'a pas non plus de serveur Discord, de forum, de compte Mastodon/X ni de lettre d'information actifs : ces canaux seront annoncés ici lorsqu'ils existeront réellement.</p>
+<p>Avant d'ouvrir un registre, il faudra au minimum : des conditions de publication claires, un mécanisme de signalement d'abus, une vérification des licences, et des moyens de modération. En attendant, partagez vos modules <code>.fy</code> sur GitHub ou échangez dans les <a href="{DISCUSSIONS}" target="_blank" rel="noopener">GitHub Discussions</a>. La communauté n'a pas de serveur Discord, de forum séparé, de compte Mastodon/X ni de lettre d'information actifs : ces canaux seront annoncés ici lorsqu'ils existeront réellement.</p>
 """),
         S("contribuer", "Comment contribuer dès maintenant", """
 <p>Le dépôt <a href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener">Artleboss2/frython</a> est ouvert aux contributions sous licence MIT. Les besoins les plus utiles aujourd'hui :</p>
