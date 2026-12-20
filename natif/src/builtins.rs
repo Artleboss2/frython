@@ -210,7 +210,7 @@ impl Interpreter {
             }
             ("random", "shuffle") => {
                 if let Some(Value::List(l)) = args.get(0) {
-                    let mut items = l.borrow().clone();
+                    let mut items = l.borrow().to_vec();
                     let n = items.len();
                     if n > 1 {
                         for i in (1..n).rev() {
@@ -218,7 +218,7 @@ impl Interpreter {
                             items.swap(i, j);
                         }
                     }
-                    *l.borrow_mut() = items;
+                    l.borrow_mut().replace(items);
                     Ok(Value::None)
                 } else {
                     self.err("ErreurType", "aleatoire.melanger attend une liste")
@@ -269,6 +269,43 @@ impl Interpreter {
             return Ok(Value::Exc(Rc::new(Exception { kind: canon.to_string(), message: msg, trace: self.trace_strings() })));
         }
         match name {
+            "eval" | "évaluer" => {
+                let Some(src) = args.get(0) else { return self.err("ErreurType", "eval attend une chaîne") };
+                let code = self.to_display(src, false)?;
+                let expr = crate::parser::parse_expression_source(&code)
+                    .map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                let env = self.eval_env_for(args.get(1), args.get(2))?;
+                let result = self.eval(&expr, &env)?;
+                self.sync_eval_env(&env, args.get(1), args.get(2));
+                Ok(result)
+            }
+            "exec" | "exécuter" => {
+                let Some(src) = args.get(0) else { return self.err("ErreurType", "exec attend une chaîne") };
+                let code = self.to_display(src, false)?;
+                let stmts = crate::parser::parse_source(&code)
+                    .map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                let env = self.eval_env_for(args.get(1), args.get(2))?;
+                let saved_fast = self.fast;
+                self.fast = false;
+                let res = self.exec_block(&stmts, &env);
+                self.fast = saved_fast;
+                self.sync_eval_env(&env, args.get(1), args.get(2));
+                res.map(|_| Value::None)
+            }
+            "format" | "formater" => {
+                let Some(v) = args.get(0) else { return self.err("ErreurType", "format attend une valeur") };
+                match args.get(1) {
+                    None | Some(Value::None) => Ok(Value::str(self.to_display(v, false)?)),
+                    Some(spec) => {
+                        let sp = self.to_display(spec, false)?;
+                        if sp.is_empty() {
+                            Ok(Value::str(self.to_display(v, false)?))
+                        } else {
+                            Ok(Value::str(self.format_spec(v, &sp, None)?))
+                        }
+                    }
+                }
+            }
             "afficher" | "print" => {
                 let sep_v = kw(&kwargs, &["sep", "separateur", "séparateur"]);
                 let end_v = kw(&kwargs, &["end", "fin"]);
@@ -401,7 +438,7 @@ impl Interpreter {
                             for it in items {
                                 let pair = match &it {
                                     Value::Tuple(t) => t.as_ref().clone(),
-                                    Value::List(l) => l.borrow().clone(),
+                                    Value::List(l) => l.borrow().to_vec(),
                                     _ => return self.err("ErreurType", "dictionnaire attend des paires (clé, valeur)"),
                                 };
                                 if pair.len() != 2 {
@@ -763,19 +800,18 @@ impl Interpreter {
         // Chemins rapides sans comparaison interprétée (entiers / chaînes).
         if !matches!(&key, Some(f) if !matches!(f, Value::None)) {
             if items.iter().all(|v| matches!(v, Value::Int(_))) {
-                let mut pairs: Vec<(i64, Value)> = items
+                let mut nums: Vec<i64> = items
                     .into_iter()
                     .map(|v| match v {
-                        Value::Int(n) => (n, Value::Int(n)),
-                        other => (0, other),
+                        Value::Int(n) => n,
+                        _ => 0,
                     })
                     .collect();
+                nums.sort_unstable();
                 if reverse {
-                    pairs.sort_by(|a, b| b.0.cmp(&a.0));
-                } else {
-                    pairs.sort_by(|a, b| a.0.cmp(&b.0));
+                    nums.reverse();
                 }
-                return Ok(pairs.into_iter().map(|(_, v)| v).collect());
+                return Ok(nums.into_iter().map(Value::Int).collect());
             }
             if items.iter().all(|v| matches!(v, Value::Str(_))) {
                 let mut pairs: Vec<(String, Value)> = items
@@ -840,15 +876,155 @@ impl Interpreter {
             Value::Dict(d) => self.dict_method(d, name, &args, &kwargs, false),
             Value::Set(d) => self.dict_method(d, name, &args, &kwargs, true),
             Value::File(f) => self.file_method(f, name, &args),
+            Value::Generator(g) => self.generator_method(g, name, &args),
             Value::Regex(r) => self.regex_method(r.clone(), name, &args),
             Value::Image(img) => self.image_method(img.clone(), name, &args),
             _ => self.err("ErreurAttribut", format!("l'objet de type « {} » n'a pas de méthode « {} »", recv.type_name(), name)),
         }
     }
 
+    fn generator_method(&mut self, g: &Rc<RefCell<GeneratorState>>, name: &str, args: &[Value]) -> Result<Value, Value> {
+        match name {
+            "suivant" | "next" | "__next__" => match self.resume_generator(g, Value::None)? {
+                crate::interp::GenOutcome::Yielded(v) => Ok(v),
+                crate::interp::GenOutcome::Returned(_) => self.err("ErreurArret", "plus d'éléments dans le générateur"),
+            },
+            "envoyer" | "send" => {
+                let sent = args.get(0).cloned().unwrap_or(Value::None);
+                let was_started = g.borrow().started;
+                if !was_started && !matches!(sent, Value::None) {
+                    return self.err("ErreurType", "envoyer une valeur non nulle à un générateur qui n'a pas démarré");
+                }
+                match self.resume_generator(g, sent)? {
+                    crate::interp::GenOutcome::Yielded(v) => Ok(v),
+                    crate::interp::GenOutcome::Returned(_) => self.err("ErreurArret", "plus d'éléments dans le générateur"),
+                }
+            }
+            "fermer" | "close" => {
+                let mut b = g.borrow_mut();
+                b.done = true;
+                b.locals.clear();
+                b.operands.clear();
+                Ok(Value::None)
+            }
+            "__iter__" => Ok(Value::Generator(g.clone())),
+            _ => self.err("ErreurAttribut", format!("un générateur n'a pas de méthode « {} »", name)),
+        }
+    }
+
+    fn format_template(&mut self, template: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<String, Value> {
+        let chars: Vec<char> = template.chars().collect();
+        let mut out = String::new();
+        let mut i = 0usize;
+        let mut auto_idx = 0usize;
+        while i < chars.len() {
+            let c = chars[i];
+            if c == '{' {
+                if i + 1 < chars.len() && chars[i + 1] == '{' {
+                    out.push('{');
+                    i += 2;
+                    continue;
+                }
+                let mut j = i + 1;
+                let mut depth = 1i32;
+                let mut end = None;
+                while j < chars.len() {
+                    if chars[j] == '{' {
+                        depth += 1;
+                    } else if chars[j] == '}' {
+                        depth -= 1;
+                        if depth == 0 {
+                            end = Some(j);
+                            break;
+                        }
+                    }
+                    j += 1;
+                }
+                let Some(endpos) = end else { return self.err("ErreurValeur", "accolade non fermée dans une chaîne de format") };
+                let inner: String = chars[i + 1..endpos].iter().collect();
+                // Sépare la spécification après le premier « : » de premier niveau.
+                let mut spec: Option<String> = None;
+                let mut conv: Option<char> = None;
+                let mut field = inner.clone();
+                if let Some(colon) = inner.find(':') {
+                    field = inner[..colon].to_string();
+                    spec = Some(inner[colon + 1..].to_string());
+                }
+                if field.ends_with("!r") {
+                    conv = Some('r');
+                    field.truncate(field.len() - 2);
+                } else if field.ends_with("!s") {
+                    conv = Some('s');
+                    field.truncate(field.len() - 2);
+                }
+                // Résout la racine (numéro automatique, index ou nom).
+                let root_end = field.find(|ch: char| ch == '.' || ch == '[').unwrap_or(field.len());
+                let root = &field[..root_end];
+                let mut val = if root.is_empty() {
+                    let idx = auto_idx;
+                    auto_idx += 1;
+                    args.get(idx).cloned().ok_or_else(|| self.make_exc("ErreurIndex", "pas assez d'arguments pour format"))?
+                } else if let Ok(n) = root.parse::<usize>() {
+                    auto_idx = n + 1;
+                    args.get(n).cloned().ok_or_else(|| self.make_exc("ErreurIndex", format!("argument {} absent pour format", n)))?
+                } else if let Some((_, v)) = kwargs.iter().find(|(k, _)| k == root) {
+                    v.clone()
+                } else {
+                    return self.err("ErreurCle", format!("argument nommé « {} » absent pour format", root));
+                };
+                // Attributs et index chaînés : {0.nom}, {1[cle]}.
+                let mut rest = &field[root_end..];
+                while !rest.is_empty() {
+                    if let Some(r2) = rest.strip_prefix('.') {
+                        let e = r2.find(|ch: char| ch == '.' || ch == '[').unwrap_or(r2.len());
+                        let attr = &r2[..e];
+                        val = self.get_attr(&val, attr)?;
+                        rest = &r2[e..];
+                    } else if let Some(r2) = rest.strip_prefix('[') {
+                        let Some(close) = r2.find(']') else { return self.err("ErreurValeur", "index non fermé dans format") };
+                        let keytxt = &r2[..close];
+                        let key = if let Ok(n) = keytxt.parse::<i64>() {
+                            Value::Int(n)
+                        } else {
+                            Value::str(keytxt.trim_matches(|c| c == '\'' || c == '"').to_string())
+                        };
+                        val = self.get_index(&val, &key)?;
+                        rest = &r2[close + 1..];
+                    } else {
+                        return self.err("ErreurValeur", format!("champ de format invalide : {}", field));
+                    }
+                }
+                let rendered = match &spec {
+                    Some(sp) if !sp.is_empty() => self.format_spec(&val, sp, conv)?,
+                    _ => {
+                        if conv == Some('r') {
+                            self.to_display(&val, true)?
+                        } else {
+                            self.to_display(&val, false)?
+                        }
+                    }
+                };
+                out.push_str(&rendered);
+                i = endpos + 1;
+            } else if c == '}' {
+                if i + 1 < chars.len() && chars[i + 1] == '}' {
+                    out.push('}');
+                    i += 2;
+                } else {
+                    return self.err("ErreurValeur", "accolade « } » seule dans une chaîne de format");
+                }
+            } else {
+                out.push(c);
+                i += 1;
+            }
+        }
+        Ok(out)
+    }
+
     fn str_method(&mut self, s: &Rc<str>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
         let text = s.to_string();
         match name {
+            "format" | "formater" => Ok(Value::str(self.format_template(&text, args, kwargs)?)),
             "majuscule" | "upper" => Ok(Value::str(text.to_uppercase())),
             "minuscule" | "lower" => Ok(Value::str(text.to_lowercase())),
             "capitaliser" | "capitalize" => {
@@ -1059,9 +1235,9 @@ impl Interpreter {
                     Ok(Value::str(format!("{}{}", zeros, text)))
                 }
             }
-            "encoder" | "encode" => Ok(Value::List(Rc::new(RefCell::new(
+            "encoder" | "encode" => Ok(list_val(
                 text.bytes().map(|b| Value::Int(b as i64)).collect(),
-            )))),
+            )),
             _ => {
                 let _ = kwargs;
                 self.err("ErreurAttribut", format!("la chaîne de caractères n'a pas de méthode « {} »", name))
@@ -1069,7 +1245,7 @@ impl Interpreter {
         }
     }
 
-    fn list_method(&mut self, l: &Rc<RefCell<Vec<Value>>>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
+    fn list_method(&mut self, l: &Rc<RefCell<ListData>>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
         match name {
             "ajouter" | "append" => {
                 let Some(v) = args.get(0).cloned() else { return self.err("ErreurType", "ajouter attend un argument") };
@@ -1097,7 +1273,7 @@ impl Interpreter {
             }
             "retirer" | "remove" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "retirer attend un argument") };
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 let mut found = None;
                 for (i, it) in items.iter().enumerate() {
                     if self.values_equal(it, v)? {
@@ -1132,13 +1308,13 @@ impl Interpreter {
                 l.borrow_mut().clear();
                 Ok(Value::None)
             }
-            "copier" | "copy" => Ok(list_val(l.borrow().clone())),
+            "copier" | "copy" => Ok(list_val(l.borrow().to_vec())),
             "trier" | "sort" => {
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 let key = kw(kwargs, &["key", "cle", "clé"]);
                 let reverse = kw(kwargs, &["reverse", "inverse"]).map(|v| self.truthy(&v)).unwrap_or(false);
                 let sorted = self.sort_values(items, key, reverse)?;
-                *l.borrow_mut() = sorted;
+                l.borrow_mut().replace(sorted);
                 Ok(Value::None)
             }
             "inverser" | "reverse" => {
@@ -1147,7 +1323,7 @@ impl Interpreter {
             }
             "compter" | "count" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "compter attend un argument") };
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 let mut n = 0i64;
                 for it in items.iter() {
                     if self.values_equal(it, v)? {
@@ -1158,7 +1334,7 @@ impl Interpreter {
             }
             "indice" | "index" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "indice attend un argument") };
-                let items = l.borrow().clone();
+                let items = l.borrow().to_vec();
                 for (i, it) in items.iter().enumerate() {
                     if self.values_equal(it, v)? {
                         return Ok(Value::Int(i as i64));
@@ -1234,7 +1410,6 @@ impl Interpreter {
                                 for k in &other_keys {
                                     if !data.index.contains_key(k) {
                                         data.index.insert(k.clone(), data.entries.len());
-                                        data.keys_cache.push(k.clone());
                                         let kv = key_to_value(k);
                                         data.entries.push((kv, Value::None));
                                     }
@@ -1320,7 +1495,7 @@ impl Interpreter {
                             for it in items {
                                 let pair = match &it {
                                     Value::Tuple(t) => t.as_ref().clone(),
-                                    Value::List(l) => l.borrow().clone(),
+                                    Value::List(l) => l.borrow().to_vec(),
                                     _ => return self.err("ErreurType", "mettre_a_jour attend des paires (clé, valeur)"),
                                 };
                                 if pair.len() != 2 {
@@ -1482,7 +1657,7 @@ fn key_to_value(k: &Key) -> Value {
         Key::Bool(b) => Value::Bool(*b),
         Key::Int(n) => Value::Int(*n),
         Key::Float(bits) => Value::Float(f64::from_bits(*bits)),
-        Key::Str(s) => Value::str(s.clone()),
+        Key::Str(s) => Value::Str(s.clone()),
         Key::Tuple(items) => tuple_val(items.iter().map(key_to_value).collect()),
     }
 }
