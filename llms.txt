@@ -15,6 +15,8 @@ Frython est un langage de programmation natif en français (mots-clés `si`, `ta
 - [bibliotheque](bibliotheque/): bundled example package `statistiques`
 - [docs/download/](https://frython.vercel.app/download/): download page (installer, portable exe, SHA-256)
 - [docs/docs/](https://frython.vercel.app/docs/): crawlable web documentation
+- [GitHub Discussions](https://github.com/Artleboss2/frython/discussions): open questions, ideas, usage feedback and project sharing
+- [GitHub Sponsors](https://github.com/sponsors/Artleboss2): optional financial support for Frython's development
 
 ## CLI
 
