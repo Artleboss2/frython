@@ -121,6 +121,12 @@ assert(r.ok && r.output === "36");
 r = run("fstring expr", `x = 2\nafficher(f"{x} + 3 = {x + 3}, liste {[1, 2]}")`);
 assert(r.ok && r.output === "2 + 3 = 5, liste [1, 2]", r.output);
 
+r = run("warnings ignore strings and comments", `inutilisee = 1\nafficher("inutilisee # suite")\ny = "y = 2 # commentaire"\nafficher(y) # inutilisee`);
+assert(r.ok && r.warnings.length === 1 && r.warnings[0].includes("inutilisee"), JSON.stringify(r.warnings));
+r = run("warnings inspect f-string expressions", `x = 1\nafficher(f"{x}")\nz = 2\nafficher(f"z = 3")\nafficher(f"{'z'}")`);
+assert(r.ok && r.warnings.length === 1 && r.warnings.some((w) => w.includes("« z »")), JSON.stringify(r.warnings));
+assert(!r.warnings.some((w) => w.includes("« x »")), JSON.stringify(r.warnings));
+
 const formatted = formatFrython("si x:\n  afficher( 1 )\nsinon:\n afficher(2)\n");
 console.log("--- format\n" + formatted);
 assert(formatted === "si x:\n    afficher( 1 )\nsinon:\n    afficher(2)\n");
