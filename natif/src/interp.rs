@@ -502,7 +502,22 @@ impl Interpreter {
                     if n == "*" {
                         return self.err("ErreurImport", "l'importation avec « * » n'est pas prise en charge");
                     }
-                    let v = self.get_attr(&modv, n)?;
+                    let v = match self.get_attr(&modv, n) {
+                        Ok(v) => v,
+                        Err(attr_err) => {
+                            let sous_module = match &modv {
+                                Value::UserModule(m) if m.package_dir.is_some() => Some(format!("{}.{}", module, n)),
+                                _ => None,
+                            };
+                            match sous_module {
+                                Some(full) => match self.load_user_module(&full) {
+                                    Ok(v) => v,
+                                    Err(_) => return Err(attr_err),
+                                },
+                                None => return Err(attr_err),
+                            }
+                        }
+                    };
                     let bind = alias.clone().unwrap_or_else(|| n.clone());
                     self.set_binding(env, &bind, v);
                 }
@@ -1672,7 +1687,12 @@ impl Interpreter {
                 "__name__" => Ok(Value::Str(n.clone())),
                 _ => self.err("ErreurAttribut", format!("un type n'a pas d'attribut « {} »", name)),
             },
-            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_) | Value::Regex(_) => {
+            Value::Regex(r) => match name {
+                "motif" | "pattern" | "source" => Ok(Value::str(r.source().to_string())),
+                "groupes" | "groups" => Ok(Value::Int(r.group_count() as i64)),
+                _ => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
+            },
+            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_) => {
                 Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
             }
             _ => self.err(
