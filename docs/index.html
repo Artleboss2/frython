@@ -32,11 +32,11 @@
       "alternateName": "Frython — Python en français",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, Linux, macOS",
-      "softwareVersion": "2.2.0",
+      "softwareVersion": "2.2.1",
       "inLanguage": "fr",
       "description": "Frython est un langage de programmation natif écrit en Rust dont la syntaxe, les mots-clés, les fonctions intégrées, les méthodes et les messages d'erreur sont en français. Le binaire frython.exe est autonome et n'a pas besoin de Python. Il possède un palier entier rapide, des modules natifs (regex, empreintes SHA-256, fichiers, images PPM, parallélisme sans GIL) et charge des paquets Frython avec __init__.fy.",
       "url": "https://artleboss2.github.io/frython/",
-      "downloadUrl": "https://github.com/Artleboss2/frython/releases/download/v2.2.0/Frython-Setup-2.2.0.exe",
+      "downloadUrl": "https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe",
       "installUrl": "https://artleboss2.github.io/frython/telecharger.html",
       "softwareHelp": "https://artleboss2.github.io/frython/documentation.html",
       "codeRepository": "https://github.com/Artleboss2/frython",
@@ -128,8 +128,8 @@
   <h1>Frython 2.2</h1>
   <p class="slogan">Le langage de programmation <strong>100 % français</strong>. Une syntaxe proche de Python, un exécutable natif écrit en Rust, des modules natifs et des paquets — plus rapide que CPython sur les scripts courants comme sur les gros travaux.</p>
   <div class="boutons">
-    <a class="btn btn-primaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.0/Frython-Setup-2.2.0.exe">Télécharger l'installateur Windows</a>
-    <a class="btn btn-secondaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.0/frython.exe">frython.exe autonome</a>
+    <a class="btn btn-primaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/Frython-Setup-2.2.1.exe">Télécharger l'installateur Windows</a>
+    <a class="btn btn-secondaire" href="https://github.com/Artleboss2/frython/releases/download/v2.2.1/frython.exe">frython.exe autonome</a>
     <a class="btn btn-secondaire" href="telecharger.html">Guide de téléchargement</a>
     <a class="btn btn-secondaire" href="documentation.html">Documentation</a>
   </div>
@@ -182,6 +182,7 @@ afficher(crible(50))</code></pre>
       </tbody>
     </table>
     <p class="note">✅ <strong>Chaque benchmark comparé est plus rapide d'au moins 1 seconde.</strong> Le palier entier accélère fibonacci ; les modules natifs Rust exploitent tous les cœurs sans GIL (pas de verrou global) et sans ramasse-miettes.</p>
+    <p><strong>Note de mesure :</strong> pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython utilisent les modules natifs Rust et leurs threads, tandis que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.</p>
   </section>
 
   <section>
@@ -231,7 +232,7 @@ afficher(longueur(empreintes))</code></pre>
   </section>
 </main>
 <footer>
-  <p>Frython 2.2.0 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="telecharger.html">Télécharger</a> · <a href="documentation.html">Documentation</a></p>
+  <p>Frython 2.2.1 — Licence MIT — <a href="https://github.com/Artleboss2/frython">github.com/Artleboss2/frython</a> · <a href="telecharger.html">Télécharger</a> · <a href="documentation.html">Documentation</a></p>
   <p>Pour les LLM et robots : <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="documentation.md">documentation.md</a> · <a href="sitemap.xml">sitemap.xml</a></p>
 </footer>
 </body>
