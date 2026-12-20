@@ -277,6 +277,33 @@ fn repl(interp: &mut Interpreter) {
     }
 }
 
+/// Un nom de paquet doit être un seul composant sûr (pas de chemin, de lecteur
+/// Windows ni de flux de données), jamais `.` ni `..`.
+fn nom_paquet_valide(nom: &str) -> bool {
+    !nom.is_empty()
+        && nom != "."
+        && nom != ".."
+        && !nom.contains("..")
+        && !nom.ends_with('.')
+        && !nom.ends_with(' ')
+        && !nom.chars().any(|c| matches!(c, '/' | '\\' | ':' | '\0' | '*' | '?' | '"' | '<' | '>' | '|'))
+}
+
+/// Supprime un paquet installé uniquement s'il est un enfant direct du dossier
+/// des paquets (après résolution des liens symboliques).
+fn supprimer_cible_paquet(root: &std::path::Path, cible: &std::path::Path, est_dossier: bool) -> Result<(), String> {
+    let racine = root.canonicalize().map_err(|e| e.to_string())?;
+    let reelle = cible.canonicalize().map_err(|e| e.to_string())?;
+    if reelle == racine || reelle.parent() != Some(racine.as_path()) {
+        return Err("nom de paquet invalide".to_string());
+    }
+    if est_dossier {
+        std::fs::remove_dir_all(&reelle).map_err(|e| e.to_string())
+    } else {
+        std::fs::remove_file(&reelle).map_err(|e| e.to_string())
+    }
+}
+
 fn execute_repl_source(interp: &mut Interpreter, source: &str) {
     let stmts = match parse_source(source) {
         Ok(s) => s,
@@ -349,8 +376,8 @@ fn main() {
                 eprintln!("Erreur : « --retirer-paquet » attend un nom de paquet");
                 std::process::exit(2);
             }
-            let nom = &args[1];
-            if nom.contains('/') || nom.contains('\\') || nom.contains("..") {
+            let nom = args[1].as_str();
+            if !nom_paquet_valide(nom) {
                 eprintln!("ErreurImport: nom de paquet invalide");
                 std::process::exit(1);
             }
@@ -358,9 +385,9 @@ fn main() {
             let dir = root.join(nom);
             let fil = root.join(format!("{}.fy", nom));
             let res = if dir.is_dir() {
-                std::fs::remove_dir_all(&dir)
+                supprimer_cible_paquet(&root, &dir, true)
             } else if fil.is_file() {
-                std::fs::remove_file(&fil)
+                supprimer_cible_paquet(&root, &fil, false)
             } else {
                 eprintln!("ErreurImport: paquet « {} » introuvable", nom);
                 std::process::exit(1);
