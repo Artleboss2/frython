@@ -4,6 +4,17 @@ Paquets `.fy` officiels livrés avec Frython. Chaque paquet est un dossier conte
 `__init__.fy` ; il s'importe directement avec `importer <nom>` depuis la racine du dépôt
 ou après installation :
 
+Ces paquets sont aussi publiés dans le dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri)
+et s'installent avec `fryfri --installer <nom>` (version communautaire de `csv_simple` :
+sans les fonctions d'accès aux fichiers, pour respecter la politique de sécurité de `fryfri`).
+
+```bash
+fryfri --installer geometrie
+fryfri --installer dates
+```
+
+Installation locale depuis ce dépôt :
+
 ```bash
 frython --ajouter-paquet bibliotheque/geometrie
 frython --ajouter-paquet bibliotheque/dates
