@@ -2,7 +2,7 @@
 //! deviennent des indices de tableaux (slots) au lieu d'entrées de dictionnaire.
 
 use crate::ast::*;
-use crate::interp::{BUILTINS, ERROR_NAMES};
+use crate::interp::{BUILTINS, BUILTINS_EXT, ERROR_NAMES};
 use crate::value::Value;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -116,6 +116,7 @@ fn target_ok(t: &Target) -> bool {
 fn expr_ok(e: &Expr) -> bool {
     match e {
         Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::None | Expr::Name(_) => true,
+        Expr::Ellipsis | Expr::Walrus(..) => false,
         Expr::Local(_) | Expr::Global(_) => true,
         Expr::List(items) | Expr::Tuple(items) | Expr::Set(items) => items.iter().all(expr_ok),
         Expr::Dict(pairs) => pairs.iter().all(|(k, v)| expr_ok(k) && expr_ok(v)),
@@ -246,7 +247,7 @@ impl Resolver {
     fn new() -> Self {
         let mut global_map = HashMap::new();
         let mut global_init = Vec::new();
-        for name in BUILTINS.iter().chain(ERROR_NAMES.iter()) {
+        for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
             if !global_map.contains_key(*name) {
                 let idx = global_init.len();
                 global_map.insert((*name).to_string(), idx);
@@ -342,6 +343,8 @@ impl Resolver {
                 let new = self.to_slot_expr(sc, n);
                 *e = new;
             }
+            Expr::Ellipsis => {}
+            Expr::Walrus(_, x) => self.resolve_expr(x, sc),
             Expr::List(items) | Expr::Tuple(items) | Expr::Set(items) => {
                 for it in items {
                     self.resolve_expr(it, sc);
