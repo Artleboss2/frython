@@ -16,6 +16,9 @@ ISSUES = REPO + "/issues"
 DISCUSSIONS = REPO + "/discussions"
 SPONSORS = "https://github.com/sponsors/Artleboss2"
 SPONSOR_BUTTON = '<iframe src="https://github.com/sponsors/Artleboss2/button" title="Sponsor Artleboss2" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>'
+EMAIL_CONTACT = "contact@frython.dev"
+EMAIL_SUPPORT = "support@frython.dev"
+EMAIL_SECURITY = "security@frython.dev"
 RELEASES = REPO + "/releases"
 RELEASE_TAG = REPO + "/releases/tag/v" + VERSION
 DL_SETUP = RELEASE_TAG.replace("/tag/", "/download/") + "/Frython-Setup-" + VERSION + ".exe"
@@ -27,8 +30,8 @@ SIZE_SETUP = "3,13 Mo (3 125 780 octets)"
 SIZE_EXE = "1,08 Mo (1 077 248 octets)"
 SIZE_SETUP_COURT = "3,13 Mo"
 SIZE_EXE_COURT = "1,08 Mo"
-DATE_FR = "20 décembre 2026"
-LASTMOD = "2026-12-20"
+DATE_FR = "21 décembre 2026"
+LASTMOD = "2026-12-21"
 
 esc = html.escape
 
@@ -447,6 +450,7 @@ def footer(rel):
             ("Modules natifs", "docs/#modules-natifs", ""),
             ("Benchmarks", "docs/#benchmarks", ""),
             ("llms.txt", "llms.txt", ""),
+            ("Support", "mailto:" + EMAIL_SUPPORT, ""),
             ("Flux RSS", "feed.xml", ""),
         ]),
         ("Communauté", [
@@ -459,6 +463,7 @@ def footer(rel):
         ]),
         ("Organisation", [
             ("Gouvernance", "community/#gouvernance", ""),
+            ("Contact", "mailto:" + EMAIL_CONTACT, ""),
             ("Sécurité", "security/", ""),
             ("Marques & logo", "legal/trademarks/", ""),
             ("Sponsors", "community/#sponsors", ""),
@@ -467,6 +472,7 @@ def footer(rel):
         ]),
         ("Légal", [
             ("Mentions légales", "legal/notice/", ""),
+            ("Documents PDF", "legal/pdf/", ""),
             ("Confidentialité", "legal/privacy/", ""),
             ("Cookies", "legal/cookies/", ""),
             ("Conditions d'utilisation", "legal/terms/", ""),
@@ -477,6 +483,7 @@ def footer(rel):
     cols_html = "".join(col(t, items) for t, items in cols)
     legal_links = [
         ("Mentions légales", "legal/notice/"),
+        ("Documents PDF", "legal/pdf/"),
         ("Confidentialité", "legal/privacy/"),
         ("Cookies", "legal/cookies/"),
         ("Conditions d'utilisation", "legal/terms/"),
