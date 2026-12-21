@@ -59,7 +59,7 @@ pour i dans intervalle(5):
   <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
   <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 2.3 devance CPython 3.14.3 d'au moins une seconde.</li>
   <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
-  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels et 49 exemples <code>.fy</code> sont fournis.</li>
+  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, paquets autonomes <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels, le dépôt communautaire <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a> installé avec <code>fryfri --installer &lt;nom&gt;</code> et 49 exemples <code>.fy</code> sont fournis.</li>
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
 {callout("info", "<p>Frython 2.3.0 complète le langage : générateurs (<code>rendement</code>), blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code>, méthode <code>.format()</code>, imports de modules <code>.py</code> compatibles et packages namespace, en plus des optimisations du palier entier et des modules natifs.</p>")}
@@ -72,8 +72,8 @@ _sec("installation", "Installation", "Installation", f"""
 <h3>Installateur Windows (recommandé)</h3>
 <p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
 <ul>
-  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
-  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation.</li>
+  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> et <code>fryfri</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
+  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation. Le binaire <code>fryfri.exe</code> est compilé avec lui et inclus dans l'installateur.</li>
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
@@ -88,7 +88,7 @@ frython --update''', "powershell", "PowerShell")}
 {code_block('''git clone https://github.com/Artleboss2/frython.git
 cd frython/natif
 cargo build --release
-# binaire : natif/target/release/frython.exe''', "bash", "terminal")}
+# binaires : natif/target/release/frython.exe et natif/target/release/fryfri.exe''', "bash", "terminal")}
 <p>L'installateur Windows se reconstruit avec <code>powershell -ExecutionPolicy Bypass -File installer\\build_windows.ps1</code> (Inno Setup 6 requis). Les binaires précompilés publiés sont destinés à Windows ; pour Linux et macOS, la compilation depuis les sources avec Cargo est la voie prévue (aucun binaire précompilé n'est publié pour ces systèmes à ce jour).</p>
 <h3>Ancien paquet Python (compatibilité 1.x)</h3>
 <p>Le dossier <code>frython/</code> reste disponible pour l'ancien paquet <code>pip install frython</code> (transpileur Python, <code>python -m frython fichier.fy</code>). Le binaire natif <code>frython.exe</code> ne l'utilise pas.</p>
@@ -151,7 +151,12 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un module <code>.fy</code> ou un dossier avec <code>__init__.fy</code>"],
     ["<code>frython --paquets</code>", "Lister les paquets installés et les chemins de recherche"],
     ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
+    ["<code>fryfri --installer NOM</code>", "Télécharger <code>paquets/NOM/NOM.fy</code> sur Artleboss2/fryfri, vérifier le fichier et lancer son script d'installation Frython"],
+    ["<code>fryfri --desinstaller NOM</code>", "Désinstaller un paquet installé"],
+    ["<code>fryfri --paquets</code>", "Lister les paquets installés"],
+    ["<code>fryfri --version</code> / <code>--aide</code>", "Version ou aide de <code>fryfri</code>"],
 ])}
+<p><code>fryfri --installer geometrie</code> récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>.</p>
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
 <p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
 {code_block('''🐓 Frython 2.3.0 — Python en français (natif)
@@ -391,7 +396,7 @@ _sec("modules-natifs", "Modules natifs et modules historiques", "Modules natifs"
 {table(["Module", "Fonctions et objets"], [
     ["<code>regex</code> (<code>re</code>, <code>expressions</code>)", "<code>compiler</code>, <code>chercher</code>, <code>correspond</code>, <code>trouver_tous</code>, <code>remplacer</code>, <code>diviser</code>. Un objet regex expose <code>.chercher()</code>, <code>.correspond()</code>, <code>.trouver_tous()</code>, <code>.remplacer()</code>, <code>.diviser()</code>, et les propriétés <code>.motif</code> (chaîne) et <code>.groupes</code> (nombre de groupes)."],
     ["<code>empreintes</code> (<code>hashlib</code>, <code>sha</code>, <code>crypto</code>)", "<code>sha256(texte)</code> → 64 caractères hexadécimaux ; <code>sha256_fichier(chemin)</code> en flux (FIPS 180-4)."],
-    ["<code>fichiers</code> (<code>os</code>, <code>fs</code>)", "<code>parcourir</code>, <code>lister</code>, <code>existe</code>, <code>taille</code>, <code>nom</code>, <code>extension</code>, <code>lire_texte</code>, <code>ecrire_texte</code>, <code>creer_dossier</code>, <code>effacer</code>, <code>joindre</code>, <code>dossier_parent</code>, <code>dossier_temporaire</code>."],
+    ["<code>fichiers</code> (<code>os</code>, <code>fs</code>)", "<code>parcourir</code>, <code>lister</code>, <code>existe</code>, <code>taille</code>, <code>nom</code>, <code>extension</code>, <code>lire_texte</code>, <code>ecrire_texte</code>, <code>creer_dossier</code>, <code>effacer</code>, <code>joindre</code>, <code>dossier_parent</code>, <code>dossier_temporaire</code>, <code>dossier_personnel</code>."],
     ["<code>image</code> (<code>images</code>)", "<code>charger</code>, <code>enregistrer</code> (PPM P3/P6), <code>largeur</code>, <code>hauteur</code>, <code>niveaux_gris</code> (<code>gris</code>), <code>flou</code> (boîte 3×3), <code>contours</code> (Sobel), <code>appliquer(image, \"gris\" | \"flou\" | \"contours\")</code>. Méthodes : <code>.largeur()</code>, <code>.hauteur()</code>, <code>.gris()</code>, <code>.flou()</code>, <code>.contours()</code>, <code>.enregistrer(chemin)</code>."],
     ["<code>parallelisme</code> (<code>threading</code>, <code>threads</code>, <code>parallel</code>, <code>multiprocessing</code>)", "<code>nb_coeurs()</code>, <code>empreintes_fichiers(chemins)</code>, <code>analyser_journal(...)</code>, <code>traiter_images(chemins, filtre, dossier_sortie)</code> — voir <a href=\"#concurrence\">Concurrence &amp; threads</a>."],
 ])}
@@ -449,7 +454,7 @@ afficher(longueur(empreintes), doublons)''', "frython", "gros_travaux.fy")}
 
 # 16 -------------------------------------------------------------------------
 _sec("paquets", "Paquets et modules utilisateur", "Paquets & modules", f"""
-<p>Frython charge des modules <code>.fy</code> et des <strong>paquets</strong> : dossiers contenant un fichier <code>__init__.fy</code>, imbriqués sur plusieurs niveaux.</p>
+<p>Frython charge des modules <code>.fy</code> et des <strong>paquets</strong> : dossiers contenant un fichier <code>__init__.fy</code>, ou dossiers <code>&lt;nom&gt;/&lt;nom&gt;.fy</code> installés par <code>fryfri</code>, imbriqués sur plusieurs niveaux.</p>
 {code_block('''importer mesoutils
 de mesoutils.maths importer carre, cube
 importer paquets.mesoutils comme mu
@@ -462,7 +467,11 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))''', "frython", "imports
   <li>Chaque module expose <code>__name__</code>, <code>__file__</code> et, pour un paquet, <code>__paquet__</code>.</li>
   <li><strong>Chemins de recherche</strong> : dossier du script, dossier courant, <code>bibliotheque/</code> du dossier courant, <code>bibliotheque/</code> et <code>paquets/</code> à côté de l'exécutable, <code>FRYTHONPATH</code> (séparateur <code>;</code> sous Windows, <code>:</code> ailleurs), <code>~/.frython/paquets</code>.</li>
 </ul>
-{code_block('''frython --ajouter-paquet .\\mon_paquet     # dossier avec __init__.fy ou fichier .fy
+<p><strong>fryfri — le dépôt de paquets Frython.</strong> <code>fryfri --installer geometrie</code> télécharge <code>paquets/geometrie/geometrie.fy</code> depuis <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a>, vérifie le fichier, lance son script d'installation Frython et l'installe dans <code>~/.frython/paquets/geometrie/</code>. Chaque fichier <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code> est généré automatiquement par GitHub Actions à partir de <code>paquets/&lt;nom&gt;/source/</code> et contient son script d'installation ainsi que son code. Le dépôt contient les 13 paquets officiels et <code>exemple</code>.</p>
+{code_block('''fryfri --installer geometrie       # télécharge, vérifie et exécute le script d'installation
+fryfri --paquets                   # liste les paquets installés
+fryfri --desinstaller geometrie    # désinstalle un paquet''', "powershell", "PowerShell")}
+{code_block('''frython --ajouter-paquet .\\mon_paquet     # dossier avec __init__.fy, <nom>.fy ou fichier .fy
 frython --paquets                         # liste les paquets installés et les chemins
 frython --retirer-paquet mon_paquet       # désinstalle proprement''', "powershell", "PowerShell")}
 <p>La bibliothèque officielle <code>bibliotheque/</code> fournit 13 paquets prêts à l'emploi : <code>statistiques</code>, <code>geometrie</code>, <code>probabilites</code>, <code>chaines</code>, <code>structures</code>, <code>algorithmes</code>, <code>fractions</code>, <code>csv_simple</code>, <code>dates</code>, <code>validation</code>, <code>markdown_simple</code>, <code>unites</code> et <code>pourcentages</code>. Chaque paquet est un dossier avec <code>__init__.fy</code>, souvent complété par des sous-modules.</p>
@@ -574,6 +583,7 @@ _sec("architecture", "Compilateur, VM et architecture", "Compilateur & architect
     ["<code>builtins.rs</code>", "Fonctions intégrées, méthodes, modules historiques, tri natif"],
     ["<code>regex.rs</code>, <code>crypto.rs</code>, <code>image.rs</code>, <code>stdlib.rs</code>", "Modules natifs Rust : regex, SHA-256, images PPM, fichiers, threads"],
     ["<code>main.rs</code>", "CLI, REPL, aide, liste des mots-clés, gestion des paquets"],
+    ["<code>bin/fryfri.rs</code>", "CLI <code>fryfri</code> : téléchargement, vérification et installation des paquets <code>.fy</code> avec animations colorées"],
 ])}
 <p><strong>Mode rapide.</strong> Les modules sans classes, closures, lambdas, <code>global</code>/<code>nonlocal</code> ni décorateurs sont compilés en bytecode : variables en emplacements numérotés, <code>Value</code> de 16 octets, entiers <code>i64</code> non encapsulés, trames d'appel sur la pile, super-instructions (test + saut fusionnés, <code>x % c</code>, <code>x * x</code>, <code>x += 1</code>, appels récursifs fusionnés) et tri natif des entiers et des chaînes.</p>
 <p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les fonctions récursives pures à un argument sont mémoïsées automatiquement, ce qui explique le temps de <code>fib(35)</code> (0,014 s) face au script Python naïf. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
