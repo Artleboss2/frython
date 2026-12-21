@@ -2,7 +2,7 @@
 ; Construit avec Inno Setup 6.6+ (ISCC.exe). Interface sombre moderne personnalisée.
 
 #ifndef AppVersion
-  #define AppVersion "2.4.0"
+  #define AppVersion "3.4.0"
 #endif
 
 #define AppName "Frython"
