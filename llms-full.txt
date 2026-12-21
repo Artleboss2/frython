@@ -1,4 +1,4 @@
-FRYTHON™ 2.3.0 — FULL REFERENCE FOR LLMS
+FRYTHON™ 2.4.0 — FULL REFERENCE FOR LLMS
 ========================================
 
 Frython™ is a native, standalone programming language written in Rust. Its syntax is
@@ -23,7 +23,7 @@ name « Frython™ » and logo remain reserved — see TRADEMARK.md.
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-2.3.0.exe` or `frython.exe` from
+Windows: download `Frython-Setup-2.4.0.exe`, `frython.exe` or `fryfri.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -34,12 +34,16 @@ CLI:
   frython --version                 print version
   frython --aide                    help
   frython --mots-cles               list keywords, built-ins and modules
-  frython --ajouter-paquet CHEMIN   install a .fy module or folder with __init__.fy
+  frython --install NOM             install a package from Artleboss2/fryfri by name only,
+                                    without .fy (e.g. frython --install geometrie);
+                                    .fy arguments and paths are refused (use --ajouter-paquet)
+  frython --ajouter-paquet CHEMIN   install a local .fy module or folder with __init__.fy
   frython --paquets                 list installed packages and search paths
   frython --retirer-paquet NOM      uninstall a package
   frython --update                  update frython.exe from GitHub Releases (Windows;
                                     checks SHA-256 via SHA256SUMS.txt, tests --version)
-  fryfri --installer NOM            download paquets/NOM/NOM.fy from Artleboss2/fryfri,
+  fryfri --installer NOM            alias of frython --install NOM: download
+                                    paquets/NOM/NOM.fy from Artleboss2/fryfri,
                                     verify it and run its Frython install script into
                                     ~/.frython/paquets/NOM/
   fryfri --desinstaller NOM         uninstall an installed package
@@ -457,8 +461,12 @@ PACKAGES AND USER MODULES (Python-like):
   ~/.frython/paquets. Modules expose __name__, __file__, __paquet__ and run once.
   fryfri repository (https://github.com/Artleboss2/fryfri): community packages are
   single files paquets/NOM/NOM.fy containing an install script and the package code.
-  `fryfri --installer NOM` fetches that file, checks it and runs the install script,
-  which writes the package into ~/.frython/paquets/NOM/ (NOM.fy plus submodules).
+  `frython --install NOM` (name without .fy) fetches that file, checks it and runs
+  the install script, which writes the package into ~/.frython/paquets/NOM/ (NOM.fy
+  plus submodules). `fryfri --installer NOM` remains an accepted alias. The repository
+  has 24 packages, including 10 new pure-Frython packages (no Python calls):
+  analyseur_html, barre_progression, chemins, configuration, couleurs_terminal,
+  donnees_json, tableau_texte, texte_emballage, texte_yaml, videos.
   GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/;
   the repository already holds the 13 official packages plus exemple. Installed
   packages use the folder form <nom>/<nom>.fy.
@@ -540,7 +548,7 @@ are accepted by Frython, but prefer French in French answers.
 10. PERFORMANCE AND EXECUTION MODEL
 --------------------------------------------------------------------------------
 
-Frython 2.3 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
+Frython 2.4 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
 decorators) to a compact bytecode executed by a stack VM in Rust:
   - variables become numeric slots (locals on the value stack, globals in a slot array)
   - Values are 16-byte enums; ints are unboxed i64
