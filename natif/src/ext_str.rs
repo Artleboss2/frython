@@ -70,7 +70,7 @@ impl Interpreter {
         self.str_maketrans(args)
     }
 
-    pub(crate) fn call_str_ext(&mut self, s: &Rc<str>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+    pub(crate) fn call_str_ext(&mut self, s: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
         let text = s.to_string();
         let handled = matches!(
             name,
