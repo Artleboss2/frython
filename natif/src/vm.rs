@@ -512,6 +512,8 @@ impl<'a> Compiler<'a> {
                 out.push(Instr::Await);
             }
             Expr::Name(_)
+            | Expr::Ellipsis
+            | Expr::Walrus(..)
             | Expr::Slice(..)
             | Expr::Lambda(..)
             | Expr::DictComp(..)
