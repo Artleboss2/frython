@@ -268,6 +268,9 @@ impl Interpreter {
             };
             return Ok(Value::Exc(Rc::new(Exception { kind: canon.to_string(), message: msg, trace: self.trace_strings() })));
         }
+        if let Some(res) = self.call_builtin_ext(name, args.clone(), kwargs.clone()) {
+            return res;
+        }
         match name {
             "eval" | "évaluer" => {
                 let Some(src) = args.get(0) else { return self.err("ErreurType", "eval attend une chaîne") };
@@ -372,6 +375,16 @@ impl Interpreter {
                     Value::Dict(d) => d.borrow().len(),
                     Value::Set(d) => d.borrow().len(),
                     Value::Range(r) => range_len(r.start, r.stop, r.step),
+                    Value::Bytes(b) => b.len(),
+                    Value::ByteArray(b) => b.borrow().len(),
+                    Value::MemoryView(mv) => {
+                        let m = mv.borrow();
+                        if m.released {
+                            return self.err("ErreurValeur", "la vue mémoire a été libérée");
+                        }
+                        let size = crate::ext_bytes::mv_itemsize(m.format).unwrap_or(1);
+                        m.len / size
+                    }
                     other => return self.err("ErreurType", format!("l'objet de type « {} » n'a pas de longueur", other.type_name())),
                 };
                 Ok(Value::Int(n as i64))
@@ -870,6 +883,9 @@ impl Interpreter {
     // ------------------------------------------------------------------
 
     pub fn call_method(&mut self, recv: &Value, name: &str, args: Vec<Value>, kwargs: Vec<(String, Value)>) -> Result<Value, Value> {
+        if let Some(res) = self.call_method_ext(recv, name, &args, &kwargs) {
+            return res;
+        }
         match recv {
             Value::Str(s) => self.str_method(s, name, &args, &kwargs),
             Value::List(l) => self.list_method(l, name, &args, &kwargs),
@@ -912,7 +928,7 @@ impl Interpreter {
         }
     }
 
-    fn format_template(&mut self, template: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<String, Value> {
+    pub(crate) fn format_template(&mut self, template: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<String, Value> {
         let chars: Vec<char> = template.chars().collect();
         let mut out = String::new();
         let mut i = 0usize;
@@ -1090,7 +1106,31 @@ impl Interpreter {
                 };
                 match sep {
                     None => {
-                        let parts: Vec<Value> = text.split_whitespace().map(|p| Value::str(p.to_string())).collect();
+                        let limit = maxsplit.unwrap_or(-1);
+                        let parts: Vec<Value> = if limit < 0 {
+                            text.split_whitespace().map(|p| Value::str(p.to_string())).collect()
+                        } else if limit == 0 {
+                            let reste = text.trim_start();
+                            if reste.is_empty() { Vec::new() } else { vec![Value::str(reste.to_string())] }
+                        } else {
+                            let mut out: Vec<Value> = Vec::new();
+                            let mut reste = text.trim_start();
+                            let mut restant = limit;
+                            while restant > 0 && !reste.is_empty() {
+                                match reste.find(char::is_whitespace) {
+                                    Some(pos) => {
+                                        out.push(Value::str(reste[..pos].to_string()));
+                                        reste = reste[pos..].trim_start();
+                                        restant -= 1;
+                                    }
+                                    None => break,
+                                }
+                            }
+                            if !reste.is_empty() {
+                                out.push(Value::str(reste.to_string()));
+                            }
+                            out
+                        };
                         Ok(list_val(parts))
                     }
                     Some(sep) => {
@@ -1235,9 +1275,7 @@ impl Interpreter {
                     Ok(Value::str(format!("{}{}", zeros, text)))
                 }
             }
-            "encoder" | "encode" => Ok(list_val(
-                text.bytes().map(|b| Value::Int(b as i64)).collect(),
-            )),
+            "encoder" | "encode" => Ok(Value::Bytes(Rc::new(text.into_bytes()))),
             _ => {
                 let _ = kwargs;
                 self.err("ErreurAttribut", format!("la chaîne de caractères n'a pas de méthode « {} »", name))
@@ -1351,8 +1389,19 @@ impl Interpreter {
 
     fn dict_method(&mut self, d: &Rc<RefCell<DictData>>, name: &str, args: &[Value], kwargs: &[(String, Value)], is_set: bool) -> Result<Value, Value> {
         if is_set {
+            let frozen = d.borrow().frozen;
+            if frozen && matches!(
+                name,
+                "ajouter" | "ajouter_ensemble" | "add" | "retirer" | "remove" | "ecarter" | "discard"
+                    | "supprimer_si_existe" | "vider" | "clear" | "mettre_a_jour" | "update"
+                    | "extraire_aleatoire" | "pop" | "union_sur_place" | "difference_sur_place"
+                    | "intersection_sur_place" | "difference_symetrique_sur_place" | "difference_update"
+                    | "intersection_update" | "symmetric_difference_update"
+            ) {
+                return self.err("ErreurType", "un ensemble figé est immuable");
+            }
             match name {
-                "ajouter" | "add" => {
+                "ajouter" | "ajouter_ensemble" | "add" => {
                     let Some(v) = args.get(0).cloned() else { return self.err("ErreurType", "ajouter attend un argument") };
                     if !d.borrow_mut().get_or_insert_empty(v.clone()) {
                         return self.err("ErreurType", format!("l'objet de type « {} » n'est pas hachable", v.type_name()));
@@ -1368,7 +1417,7 @@ impl Interpreter {
                     }
                     return Ok(Value::None);
                 }
-                "ecarter" | "discard" => {
+                "ecarter" | "discard" | "supprimer_si_existe" => {
                     let Some(v) = args.get(0) else { return self.err("ErreurType", "ecarter attend un argument") };
                     if let Some(k) = key_of(v) {
                         d.borrow_mut().remove(&k);
@@ -1437,6 +1486,9 @@ impl Interpreter {
                             }
                         }
                     }
+                    if frozen {
+                        out.borrow_mut().frozen = true;
+                    }
                     return Ok(Value::Set(out));
                 }
                 "vider" | "clear" => {
@@ -1444,7 +1496,7 @@ impl Interpreter {
                     return Ok(Value::None);
                 }
                 "copier" | "copy" => {
-                    let out = dict_rc();
+                    let out = if frozen { dict_rc_frozen() } else { dict_rc() };
                     for (k, _) in d.borrow().entries.clone() {
                         out.borrow_mut().get_or_insert_empty(k);
                     }
@@ -1540,7 +1592,7 @@ impl Interpreter {
                 }
                 Ok(Value::Dict(out))
             }
-            "definir_defaut" | "setdefault" | "defini" => {
+            "definir_defaut" | "setdefault" | "defini" | "obtenir_ou_creer" | "extraire_defaut" => {
                 let Some(k) = args.get(0) else { return self.err("ErreurType", "definir_defaut attend une clé") };
                 let Some(key) = key_of(k) else { return self.err("ErreurType", "clé non hachable") };
                 let existing = d.borrow().get(&key).cloned();
@@ -1659,6 +1711,13 @@ fn key_to_value(k: &Key) -> Value {
         Key::Float(bits) => Value::Float(f64::from_bits(*bits)),
         Key::Str(s) => Value::Str(s.clone()),
         Key::Tuple(items) => tuple_val(items.iter().map(key_to_value).collect()),
+        Key::FrozenSet(items) => {
+            let d = dict_rc_frozen();
+            for it in items {
+                d.borrow_mut().get_or_insert_empty(key_to_value(it));
+            }
+            Value::Set(d)
+        }
     }
 }
 
