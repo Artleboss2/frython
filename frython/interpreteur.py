@@ -70,7 +70,7 @@ def traduire_erreur(message: str) -> str:
         'missing': 'manquant',
         'required': 'requis',
         'takes': 'prend',
-        'but': 'mais',
+        ' but ': ' mais ',
         'given': 'donné(s)',
     }
     for en, fr in traductions.items():
