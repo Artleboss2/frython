@@ -7,6 +7,7 @@ use std::mem::discriminant;
 pub struct Parser {
     toks: Vec<Token>,
     pos: usize,
+    match_counter: usize,
 }
 
 fn syntax_err(line: u32, msg: &str) -> String {
@@ -15,7 +16,7 @@ fn syntax_err(line: u32, msg: &str) -> String {
 
 impl Parser {
     pub fn new(toks: Vec<Token>) -> Self {
-        Parser { toks, pos: 0 }
+        Parser { toks, pos: 0, match_counter: 0 }
     }
 
     fn cur(&self) -> &Token {
@@ -158,6 +159,9 @@ impl Parser {
         if !decorators.is_empty() {
             return Err(syntax_err(self.line(), "un décorateur doit précéder une fonction ou une classe"));
         }
+        if self.looks_like_match_stmt() {
+            return self.parse_match_stmt();
+        }
         match self.cur_tok() {
             Tok::Kw(Kw::Si) => self.parse_if(),
             Tok::Kw(Kw::Tantque) => self.parse_while(),
@@ -223,8 +227,11 @@ impl Parser {
         self.expect_kw(Kw::Def, "déf")?;
         let name = self.take_name()?;
         self.expect(&Tok::LParen, "(")?;
-        let params = self.parse_params(&Tok::RParen)?;
+        let params = self.parse_params(&Tok::RParen, true)?;
         self.expect(&Tok::RParen, ")")?;
+        if self.eat(&Tok::Arrow) {
+            let _ = self.parse_expr()?;
+        }
         self.expect(&Tok::Colon, ":")?;
         let body = self.parse_block()?;
         Ok(Def { name, params, body, decorators: Vec::new(), n_locals: 0, is_fast: false, is_async: false })
@@ -251,7 +258,7 @@ impl Parser {
         Ok(Stmt::With(items, body))
     }
 
-    fn parse_params(&mut self, stop: &Tok) -> Result<Vec<Param>, String> {
+    fn parse_params(&mut self, stop: &Tok, allow_annotations: bool) -> Result<Vec<Param>, String> {
         let mut params = Vec::new();
         while !self.at(stop) {
             let mut kind = ParamKind::Normal;
@@ -261,6 +268,9 @@ impl Parser {
                 kind = ParamKind::VarArgs;
             }
             let name = self.take_name()?;
+            if allow_annotations && kind == ParamKind::Normal && self.eat(&Tok::Colon) {
+                let _ = self.parse_expr()?;
+            }
             let default = if kind == ParamKind::Normal && self.eat(&Tok::Eq) {
                 Some(self.parse_expr()?)
             } else {
@@ -272,6 +282,260 @@ impl Parser {
             }
         }
         Ok(params)
+    }
+
+    fn looks_like_match_stmt(&self) -> bool {
+        let is_kw = matches!(self.cur_tok(), Tok::Ident(s) if s == "match" || s == "correspondre");
+        if !is_kw {
+            return false;
+        }
+        let mut depth = 0i32;
+        let mut i = self.pos + 1;
+        let mut seen = 0usize;
+        while i < self.toks.len() {
+            let t = &self.toks[i].tok;
+            if depth == 0 {
+                match t {
+                    Tok::Colon => return seen > 0,
+                    Tok::Newline | Tok::Eof | Tok::Semi | Tok::Eq => return false,
+                    _ => {}
+                }
+            }
+            match t {
+                Tok::LParen | Tok::LBracket | Tok::LBrace => depth += 1,
+                Tok::RParen | Tok::RBracket | Tok::RBrace => depth -= 1,
+                _ => {}
+            }
+            if !matches!(t, Tok::Colon) {
+                seen += 1;
+            }
+            i += 1;
+        }
+        false
+    }
+
+    fn parse_pattern(&mut self) -> Result<Pat, String> {
+        let mut alts = vec![self.parse_pattern_atom()?];
+        while self.eat(&Tok::Pipe) {
+            alts.push(self.parse_pattern_atom()?);
+        }
+        if alts.len() == 1 {
+            Ok(alts.pop().unwrap())
+        } else {
+            Ok(Pat::Or(alts))
+        }
+    }
+
+    fn parse_pattern_atom(&mut self) -> Result<Pat, String> {
+        let line = self.line();
+        let mut pat = match self.cur_tok().clone() {
+            Tok::Ident(n) => {
+                self.pos += 1;
+                if n == "_" { Pat::Wild } else { Pat::Capture(n) }
+            }
+            Tok::Int(n) => { self.pos += 1; Pat::Lit(Expr::Int(n)) }
+            Tok::Float(f) => { self.pos += 1; Pat::Lit(Expr::Float(f)) }
+            Tok::Str(s) => { self.pos += 1; Pat::Lit(Expr::Str(s)) }
+            Tok::Minus => {
+                self.pos += 1;
+                match self.cur_tok().clone() {
+                    Tok::Int(n) => { self.pos += 1; Pat::Lit(Expr::Unary(UnOp::Neg, Box::new(Expr::Int(n)))) }
+                    Tok::Float(f) => { self.pos += 1; Pat::Lit(Expr::Unary(UnOp::Neg, Box::new(Expr::Float(f)))) }
+                    _ => return Err(syntax_err(line, "nombre attendu après « - » dans un motif")),
+                }
+            }
+            Tok::Kw(Kw::Vrai) => { self.pos += 1; Pat::Lit(Expr::Bool(true)) }
+            Tok::Kw(Kw::Faux) => { self.pos += 1; Pat::Lit(Expr::Bool(false)) }
+            Tok::Kw(Kw::Rien) => { self.pos += 1; Pat::Lit(Expr::None) }
+            Tok::LParen => {
+                self.pos += 1;
+                if self.eat(&Tok::RParen) {
+                    Pat::Tuple(Vec::new())
+                } else {
+                    let first = self.parse_pattern()?;
+                    if self.eat(&Tok::Comma) {
+                        let mut items = vec![first];
+                        while !self.at(&Tok::RParen) {
+                            items.push(self.parse_pattern()?);
+                            if !self.eat(&Tok::Comma) { break; }
+                        }
+                        self.expect(&Tok::RParen, ")")?;
+                        Pat::Tuple(items)
+                    } else {
+                        self.expect(&Tok::RParen, ")")?;
+                        first
+                    }
+                }
+            }
+            Tok::LBracket => {
+                self.pos += 1;
+                let mut items = Vec::new();
+                while !self.at(&Tok::RBracket) {
+                    items.push(self.parse_pattern()?);
+                    if !self.eat(&Tok::Comma) { break; }
+                }
+                self.expect(&Tok::RBracket, "]")?;
+                Pat::List(items)
+            }
+            other => return Err(syntax_err(line, &format!("motif invalide : {:?}", other))),
+        };
+        if self.eat_kw(Kw::Comme) {
+            let name = self.take_name()?;
+            pat = Pat::As(Box::new(pat), name);
+        }
+        Ok(pat)
+    }
+
+    fn parse_case_pattern(&mut self) -> Result<Pat, String> {
+        let first = self.parse_pattern()?;
+        if self.at(&Tok::Comma) {
+            let mut items = vec![first];
+            while self.eat(&Tok::Comma) {
+                if self.at(&Tok::Colon) || self.at_kw(Kw::Si) {
+                    break;
+                }
+                items.push(self.parse_pattern()?);
+            }
+            Ok(Pat::Tuple(items))
+        } else {
+            Ok(first)
+        }
+    }
+
+    fn pattern_condition(&mut self, pat: &Pat, subj: &Expr, bindings: &mut Vec<(String, Expr)>) -> Result<Expr, String> {
+        Ok(match pat {
+            Pat::Wild => Expr::Bool(true),
+            Pat::Capture(n) => {
+                bindings.push((n.clone(), subj.clone()));
+                Expr::Bool(true)
+            }
+            Pat::Lit(e) => Expr::Compare(Box::new(subj.clone()), vec![(CmpOp::Eq, e.clone())]),
+            Pat::As(inner, n) => {
+                let cond = self.pattern_condition(inner, subj, bindings)?;
+                bindings.push((n.clone(), subj.clone()));
+                cond
+            }
+            Pat::Or(alts) => {
+                let mut cond: Option<Expr> = None;
+                for alt in alts {
+                    let mut alt_bindings = Vec::new();
+                    let c = self.pattern_condition(alt, subj, &mut alt_bindings)?;
+                    if !alt_bindings.is_empty() {
+                        return Err(syntax_err(self.line(), "un motif « | » ne peut pas contenir de capture") );
+                    }
+                    cond = Some(match cond {
+                        None => c,
+                        Some(prev) => Expr::BoolOp(BoolOp::Or, Box::new(prev), Box::new(c)),
+                    });
+                }
+                cond.unwrap_or(Expr::Bool(true))
+            }
+            Pat::Tuple(items) | Pat::List(items) => {
+                let type_expr = Expr::Call {
+                    func: Box::new(Expr::Name("est_instance".to_string())),
+                    args: vec![
+                        Arg::Pos(subj.clone()),
+                        Arg::Pos(Expr::Tuple(vec![Expr::Name("tuple".to_string()), Expr::Name("liste".to_string())])),
+                    ],
+                };
+                let len_expr = Expr::Compare(
+                    Box::new(Expr::Call {
+                        func: Box::new(Expr::Name("longueur".to_string())),
+                        args: vec![Arg::Pos(subj.clone())],
+                    }),
+                    vec![(CmpOp::Eq, Expr::Int(items.len() as i64))],
+                );
+                let mut cond = Expr::BoolOp(BoolOp::And, Box::new(type_expr), Box::new(len_expr));
+                for (i, p) in items.iter().enumerate() {
+                    let elem = Expr::Index(Box::new(subj.clone()), Box::new(Expr::Int(i as i64)));
+                    let sub = self.pattern_condition(p, &elem, bindings)?;
+                    cond = Expr::BoolOp(BoolOp::And, Box::new(cond), Box::new(sub));
+                }
+                cond
+            }
+        })
+    }
+
+    fn parse_match_stmt(&mut self) -> Result<Stmt, String> {
+        self.pos += 1;
+        let subject = self.parse_expr_list()?;
+        self.expect(&Tok::Colon, ":")?;
+        self.expect(&Tok::Newline, "fin de ligne")?;
+        self.expect(&Tok::Indent, "bloc indenté")?;
+        let mut cases: Vec<(Pat, Option<Expr>, Vec<Stmt>)> = Vec::new();
+        loop {
+            while self.eat(&Tok::Newline) {}
+            if self.at(&Tok::Dedent) {
+                self.pos += 1;
+                break;
+            }
+            if self.at(&Tok::Eof) {
+                return Err(syntax_err(self.line(), "bloc « match » non terminé"));
+            }
+            let is_case = matches!(self.cur_tok(), Tok::Ident(s) if s == "cas" || s == "case");
+            if !is_case {
+                return Err(syntax_err(self.line(), "« cas » attendu dans un bloc « correspondre »"));
+            }
+            self.pos += 1;
+            let pat = self.parse_case_pattern()?;
+            let guard = if self.eat_kw(Kw::Si) {
+                Some(self.parse_expr()?)
+            } else {
+                None
+            };
+            self.expect(&Tok::Colon, ":")?;
+            let body = self.parse_block()?;
+            cases.push((pat, guard, body));
+        }
+        if cases.is_empty() {
+            return Err(syntax_err(self.line(), "un bloc « correspondre » attend au moins un « cas »"));
+        }
+        self.match_counter += 1;
+        let temp_name = format!("__correspondance_{}", self.match_counter);
+        let temp_ref = Expr::Index(
+            Box::new(Expr::Name(temp_name.clone())),
+            Box::new(Expr::Int(0)),
+        );
+        let mut compiled: Vec<(Expr, Vec<Stmt>)> = Vec::new();
+        let mut default_body: Option<Vec<Stmt>> = None;
+        for (pat, guard, body) in cases {
+            if matches!(pat, Pat::Wild) && guard.is_none() {
+                default_body = Some(body);
+                break;
+            }
+            let mut bindings: Vec<(String, Expr)> = Vec::new();
+            let mut cond = self.pattern_condition(&pat, &temp_ref, &mut bindings)?;
+            for (name, expr) in bindings {
+                let bind_expr = Expr::Tuple(vec![Expr::Walrus(name, Box::new(expr))]);
+                cond = Expr::BoolOp(BoolOp::And, Box::new(cond), Box::new(bind_expr));
+            }
+            if let Some(g) = guard {
+                cond = Expr::BoolOp(BoolOp::And, Box::new(cond), Box::new(g));
+            }
+            compiled.push((cond, body));
+        }
+        let tail = default_body.unwrap_or_default();
+        if compiled.is_empty() {
+            let assign_cond = Expr::Walrus(
+                temp_name,
+                Box::new(Expr::Tuple(vec![subject])),
+            );
+            return Ok(Stmt::If(assign_cond, tail, Vec::new()));
+        }
+        let mut result = tail;
+        for (i, (cond, body)) in compiled.into_iter().enumerate().rev() {
+            let final_cond = if i == 0 {
+                Expr::BoolOp(
+                    BoolOp::And,
+                    Box::new(Expr::Walrus(temp_name.clone(), Box::new(Expr::Tuple(vec![subject.clone()])))),
+                    Box::new(cond),
+                )
+            } else {
+                cond
+            };
+            result = vec![Stmt::If(final_cond, body, result)];
+        }
+        Ok(result.pop().unwrap())
     }
 
     fn parse_class(&mut self, decorators: Vec<Expr>) -> Result<Stmt, String> {
@@ -576,6 +840,7 @@ impl Parser {
             Tok::CaretEq => Some(BinOp::BitXor),
             Tok::LShiftEq => Some(BinOp::LShift),
             Tok::RShiftEq => Some(BinOp::RShift),
+            Tok::AtEq => Some(BinOp::MatMul),
             _ => None,
         };
         if let Some(op) = aug {
@@ -626,6 +891,13 @@ impl Parser {
     }
 
     pub fn parse_expr(&mut self) -> Result<Expr, String> {
+        if let Tok::Ident(nom) = self.cur_tok().clone() {
+            if self.at_offset(1, &Tok::Walrus) {
+                self.pos += 2;
+                let valeur = self.parse_expr()?;
+                return Ok(Expr::Walrus(nom, Box::new(valeur)));
+            }
+        }
         if self.at_kw(Kw::Lambda) {
             return self.parse_lambda();
         }
@@ -648,7 +920,7 @@ impl Parser {
 
     fn parse_lambda(&mut self) -> Result<Expr, String> {
         self.expect_kw(Kw::Lambda, "lambda")?;
-        let params = self.parse_params(&Tok::Colon)?;
+        let params = self.parse_params(&Tok::Colon, false)?;
         self.expect(&Tok::Colon, ":")?;
         let body = self.parse_expr()?;
         Ok(Expr::Lambda(params, Box::new(body)))
@@ -814,6 +1086,8 @@ impl Parser {
                 BinOp::FloorDiv
             } else if self.eat(&Tok::Percent) {
                 BinOp::Mod
+            } else if self.eat(&Tok::At) {
+                BinOp::MatMul
             } else {
                 break;
             };
@@ -976,6 +1250,10 @@ impl Parser {
             Tok::Kw(Kw::Rien) => {
                 self.pos += 1;
                 Ok(Expr::None)
+            }
+            Tok::Ellipsis => {
+                self.pos += 1;
+                Ok(Expr::Ellipsis)
             }
             Tok::LParen => {
                 self.pos += 1;
@@ -1215,6 +1493,17 @@ pub fn parse_fstring(raw: &str, line: u32) -> Result<Vec<FPart>, String> {
         parts.push(FPart::Lit(unescape(&lit)));
     }
     Ok(parts)
+}
+
+#[derive(Clone, Debug)]
+enum Pat {
+    Wild,
+    Capture(String),
+    Lit(Expr),
+    Tuple(Vec<Pat>),
+    List(Vec<Pat>),
+    Or(Vec<Pat>),
+    As(Box<Pat>, String),
 }
 
 pub fn parse_expression_source(source: &str) -> Result<Expr, String> {
