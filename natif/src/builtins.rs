@@ -65,7 +65,7 @@ impl Interpreter {
         if let Some(res) = crate::stdlib::module_attr(self, module, name) {
             return res;
         }
-        let b = |s: &str| Ok(Value::Builtin(Rc::from(s)));
+        let b = |s: &str| Ok(Value::Builtin(Rc::new(s.to_string())));
         match module {
             "math" => match name {
                 "pi" | "PI" => Ok(Value::Float(std::f64::consts::PI)),
@@ -519,7 +519,7 @@ impl Interpreter {
             })),
             "type" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "type attend un argument") };
-                Ok(Value::TypeName(Rc::from(v.type_name())))
+                Ok(Value::TypeName(Rc::new(v.type_name().to_string())))
             }
             "enumerer" | "enumerate" => {
                 let Some(seq) = args.get(0) else { return self.err("ErreurType", "enumerer attend un argument") };
@@ -1037,7 +1037,7 @@ impl Interpreter {
         Ok(out)
     }
 
-    fn str_method(&mut self, s: &Rc<str>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
+    fn str_method(&mut self, s: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
         let text = s.to_string();
         match name {
             "format" | "formater" => Ok(Value::str(self.format_template(&text, args, kwargs)?)),
@@ -1311,10 +1311,11 @@ impl Interpreter {
             }
             "retirer" | "remove" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "retirer attend un argument") };
-                let items = l.borrow().to_vec();
+                let len = l.borrow().len();
                 let mut found = None;
-                for (i, it) in items.iter().enumerate() {
-                    if self.values_equal(it, v)? {
+                for i in 0..len {
+                    let it = l.borrow().get(i);
+                    if self.values_equal(&it, v)? {
                         found = Some(i);
                         break;
                     }
@@ -1346,11 +1347,15 @@ impl Interpreter {
                 l.borrow_mut().clear();
                 Ok(Value::None)
             }
-            "copier" | "copy" => Ok(list_val(l.borrow().to_vec())),
+            "copier" | "copy" => Ok(list_from_data(l.borrow().clone_data())),
             "trier" | "sort" => {
-                let items = l.borrow().to_vec();
                 let key = kw(kwargs, &["key", "cle", "clé"]);
                 let reverse = kw(kwargs, &["reverse", "inverse"]).map(|v| self.truthy(&v)).unwrap_or(false);
+                let has_key = matches!(&key, Some(f) if !matches!(f, Value::None));
+                if !has_key && l.borrow_mut().sort_in_place(reverse) {
+                    return Ok(Value::None);
+                }
+                let items = l.borrow().to_vec();
                 let sorted = self.sort_values(items, key, reverse)?;
                 l.borrow_mut().replace(sorted);
                 Ok(Value::None)
@@ -1361,10 +1366,11 @@ impl Interpreter {
             }
             "compter" | "count" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "compter attend un argument") };
-                let items = l.borrow().to_vec();
+                let len = l.borrow().len();
                 let mut n = 0i64;
-                for it in items.iter() {
-                    if self.values_equal(it, v)? {
+                for i in 0..len {
+                    let it = l.borrow().get(i);
+                    if self.values_equal(&it, v)? {
                         n += 1;
                     }
                 }
@@ -1372,9 +1378,10 @@ impl Interpreter {
             }
             "indice" | "index" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "indice attend un argument") };
-                let items = l.borrow().to_vec();
-                for (i, it) in items.iter().enumerate() {
-                    if self.values_equal(it, v)? {
+                let len = l.borrow().len();
+                for i in 0..len {
+                    let it = l.borrow().get(i);
+                    if self.values_equal(&it, v)? {
                         return Ok(Value::Int(i as i64));
                     }
                 }
