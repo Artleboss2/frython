@@ -55,6 +55,7 @@ pub fn module_attr(interp: &mut Interpreter, module: &str, name: &str) -> Option
             "joindre" | "join" => b("fs::joindre"),
             "dossier_parent" | "parent" | "dirname" => b("fs::dossier_parent"),
             "dossier_temporaire" | "tempdir" | "tmp" => b("fs::dossier_temporaire"),
+            "dossier_personnel" | "dossier_utilisateur" | "home" | "home_dir" => b("fs::dossier_personnel"),
             _ => Err(interp.make_exc("ErreurAttribut", format!("le module « fichiers » n'a pas d'attribut « {} »", name))),
         }),
         "image" => Some(match name {
@@ -301,6 +302,12 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
             Ok(Value::str(Path::new(&p).parent().map(|x| x.to_string_lossy().to_string()).unwrap_or_default()))
         }
         ("fs", "dossier_temporaire") => Ok(Value::str(std::env::temp_dir().to_string_lossy().to_string())),
+        ("fs", "dossier_personnel") => {
+            let home = std::env::var("USERPROFILE")
+                .or_else(|_| std::env::var("HOME"))
+                .unwrap_or_else(|_| ".".to_string());
+            Ok(Value::str(home))
+        }
 
         // ------------------------- image -------------------------
         ("image", "charger") => {
