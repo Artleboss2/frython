@@ -92,7 +92,7 @@ Modules :
   regex / re (compiler, chercher, correspond, trouver_tous, remplacer, diviser)
   empreintes / hashlib (sha256, sha256_fichier)
   fichiers / os (parcourir, lister, existe, taille, nom, extension, lire_texte,
-    ecrire_texte, creer_dossier, effacer, joindre, dossier_temporaire)
+    ecrire_texte, creer_dossier, effacer, joindre, dossier_temporaire, dossier_personnel)
   image (charger, enregistrer, largeur, hauteur, niveaux_gris, flou, contours)
   parallelisme / threading (nb_coeurs, empreintes_fichiers, analyser_journal,
     traiter_images)
@@ -129,8 +129,14 @@ fn ajouter_paquet(chemin: &str) -> Result<String, String> {
     std::fs::create_dir_all(&dest_root).map_err(|e| format!("impossible de créer « {} » : {}", dest_root.display(), e))?;
     if src.is_dir() {
         let nom = src.file_name().and_then(|n| n.to_str()).ok_or("nom de dossier invalide")?.to_string();
-        if !src.join("__init__.fy").is_file() {
-            return Err(format!("le dossier « {} » doit contenir un fichier __init__.fy", src.display()));
+        let a_init = src.join("__init__.fy").is_file();
+        let a_principal = src.join(format!("{}.fy", nom)).is_file();
+        if !a_init && !a_principal {
+            return Err(format!(
+                "le dossier « {} » doit contenir un fichier __init__.fy ou {}.fy",
+                src.display(),
+                nom
+            ));
         }
         let dest = dest_root.join(&nom);
         if dest.exists() {
@@ -171,11 +177,15 @@ fn lister_paquets() {
         for ent in rd.flatten() {
             let p = ent.path();
             if p.is_dir() {
-                if p.join("__init__.fy").is_file() {
-                    if let Some(n) = p.file_name() {
-                        println!("  - {} (paquet)", n.to_string_lossy());
-                        trouves += 1;
-                    }
+                let nom_dossier = p
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                if p.join("__init__.fy").is_file()
+                    || p.join(format!("{}.fy", nom_dossier)).is_file()
+                {
+                    println!("  - {} (paquet)", nom_dossier);
+                    trouves += 1;
                 }
             } else if p.extension().and_then(|e| e.to_str()) == Some("fy") {
                 if let Some(n) = p.file_stem() {
@@ -601,7 +611,7 @@ fn main() {
         },
         "--ajouter-paquet" | "--installer-paquet" => {
             if args.len() < 2 {
-                eprintln!("Erreur : « --ajouter-paquet » attend un chemin (.fy ou dossier avec __init__.fy)");
+                eprintln!("Erreur : « --ajouter-paquet » attend un chemin (.fy ou dossier avec __init__.fy ou NOM.fy)");
                 std::process::exit(2);
             }
             match ajouter_paquet(&args[1]) {
