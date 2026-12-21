@@ -1010,6 +1010,7 @@ impl Interpreter {
         Some(match &*b {
             ListData::Values(v) => v[ii as usize].clone(),
             ListData::Bools(bv) => Value::Bool(bv.get(ii as usize)),
+            ListData::Ints(v) => Value::Int(v[ii as usize]),
         })
     }
 
@@ -1022,11 +1023,20 @@ impl Interpreter {
             return false;
         }
         let idx = ii as usize;
-        if let ListData::Bools(bv) = &mut *b {
-            if let Value::Bool(x) = val {
-                bv.set(idx, *x);
-                return true;
+        match &mut *b {
+            ListData::Bools(bv) => {
+                if let Value::Bool(x) = val {
+                    bv.set(idx, *x);
+                    return true;
+                }
             }
+            ListData::Ints(iv) => {
+                if let Value::Int(n) = val {
+                    iv[idx] = *n;
+                    return true;
+                }
+            }
+            ListData::Values(_) => {}
         }
         b.set(idx, val.clone());
         true
@@ -1777,15 +1787,26 @@ impl Interpreter {
                                 let slen = sb.len() as i64;
                                 let sj = if j < 0 { j + slen } else { j };
                                 if jj >= 0 && jj < len && sj >= 0 && sj < slen {
-                                    if let (ListData::Values(dv), ListData::Values(sv)) = (&mut *db, &*sb) {
-                                        if let (Value::Int(cur), Value::Int(bv)) = (&dv[jj as usize], &sv[sj as usize]) {
-                                            if let Some(prod) = aik.checked_mul(*bv) {
-                                                if let Some(res) = cur.checked_add(prod) {
-                                                    dv[jj as usize] = Value::Int(res);
+                                    match (&mut *db, &*sb) {
+                                        (ListData::Ints(dv), ListData::Ints(sv)) => {
+                                            if let Some(prod) = aik.checked_mul(sv[sj as usize]) {
+                                                if let Some(res) = dv[jj as usize].checked_add(prod) {
+                                                    dv[jj as usize] = res;
                                                     done = true;
                                                 }
                                             }
                                         }
+                                        (ListData::Values(dv), ListData::Values(sv)) => {
+                                            if let (Value::Int(cur), Value::Int(bv)) = (&dv[jj as usize], &sv[sj as usize]) {
+                                                if let Some(prod) = aik.checked_mul(*bv) {
+                                                    if let Some(res) = cur.checked_add(prod) {
+                                                        dv[jj as usize] = Value::Int(res);
+                                                        done = true;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        _ => {}
                                     }
                                 }
                             }
