@@ -40,6 +40,7 @@ def build_sitemap():
     ]
     urls += [(a["path"], "0.7") for a in ARTICLES]
     urls += [(p["path"], "0.4") for p in LEGAL_PAGES]
+    urls += [("legal/pdf/", "0.5")]
     urls += [("llms.txt", "0.6"), ("llms-full.txt", "0.6"), ("documentation.md", "0.6"), ("feed.xml", "0.5"), ("NOTICE.txt", "0.2")]
     items = []
     for path, prio in urls:
@@ -221,8 +222,6 @@ def main():
     pages_eco.build_packages()
     pages_eco.build_community()
     pages_eco.build_blog()
-    pages_legal.build_legal()
-    pages_legal.build_404_and_redirects()
     try:
         from generer_pdf_legaux import build_pdfs
         pdfs = build_pdfs()
@@ -230,6 +229,8 @@ def main():
         print("PDF légaux non régénérés (reportlab/pypdf manquant) :", exc)
     else:
         print("PDF légaux générés :", len(pdfs))
+    pages_legal.build_legal()
+    pages_legal.build_404_and_redirects()
     build_search_index()
     build_sitemap()
     build_robots()
