@@ -735,7 +735,7 @@ def build_blog():
     <div class="section-head">
       <div class="eyebrow">Changelog</div>
       <h2>Notes de version &amp; migration</h2>
-      <p>Chronologie des versions publiées. Pour migrer depuis la 2.3.x, remplacez le binaire ou relancez l'installateur : la 2.4.0 simplifie l'installation des paquets avec <code>frython --install NOM</code> (nom sans <code>.fy</code>), ajoute 10 paquets 100 % Frython au dépôt <code>fryfri</code> et publie <code>fryfri.exe</code>, sans rupture de syntaxe.</p>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 2.4.x, remplacez le binaire ou relancez l'installateur : la 3.4.0 optimise la mémoire (listes d'entiers et de booléens compactes, valeurs de 16 octets, tri en place) sans rupture de syntaxe.</p>
     </div>
     <div class="timeline reveal">{timeline}</div>
   </section>
@@ -761,7 +761,7 @@ def build_blog():
     write("blog/index.html", page)
 
     add("blog", "Blog", "Blog, annonces & changelog Frython", "Article à la une, grille filtrable par catégorie, flux RSS, newsletter à venir et chronologie des versions.", "blog/", body="blog annonces changelog releases ingénierie tutoriel sécurité communauté flux rss newsletter", tags="blog changelog")
-    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.4.0", "Notes de version de Frython 2.4.0 (frython --install NOM sans .fy, 10 nouveaux paquets, fryfri.exe), 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.4.0 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes frython --install fryfri", tags="changelog versions")
+    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 3.4.0", "Notes de version de Frython 3.4.0 (optimisations mémoire : listes compactes, valeurs 16 octets, tri en place) et 2.4.0, 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 3.4.0 2.4.0 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes mémoire listes compactes", tags="changelog versions")
     add("blog", "Blog · RSS", "Flux RSS et lettre mensuelle", "S'abonner au flux RSS 2.0 du blog Frython ; la newsletter n'est pas encore ouverte.", "blog/#newsletter", body="rss flux newsletter lettre mensuelle double opt-in", tags="rss newsletter")
 
     for a in ARTICLES:
