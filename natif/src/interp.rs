@@ -61,6 +61,22 @@ pub const BUILTINS: &[&str] = &[
     "exécuter", "format", "formater",
 ];
 
+/// Noms français et alias anglais des fonctions intégrées ajoutées.
+pub const BUILTINS_EXT: &[&str] = &[
+    "hexadecimal", "hex", "binaire", "bin", "octal", "oct", "appelable", "callable",
+    "repertoire", "dir", "variables_globales", "globals", "variables_locales", "locals",
+    "a_attribut", "hasattr", "obtenir_attribut", "getattr", "definir_attribut", "setattr",
+    "supprimer_attribut", "delattr", "identifiant", "id", "hacher", "hash",
+    "sous_classe", "est_sous_classe", "issubclass", "est_instance", "instance_de",
+    "octets", "bytes", "tableau_octets", "bytearray", "tableau", "complexe", "complex",
+    "vue_memoire", "memoryview", "objet", "object", "propriete", "property",
+    "methode_statique", "staticmethod", "statique", "methode_classe", "classmethod", "classique",
+    "fige", "ensemble_fige", "frozenset", "tranche", "slice", "point_arret", "breakpoint",
+    "en_ascii", "ascii", "compiler", "compile", "iterer_async", "aiter", "prochain_async",
+    "anext", "suivant_async", "prochain", "representation", "division_modulo",
+    "evaluer", "executer", "variables",
+];
+
 pub const ERROR_NAMES: &[&str] = &[
     "Erreur", "Exception", "ErreurValeur", "ValueError", "ErreurType", "TypeError", "ErreurNom",
     "NameError", "ErreurIndex", "IndexError", "ErreurCle", "KeyError", "ErreurDivisionZero",
@@ -78,14 +94,14 @@ impl Interpreter {
         let builtin_env = Env::new(None);
         {
             let mut b = builtin_env.borrow_mut();
-            for name in BUILTINS.iter().chain(ERROR_NAMES.iter()) {
+            for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
                 b.vars.insert(Rc::from(*name), Value::Builtin(Rc::from(*name)));
             }
         }
         let globals = Env::new(None);
         {
             let mut g = globals.borrow_mut();
-            for name in BUILTINS.iter().chain(ERROR_NAMES.iter()) {
+            for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
                 g.vars.insert(Rc::from(*name), Value::Builtin(Rc::from(*name)));
             }
         }
@@ -631,7 +647,7 @@ impl Interpreter {
                 let mut methods: FxMap<Rc<str>, Value> = FxMap::default();
                 let mut attrs: FxMap<Rc<str>, Value> = FxMap::default();
                 for (k, v) in snapshot {
-                    if matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method(_)) {
+                    if matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Bound(_) | Value::Method(_) | Value::Property(_) | Value::StaticMethod(_) | Value::ClassMethod(_)) {
                         methods.insert(k, v);
                     } else if let Value::Str(_) = &v {
                         // chaîne de documentation : ignorée
@@ -1110,6 +1126,12 @@ impl Interpreter {
             Expr::Str(s) => Ok(Value::str(s.clone())),
             Expr::Bool(b) => Ok(Value::Bool(*b)),
             Expr::None => Ok(Value::None),
+            Expr::Ellipsis => Ok(Value::Ellipsis),
+            Expr::Walrus(name, expr) => {
+                let valeur = self.eval(expr, env)?;
+                Env::assign(env, name, valeur.clone());
+                Ok(valeur)
+            }
             Expr::Name(n) => env
                 .get(n)
                 .ok_or_else(|| self.make_exc("ErreurNom", format!("le nom « {} » n'est pas défini", n))),
@@ -1803,6 +1825,12 @@ impl Interpreter {
             }
             Value::Range(r) => Ok(Rc::new(RefCell::new(IterState::Range { cur: r.start, stop: r.stop, step: r.step }))),
             Value::Generator(g) => Ok(Rc::new(RefCell::new(IterState::Generator { generator: g.clone() }))),
+            Value::Bytes(b) => Ok(Rc::new(RefCell::new(IterState::Bytes { bytes: b.as_ref().clone(), idx: 0 }))),
+            Value::ByteArray(b) => Ok(Rc::new(RefCell::new(IterState::Bytes { bytes: b.borrow().clone(), idx: 0 }))),
+            Value::MemoryView(mv) => {
+                let vals = self.memoryview_to_ints(mv)?;
+                Ok(Rc::new(RefCell::new(IterState::Bytes { bytes: vals, idx: 0 })))
+            }
             Value::File(f) => {
                 if f.borrow().closed {
                     return self.err("ErreurValeur", "itération sur un fichier fermé");
@@ -1881,6 +1909,15 @@ impl Interpreter {
                     let c = chars[*idx];
                     *idx += 1;
                     Ok(Some(Value::str(c.to_string())))
+                } else {
+                    Ok(None)
+                }
+            }
+            IterState::Bytes { bytes, idx } => {
+                if *idx < bytes.len() {
+                    let v = bytes[*idx] as i64;
+                    *idx += 1;
+                    Ok(Some(Value::Int(v)))
                 } else {
                     Ok(None)
                 }
@@ -2053,10 +2090,22 @@ impl Interpreter {
                     return Ok(v.clone());
                 }
                 if let Some(m) = inst.class.find_method(name) {
-                    return Ok(match m {
-                        Value::Func(f) => Value::Bound(Rc::new(BoundFn { recv: obj.clone(), func: f })),
-                        other => other,
-                    });
+                    return match m {
+                        Value::Func(f) => Ok(Value::Bound(Rc::new(BoundFn { recv: obj.clone(), func: f }))),
+                        Value::Property(p) => match &p.fget {
+                            Some(g) => {
+                                let g = g.clone();
+                                self.call_value(&g, vec![obj.clone()], Vec::new())
+                            }
+                            None => self.err("ErreurAttribut", format!("la propriété « {} » n'a pas d'accesseur", name)),
+                        },
+                        Value::StaticMethod(inner) => Ok((*inner).clone()),
+                        Value::ClassMethod(inner) => match inner.as_ref() {
+                            Value::Func(f) => Ok(Value::Bound(Rc::new(BoundFn { recv: Value::Class(inst.class.clone()), func: f.clone() }))),
+                            other => Ok(other.clone()),
+                        },
+                        other => Ok(other),
+                    };
                 }
                 if let Some(a) = inst.class.find_attr(name) {
                     return Ok(a);
@@ -2064,11 +2113,22 @@ impl Interpreter {
                 self.err("ErreurAttribut", format!("l'objet de type « {} » n'a pas d'attribut « {} »", inst.class.name, name))
             }
             Value::Class(cls) => {
+                if name == "__name__" {
+                    return Ok(Value::Str(cls.name.clone()));
+                }
+                if let Some(m) = cls.find_method(name) {
+                    return match m {
+                        Value::Property(p) => Ok(Value::Property(p)),
+                        Value::StaticMethod(inner) => Ok((*inner).clone()),
+                        Value::ClassMethod(inner) => match inner.as_ref() {
+                            Value::Func(f) => Ok(Value::Bound(Rc::new(BoundFn { recv: Value::Class(cls.clone()), func: f.clone() }))),
+                            other => Ok(other.clone()),
+                        },
+                        other => Ok(other),
+                    };
+                }
                 if let Some(a) = cls.find_attr(name) {
                     return Ok(a);
-                }
-                if let Some(Value::Func(f)) = cls.find_method(name) {
-                    return Ok(Value::Func(f));
                 }
                 self.err("ErreurAttribut", format!("la classe « {} » n'a pas d'attribut « {} »", cls.name, name))
             }
@@ -2109,16 +2169,22 @@ impl Interpreter {
             },
             Value::TypeName(n) => match name {
                 "__name__" => Ok(Value::Str(n.clone())),
-                _ => self.err("ErreurAttribut", format!("un type n'a pas d'attribut « {} »", name)),
+                _ => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
             },
             Value::Regex(r) => match name {
                 "motif" | "pattern" | "source" => Ok(Value::str(r.source().to_string())),
                 "groupes" | "groups" => Ok(Value::Int(r.group_count() as i64)),
                 _ => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
             },
-            Value::Generator(_) => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
-            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_) => {
-                Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
+            Value::Generator(_) | Value::Builtin(_) => Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) }))),
+            Value::Str(_) | Value::List(_) | Value::Dict(_) | Value::Set(_) | Value::Tuple(_) | Value::Range(..) | Value::File(_) | Value::Image(_)
+            | Value::Int(_) | Value::Float(_) | Value::Bool(_) | Value::Slice(_) | Value::Bytes(_) | Value::ByteArray(_)
+            | Value::Complex(_) | Value::MemoryView(_) | Value::Property(_) => {
+                if matches!(obj, Value::File(_) | Value::Image(_)) || self.known_methods_for(obj).contains(&name) {
+                    Ok(Value::Method(Rc::new(MethodFn { recv: obj.clone(), name: Rc::from(name) })))
+                } else {
+                    self.err("ErreurAttribut", format!("l'objet de type « {} » n'a pas d'attribut « {} »", obj.type_name(), name))
+                }
             }
             _ => self.err(
                 "ErreurAttribut",
@@ -2130,6 +2196,15 @@ impl Interpreter {
     pub fn set_attr(&mut self, obj: &Value, name: &str, val: Value) -> Result<(), Value> {
         match obj {
             Value::Instance(inst) => {
+                if let Some(Value::Property(p)) = inst.class.find_method(name) {
+                    if let Some(setter) = &p.fset {
+                        let setter = setter.clone();
+                        let recv = obj.clone();
+                        self.call_value(&setter, vec![recv, val], Vec::new())?;
+                        return Ok(());
+                    }
+                    return self.err("ErreurAttribut", format!("la propriété « {} » n'a pas de modificateur", name));
+                }
                 inst.fields.borrow_mut().insert(Rc::from(name), val);
                 Ok(())
             }
@@ -2237,6 +2312,16 @@ impl Interpreter {
                     let ids = self.slice_indices(all.len(), sl.start, sl.stop, step)?;
                     Ok(list_val(ids.into_iter().map(|i| all[i].clone()).collect()))
                 }
+                Value::Bytes(b) => {
+                    let ids = self.slice_indices(b.len(), sl.start, sl.stop, step)?;
+                    Ok(Value::Bytes(Rc::new(ids.into_iter().map(|i| b[i]).collect())))
+                }
+                Value::ByteArray(b) => {
+                    let raw = b.borrow().clone();
+                    let ids = self.slice_indices(raw.len(), sl.start, sl.stop, step)?;
+                    Ok(Value::ByteArray(Rc::new(RefCell::new(ids.into_iter().map(|i| raw[i]).collect()))))
+                }
+                Value::MemoryView(mv) => self.memoryview_slice(mv, sl.start, sl.stop, step),
                 _ => self.err("ErreurType", format!("l'objet de type « {} » n'accepte pas de tranche", obj.type_name())),
             }
         } else {
@@ -2273,6 +2358,16 @@ impl Interpreter {
                     let i = self.as_index(idx, len)?;
                     Ok(Value::Int(r.start + i as i64 * r.step))
                 }
+                Value::Bytes(b) => {
+                    let i = self.as_index(idx, b.len())?;
+                    Ok(Value::Int(b[i] as i64))
+                }
+                Value::ByteArray(b) => {
+                    let raw = b.borrow();
+                    let i = self.as_index(idx, raw.len())?;
+                    Ok(Value::Int(raw[i] as i64))
+                }
+                Value::MemoryView(mv) => self.memoryview_get_index(mv, idx),
                 _ => self.err("ErreurType", format!("l'objet de type « {} » n'est pas indexable", obj.type_name())),
             }
         }
@@ -2292,6 +2387,21 @@ impl Interpreter {
                 }
                 Ok(())
             }
+            Value::ByteArray(b) => {
+                let len = b.borrow().len();
+                let i = self.as_index(idx, len)?;
+                let v = self.as_int_val(&val, "tableau_octets")?;
+                if !(0..=255).contains(&v) {
+                    return self.err("ErreurValeur", "un octet doit être compris entre 0 et 255");
+                }
+                b.borrow_mut()[i] = v as u8;
+                Ok(())
+            }
+            Value::MemoryView(mv) => {
+                let i = self.as_index(idx, mv.borrow().len)?;
+                let v = self.as_int_val(&val, "vue_memoire")?;
+                self.memoryview_set_int(mv, i, v)
+            }
             _ => self.err("ErreurType", format!("impossible de modifier un élément de type « {} »", obj.type_name())),
         }
     }
@@ -2302,6 +2412,12 @@ impl Interpreter {
                 let len = l.borrow().len();
                 let i = self.as_index(idx, len)?;
                 l.borrow_mut().remove(i);
+                Ok(())
+            }
+            Value::ByteArray(b) => {
+                let len = b.borrow().len();
+                let i = self.as_index(idx, len)?;
+                b.borrow_mut().remove(i);
                 Ok(())
             }
             Value::Dict(d) => {
@@ -2326,6 +2442,7 @@ impl Interpreter {
     pub fn truthy(&self, v: &Value) -> bool {
         match v {
             Value::None => false,
+            Value::Ellipsis => true,
             Value::Bool(b) => *b,
             Value::Int(n) => *n != 0,
             Value::Float(f) => *f != 0.0,
@@ -2335,6 +2452,9 @@ impl Interpreter {
             Value::Dict(d) => d.borrow().len() != 0,
             Value::Set(d) => d.borrow().len() != 0,
             Value::Range(r) => range_len(r.start, r.stop, r.step) != 0,
+            Value::Bytes(b) => !b.is_empty(),
+            Value::ByteArray(b) => !b.borrow().is_empty(),
+            Value::MemoryView(mv) => mv.borrow().len != 0 && !mv.borrow().released,
             _ => true,
         }
     }
@@ -2494,7 +2614,80 @@ impl Interpreter {
                     _ => x.wrapping_shr(y as u32),
                 }))
             }
+            BinOp::MatMul => self.matmul_values(&a, &b),
         }
+    }
+
+    fn matmul_values(&mut self, a: &Value, b: &Value) -> Result<Value, Value> {
+        fn elements(v: &Value) -> Option<Vec<Value>> {
+            match v {
+                Value::List(l) => Some(l.borrow().to_vec()),
+                Value::Tuple(t) => Some(t.as_ref().clone()),
+                _ => None,
+            }
+        }
+        fn nombre(v: &Value) -> Option<f64> {
+            match v {
+                Value::Int(n) => Some(*n as f64),
+                Value::Float(f) => Some(*f),
+                Value::Bool(b) => Some(*b as i64 as f64),
+                _ => None,
+            }
+        }
+        fn tous_entiers(v: &Value) -> bool {
+            match v {
+                Value::List(l) => l.borrow().to_vec().iter().all(tous_entiers),
+                Value::Tuple(t) => t.iter().all(tous_entiers),
+                Value::Int(_) | Value::Bool(_) => true,
+                _ => false,
+            }
+        }
+        let Some(va) = elements(a) else { return self.type_err_bin("@", a, b) };
+        let Some(vb) = elements(b) else { return self.type_err_bin("@", a, b) };
+        let scalaire = va.iter().all(|x| nombre(x).is_some()) && vb.iter().all(|x| nombre(x).is_some());
+        if scalaire {
+            if va.len() != vb.len() {
+                return self.err("ErreurValeur", "produit matriciel : dimensions incompatibles");
+            }
+            let mut acc = 0.0;
+            for (x, y) in va.iter().zip(vb.iter()) {
+                acc += nombre(x).unwrap() * nombre(y).unwrap();
+            }
+            if tous_entiers(a) && tous_entiers(b) {
+                return Ok(Value::Int(acc as i64));
+            }
+            return Ok(Value::Float(acc));
+        }
+        let Some(lignes_b) = vb.iter().map(elements).collect::<Option<Vec<Vec<Value>>>>() else {
+            return self.type_err_bin("@", a, b);
+        };
+        let Some(lignes_a) = va.iter().map(elements).collect::<Option<Vec<Vec<Value>>>>() else {
+            return self.type_err_bin("@", a, b);
+        };
+        if lignes_a.is_empty() || lignes_b.is_empty() {
+            return Ok(list_val(Vec::new()));
+        }
+        let k = lignes_b.len();
+        let cols = lignes_b[0].len();
+        if lignes_b.iter().any(|r| r.len() != cols) || lignes_a.iter().any(|r| r.len() != k) {
+            return self.err("ErreurValeur", "produit matriciel : dimensions incompatibles");
+        }
+        let entiers = tous_entiers(a) && tous_entiers(b);
+        let mut resultat = Vec::with_capacity(lignes_a.len());
+        for ra in &lignes_a {
+            let mut ligne = Vec::with_capacity(cols);
+            for j in 0..cols {
+                let mut acc = 0.0;
+                for i in 0..k {
+                    let Some(x) = nombre(&ra[i]) else { return self.type_err_bin("@", a, b) };
+                    let Some(y) = nombre(&lignes_b[i][j]) else { return self.type_err_bin("@", a, b) };
+                    acc += x * y;
+                }
+                ligne.push(if entiers { Value::Int(acc as i64) } else { Value::Float(acc) });
+            }
+            resultat.push(list_val(ligne));
+        }
+        Ok(list_val(resultat))
     }
 
     fn num_binop(&self, op: BinOp, x: Num, y: Num) -> Result<Value, Value> {
@@ -2668,6 +2861,14 @@ impl Interpreter {
     pub fn values_equal(&mut self, a: &Value, b: &Value) -> Result<bool, Value> {
         match (a, b) {
             (Value::None, Value::None) => Ok(true),
+            (Value::Ellipsis, Value::Ellipsis) => Ok(true),
+            (Value::Bytes(x), Value::Bytes(y)) => Ok(x == y),
+            (Value::ByteArray(x), Value::ByteArray(y)) => Ok(*x.borrow() == *y.borrow()),
+            (Value::Bytes(x), Value::ByteArray(y)) | (Value::ByteArray(y), Value::Bytes(x)) => Ok(*x.as_ref() == *y.borrow()),
+            (Value::Complex(x), Value::Complex(y)) => Ok(x.re == y.re && x.im == y.im),
+            (Value::Complex(x), Value::Int(y)) | (Value::Int(y), Value::Complex(x)) => Ok(x.im == 0.0 && x.re == *y as f64),
+            (Value::Complex(x), Value::Float(y)) | (Value::Float(y), Value::Complex(x)) => Ok(x.im == 0.0 && x.re == *y),
+            (Value::Complex(x), Value::Bool(y)) | (Value::Bool(y), Value::Complex(x)) => Ok(x.im == 0.0 && x.re == (*y as i64) as f64),
             (Value::Bool(x), Value::Bool(y)) => Ok(x == y),
             (Value::Int(x), Value::Int(y)) => Ok(x == y),
             (Value::Float(x), Value::Float(y)) => Ok(x == y),
@@ -2831,6 +3032,29 @@ impl Interpreter {
                     Ok(n <= a && n > b && (a - n) % (-s) == 0)
                 }
             }
+            Value::Bytes(b) => match item {
+                Value::Int(n) => Ok((0..=255).contains(n) && b.contains(&(*n as u8))),
+                Value::Bool(x) => Ok(b.contains(&(*x as u8))),
+                Value::Bytes(sub) => Ok(b.windows(sub.len()).any(|w| w == sub.as_slice()) || sub.is_empty()),
+                Value::ByteArray(sub) => {
+                    let sub = sub.borrow();
+                    Ok(b.windows(sub.len()).any(|w| w == sub.as_slice()) || sub.is_empty())
+                }
+                _ => self.err("ErreurType", "« dans » sur des octets attend un entier ou des octets"),
+            },
+            Value::ByteArray(b) => {
+                let raw = b.borrow().clone();
+                match item {
+                    Value::Int(n) => Ok((0..=255).contains(n) && raw.contains(&(*n as u8))),
+                    Value::Bool(x) => Ok(raw.contains(&(*x as u8))),
+                    Value::Bytes(sub) => Ok(raw.windows(sub.len()).any(|w| w == sub.as_slice()) || sub.is_empty()),
+                    Value::ByteArray(sub) => {
+                        let sub = sub.borrow();
+                        Ok(raw.windows(sub.len()).any(|w| w == sub.as_slice()) || sub.is_empty())
+                    }
+                    _ => self.err("ErreurType", "« dans » sur un tableau d'octets attend un entier ou des octets"),
+                }
+            }
             _ => self.err("ErreurType", format!("l'objet de type « {} » n'accepte pas « dans »", container.type_name())),
         }
     }
@@ -2859,6 +3083,21 @@ impl Interpreter {
     pub fn to_display(&mut self, v: &Value, repr: bool) -> Result<String, Value> {
         Ok(match v {
             Value::None => "Rien".to_string(),
+            Value::Ellipsis => "Ellipsis".to_string(),
+            Value::Bytes(b) => crate::ext_bytes::format_bytes_repr(b),
+            Value::ByteArray(b) => format!("bytearray({})", crate::ext_bytes::format_bytes_repr(&b.borrow())), 
+            Value::Complex(c) => crate::extensions::fmt_complex(c.re, c.im),
+            Value::MemoryView(mv) => {
+                let m = mv.borrow();
+                if m.released {
+                    "<vue_memoire libérée>".to_string()
+                } else {
+                    format!("<vue_memoire {} octets>", m.len)
+                }
+            }
+            Value::Property(_) => "<propriete>".to_string(),
+            Value::StaticMethod(_) => "<methode_statique>".to_string(),
+            Value::ClassMethod(_) => "<methode_classe>".to_string(),
             Value::Bool(b) => if *b { "Vrai" } else { "Faux" }.to_string(),
             Value::Int(n) => n.to_string(),
             Value::Float(f) => fmt_float(*f),
@@ -2899,15 +3138,20 @@ impl Interpreter {
                 format!("{{{}}}", parts.join(", "))
             }
             Value::Set(d) => {
+                let frozen = d.borrow().frozen;
                 let entries = d.borrow().entries.clone();
                 if entries.is_empty() {
-                    "ensemble()".to_string()
+                    if frozen { "ensemble_fige()".to_string() } else { "ensemble()".to_string() }
                 } else {
                     let mut parts = Vec::with_capacity(entries.len());
                     for (k, _) in &entries {
                         parts.push(self.to_display(k, true)?);
                     }
-                    format!("{{{}}}", parts.join(", "))
+                    if frozen {
+                        format!("ensemble_fige({{{}}})", parts.join(", "))
+                    } else {
+                        format!("{{{}}}", parts.join(", "))
+                    }
                 }
             }
             Value::Range(r) => format!("intervalle({}, {}, {})", r.start, r.stop, r.step),
