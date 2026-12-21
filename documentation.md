@@ -53,7 +53,7 @@ pour i dans intervalle(5):
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
 - ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 2.3 bat CPython 3.14.3 sur les huit benchmarks comparés : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
-- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, paquet d'exemple `statistiques` livré dans `bibliotheque/`.
+- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …) et 49 exemples dans `examples/`.
 - 📦 **Autonome** : un seul fichier `frython.exe` (environ 1 Mo), installateur Windows, aucune dépendance.
 - 🤖 **Amical avec les IA** : `llms.txt` et `llms-full.txt` permettent aux modèles de langage d'apprendre et de générer du code Frython correct.
 - 🎓 **Lisible** : la syntaxe par indentation et les mots-clés français en font un excellent langage d'apprentissage.
@@ -66,7 +66,7 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.3.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et paquet d'exemple `statistiques`. **Python n'est pas nécessaire.**
+- `Frython-Setup-2.3.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des deux fichiers.
 
@@ -113,7 +113,10 @@ frython --aide                   # aide
 frython --ajouter-paquet D       # installer un paquet (.fy ou dossier avec __init__.fy)
 frython --paquets                # lister paquets installés et chemins de recherche
 frython --retirer-paquet N       # désinstaller un paquet
+frython --update                 # mettre à jour frython.exe (Windows, SHA-256 vérifié)
 ```
+
+Sous Windows, `frython --update` interroge GitHub Releases, compare les versions, télécharge `frython.exe`, vérifie son empreinte SHA-256 avec `SHA256SUMS.txt` et remplace le binaire après un test `--version`. Les paquets de `~/.frython/paquets` sont conservés. Sur les autres systèmes, la commande l'indique clairement et invite à recompiler depuis les sources.
 
 Dans la REPL : `quitter()` ou `sortir()` pour quitter. Les blocs (`déf`, `si`, `pour`…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.
 
@@ -439,14 +442,19 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 - Chaque module possède `__name__`, `__file__` et, pour un paquet, `__paquet__`.
 - **Chemins de recherche** : dossier du script, dossier courant, `bibliotheque/` du dossier courant, `bibliotheque/` et `paquets/` à côté de l'exécutable, `FRYTHONPATH` (séparateur `;` sous Windows, `:` ailleurs), `~/.frython/paquets`.
 - **Installation** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
-- Un paquet d'exemple `statistiques` est livré dans `bibliotheque/statistiques/` (fonctions `moyenne`, `maximum`, `minimum`, `etendue`, `normaliser`).
+- La bibliothèque officielle `bibliotheque/` fournit 13 paquets prêts à l'emploi : `statistiques`, `geometrie`, `probabilites`, `chaines`, `structures`, `algorithmes`, `fractions`, `csv_simple`, `dates`, `validation`, `markdown_simple`, `unites` et `pourcentages`. Chaque paquet est un dossier avec `__init__.fy`, souvent complété par des sous-modules ; voir `bibliotheque/README.md`.
 - Les modules utilisateur s'exécutent en mode arbre (toutes les fonctionnalités du langage) ; les scripts principaux avec imports restent compilés en bytecode pour le code courant.
 - **Modules `.py` et packages namespace** : les modules `.py` compatibles avec la syntaxe Frython (alias français ou anglais) et les dossiers sans `__init__.fy`/`__init__.py` sont chargeables. Les paquets Python externes qui exigent CPython ou des extensions C (pip) ne le sont pas, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
 
 ```python
 importer statistiques
+importer geometrie
+importer dates
 afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
+afficher(geometrie.aire_cercle(3), dates.formater_date(2026, 12, 21))
 ```
+
+Les exemples `*_demo.fy` de `examples/` montrent chaque paquet en situation (liste complète dans `examples/README.md`). Les tests des 13 paquets se lancent avec `frython tests_natif/test_bibliotheque.fy`.
 
 ---
 
@@ -636,6 +644,7 @@ python benchmarks/preparer_donnees.py --force  # régénère tout
 natif/target/release/frython.exe benchmarks/journal.fy
 python benchmarks/journal.py
 natif/target/release/frython.exe tests_natif/test_modules.fy
+natif/target/release/frython.exe tests_natif/test_bibliotheque.fy
 ```
 
 ---
@@ -658,7 +667,7 @@ Modules natifs : `mathematiques`/`math`, `aleatoire`/`random`, `temps`/`time`, `
 Oui : `parallelisme.analyser_journal` analyse des millions de lignes avec regex sur plusieurs threads, `parallelisme.traiter_images` applique des filtres pixel par pixel en parallèle et `parallelisme.empreintes_fichiers` calcule le SHA-256 de dizaines de milliers de fichiers simultanément. Les threads sont natifs (Rust `std::thread::scope`), sans GIL, et il n'y a pas de ramasse-miettes.
 
 **Quelles fonctionnalités ne sont pas prises en charge ?**
-`rendement` (yield), les générateurs paresseux, `eval`/`exec`, `avec` (with), `asynchrone`/`attendre` (async/await), la méthode `formater`/`format`, et l'import de paquets Python externes. Utilisez `ouvrir`/`fermer`, les f-strings, les modules natifs et les paquets `.fy`.
+Les paquets Python externes exigeant CPython ou des extensions C (pip, `functools`), l'API `Thread` générique (remplacée par `parallelisme.*`), les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python. Les générateurs (`rendement`), blocs `avec`, coroutines `asynchrone`/`attendre` (séquentielles), `eval`/`exec`, `.format()`/`.formater()`, modules `.py` compatibles et packages namespace sont pris en charge.
 
 **Les IA peuvent-elles écrire du Frython ?**
 Oui : fournissez `llms.txt` ou `llms-full.txt` à votre assistant. Le code Frython est du Python avec la table de traduction français ci-dessus.
@@ -672,11 +681,13 @@ Windows (installateur et `frython.exe` fournis). Le code Rust compile aussi sous
 
 1. Forkez le dépôt.
 2. Créez une branche : `git checkout -b fonctionnalite/ma-fonctionnalite`.
-3. Lancez les tests : `natif/target/release/frython.exe tests_natif/test_langage.fy`, `natif/target/release/frython.exe tests_natif/test_rapide.fy` et `natif/target/release/frython.exe tests_natif/test_modules.fy`.
+3. Lancez les tests : `natif/target/release/frython.exe tests_natif/test_langage.fy`, `natif/target/release/frython.exe tests_natif/test_rapide.fy`, `natif/target/release/frython.exe tests_natif/test_modules.fy` et `natif/target/release/frython.exe tests_natif/test_bibliotheque.fy`.
 4. Générez les données (`python benchmarks/preparer_donnees.py`) et testez les benchmarks et le paquet Python (`python -m unittest tests/test_frython.py -v`).
 5. Ouvrez une Pull Request.
 
 Pour une question ouverte, une idée ou le partage d'un projet, utilisez les [GitHub Discussions](https://github.com/Artleboss2/frython/discussions). Le programme [GitHub Sponsors](https://github.com/sponsors/Artleboss2) est ouvert pour soutenir le développement.
+
+Contact : `contact@frython.dev` (général et demandes légales) · Support : `support@frython.dev` · Sécurité : `security@frython.dev`. Le site utilise le domaine `frython.dev` pour ces adresses officielles ; il est publié à l'adresse <https://frython.vercel.app/> en attendant le branchement du domaine.
 
 **Licence MIT** — libre d'utilisation, de modification et de distribution. Voir [`LICENSE`](LICENSE).
 
