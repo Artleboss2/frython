@@ -3,12 +3,14 @@
 import json
 from site_core import (
     SITE, VERSION, DATE_FR, REPO, ISSUES, DISCUSSIONS, SPONSORS, SPONSOR_BUTTON, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
+    EMAIL_CONTACT, EMAIL_SUPPORT, EMAIL_SECURITY,
     e, layout, page_hero, toc_nav, write,
 )
 from contenu_blog import ARTICLES, CATEGORIES, CHANGELOG, FEATURED
 from search_index import add, strip_html, excerpt
 
 REPORT_URL = ISSUES + "/new"
+NB_MODULES_NATIFS = 5
 
 # ---------------------------------------------------------------------------
 # Packages
@@ -23,7 +25,7 @@ PACKAGES = [
         "category": "data",
         "license": "MIT",
         "downloads": "Inclus dans Frython",
-        "updated": "20 déc. 2026",
+        "updated": "21 déc. 2026",
         "summary": "Fonctions statistiques de base : moyenne, maximum, minimum, étendue et normalisation d'une liste de nombres.",
         "search": "statistiques moyenne maximum minimum etendue normaliser data paquet officiel statistiques.fy",
         "status": "Paquet officiel livré avec l'installateur Windows et la bibliothèque (dossier __init__.fy).",
@@ -178,6 +180,114 @@ PACKAGES = [
     },
 ]
 
+PAQUETS_BIBLIOTHEQUE = [
+    ("geometrie", "ge", "data",
+     "Aires et périmètres, volumes des solides et conversions d'angles.",
+     "aire_rectangle, perimetre_rectangle, aire_carre, aire_triangle, aire_cercle, perimetre_cercle, aire_trapeze, distance, pythagore, volume_cube, volume_sphere, volume_cylindre, volume_cone, degres_vers_radians, radians_vers_degres, normaliser_angle. Sous-modules : plan, solides, angles.",
+     ["<code>importer geometrie</code> donne accès à la géométrie plane, aux solides et aux angles.",
+      "Fonctions principales : <code>aire_cercle</code>, <code>perimetre_rectangle</code>, <code>pythagore</code>, <code>volume_sphere</code>, <code>normaliser_angle</code>.",
+      "Exemple complet : <code>examples/geometrie_demo.fy</code> ; tests : <code>tests_natif/test_bibliotheque.fy</code>."],
+     "geometrie aire perimetre cercle rectangle triangle trapeze distance pythagore volume cube sphere cylindre cone angle radians degres plan solides"),
+    ("probabilites", "pb", "data",
+     "Combinatoire (factorielle, arrangements, combinaisons) et statistiques descriptives.",
+     "factorielle, permutations, arrangements, combinaisons, triangle_pascal, moyenne, mediane, variance, ecart_type, quantile, frequences, esperance, mode. Sous-modules : combinatoire, statistiques_desc.",
+     ["<code>probabilites.combinaisons(5, 2)</code> renvoie 10 et <code>triangle_pascal(4)</code> les cinq premières lignes du triangle.",
+      "Statistiques : moyenne, médiane, variance (population ou échantillon), écart-type, quantiles, fréquences, mode et espérance.",
+      "Exemple : <code>examples/probabilites_demo.fy</code>."],
+     "probabilites combinatoire factorielle arrangements combinaisons pascal moyenne mediane variance ecart_type quantile frequences esperance mode"),
+    ("chaines", "ch", "cli data",
+     "Analyse et transformation de textes : palindrome, fréquences, accents, slug, camel et snake case.",
+     "inverser, est_palindrome, compter_mots, compter_voyelles, compter_consonnes, frequences_lettres, mot_le_plus_long, sigle, normaliser_espaces, sans_accents, slugifier, camel_case, serpent_case, repeter, tronquer, censurer, encadrer. Sous-modules : analyse, transformation.",
+     ["<code>chaines.slugifier(\"Déjà vu, l'été !\")</code> renvoie <code>deja-vu-l-ete</code>.",
+      "Fonctions d'analyse : palindrome, comptage de mots, de voyelles et de consonnes, fréquences des lettres, sigle.",
+      "Utile pour les titres, noms de fichiers, URL et nettoyage de données texte."],
+     "chaines texte palindrome voyelles consonnes frequences accents slug camel snake case tronquer censurer encadrer"),
+    ("structures", "sd", "cli",
+     "Structures de données classiques : Pile (LIFO), File (FIFO), Noeud et ListeChainee.",
+     "Pile (empiler, depiler, sommet, est_vide, taille, vider, vers_liste), File (enfiler, defiler, tete, est_vide, taille, vider, vers_liste), Noeud, ListeChainee (ajouter, ajouter_fin, contient, retirer, inverser, vers_liste, longueur). Sous-modules : pile, file, liste_chainee.",
+     ["<code>Pile</code> et <code>File</code> sont des classes prêtes à l'emploi, avec <code>tete()</code> et <code>sommet()</code> pour consulter sans retirer.",
+      "<code>ListeChainee</code> gère l'ajout en tête ou en fin, la recherche, le retrait et l'inversion sur place.",
+      "Exemple : <code>examples/structures_demo.fy</code> (vérification de parenthèses, file d'attente, liste chaînée)."],
+     "structures pile file lifo fifo liste chainee noeud empiler depiler enfiler defiler sommet tete"),
+    ("algorithmes", "al", "cli data",
+     "Tris, recherches et arithmétique : fusion, rapide, dichotomie, PGCD, PPCM, primalité et crible.",
+     "tri_insertion, tri_bulles, tri_selection, tri_fusion, tri_rapide, recherche_lineaire, recherche_dichotomique, compter_occurrences, sous_tableau_maximum, pgcd, ppcm, est_premier, crible_eratosthene, decomposition_premiers, diviseurs, suite_fibonacci. Sous-modules : tris, recherche, nombres.",
+     ["Cinq tris classiques, recherche linéaire et dichotomique, somme maximale de sous-tableau (Kadane).",
+      "Arithmétique : PGCD, PPCM, test de primalité, crible d'Ératosthène, décomposition en facteurs premiers et diviseurs.",
+      "Exemple : <code>examples/algorithmes_demo.fy</code>."],
+     "algorithmes tri insertion bulles selection fusion rapide recherche dichotomique pgcd ppcm premier crible diviseurs fibonacci"),
+    ("fractions", "fr", "data",
+     "Arithmétique exacte sur des fractions (numérateur, dénominateur) simplifiées automatiquement.",
+     "simplifier, additionner, soustraire, multiplier, diviser, opposer, inverser, comparer, est_egale, vers_decimal, vers_chaine. Sous-module : operations.",
+     ["Les fractions sont des couples <code>(numérateur, dénominateur)</code> ; chaque opération renvoie une fraction simplifiée.",
+      "Exemple : <code>fractions.additionner((1, 2), (1, 3))</code> renvoie <code>(5, 6)</code>.",
+      "Exemple complet : <code>examples/fractions_demo.fy</code>."],
+     "fractions simplifier additionner soustraire multiplier diviser comparer decimal rationnel"),
+    ("csv_simple", "cs", "data cli",
+     "Lecture et écriture CSV avec champs entre guillemets, guillemets doublés et séparateur personnalisé.",
+     "decouper_ligne, analyser_texte, vers_csv, dicts_vers_csv, lire_fichier, ecrire_fichier, ecrire_dicts, echapper_champ.",
+     ["<code>analyser_texte</code> renvoie une liste de dictionnaires (avec en-tête) ou de listes (sans en-tête).",
+      "Gère les champs contenant le séparateur, des guillemets ou des retours à la ligne.",
+      "Exemple : <code>examples/csv_demo.fy</code>."],
+     "csv simple guillemets separateur analyser ecrire lire fichier dictionnaire tableur"),
+    ("dates", "da", "cli data",
+     "Calendrier grégorien : année bissextile, jour de la semaine, formatage, ajout de jours et âge.",
+     "est_bissextile, jours_dans_mois, valider_date, nom_mois, jour_semaine, nom_jour, est_weekend, jour_de_l_annee, jours_depuis_origine, formater_date, formater_iso, analyser_iso, ajouter_jours, difference_jours, age. Sous-modules : calendrier, formatage.",
+     ["<code>dates.formater_date(2026, 12, 21)</code> affiche <code>21 décembre 2026</code> et <code>formater_iso</code> donne <code>2026-12-21</code>.",
+      "<code>jour_semaine</code> (0 = dimanche) et <code>nom_jour</code> calculent le jour de la semaine sans dépendance.",
+      "Exemple complet : <code>examples/dates_demo.fy</code>."],
+     "dates calendrier bissextile mois jour semaine week-end format iso ajouter jours difference age"),
+    ("validation", "va", "tests cli",
+     "Validation d'e-mails, nombres, identifiants, codes postaux canadiens, téléphones, URL et mots de passe.",
+     "est_email, est_entier, est_decimal, est_identifiant, est_code_postal_canadien, est_telephone, est_url_http, extraire_chiffres, nettoyer_entier, evaluer_mot_de_passe, mot_de_passe_solide. Sous-module : regles.",
+     ["S'appuie sur le moteur regex natif en Rust, sans dépendance externe.",
+      "<code>evaluer_mot_de_passe</code> note la robustesse sur 5 critères (longueur, minuscule, majuscule, chiffre, caractère spécial).",
+      "Exemple : <code>examples/validation_demo.fy</code>."],
+     "validation email email entier decimal identifiant code postal canadien telephone url chiffres mot de passe"),
+    ("markdown_simple", "md", "web cli",
+     "Conversion de Markdown simple en HTML : titres, listes, citations, gras, italique et code en ligne.",
+     "echapper_html, appliquer_inline, convertir_ligne, convertir, vers_html, extraire_titres, compter_mots.",
+     ["Échappe le HTML avant d'appliquer les formats en ligne, pour éviter l'injection de balises.",
+      "<code>vers_html(texte, titre)</code> produit une page HTML complète en UTF-8.",
+      "Exemple : <code>examples/markdown_demo.fy</code>."],
+     "markdown simple html convertir titres listes citations gras italique code echapper"),
+    ("unites", "un", "data",
+     "Conversions de températures, longueurs, masses, volumes et vitesses.",
+     "celsius_vers_fahrenheit, fahrenheit_vers_celsius, celsius_vers_kelvin, kelvin_vers_celsius, km_vers_miles, miles_vers_km, metres_vers_pieds, kg_vers_livres, litres_vers_gallons_us, kmh_vers_ms, kmh_vers_mph, noeuds_vers_kmh. Sous-modules : conversions, vitesse.",
+     ["Conversions courantes entre unités métriques et impériales.",
+      "Vitesses : km/h, m/s, mph et nœuds.",
+      "Exemple complet : <code>examples/unites_demo.fy</code>."],
+     "unites conversions temperature celsius fahrenheit kelvin longueur miles pieds pouces masse livres litres gallons vitesse kmh mph noeuds"),
+    ("pourcentages", "po", "data cli",
+     "Remises, augmentations, variations, taxes, intérêts simples et composés, mensualités de prêt.",
+     "pourcentage, appliquer, remise, augmentation, variation, taux_remise, retirer_taux, interet_simple, interet_compose, montant_tva, montant_ttc, montant_ht_depuis_ttc, mensualite_pret. Sous-modules : proportions, finance.",
+     ["<code>pourcentages.remise(100, 20)</code> renvoie 80 et <code>montant_ttc(100, 15)</code> renvoie 115.",
+      "Finance : intérêt simple, intérêts composés avec périodes personnalisées et mensualité d'un prêt amortissable.",
+      "Exemple : <code>examples/pourcentages_demo.fy</code>."],
+     "pourcentages remise augmentation variation taxes tva interet simple compose pret mensualite finance"),
+]
+for _p in PAQUETS_BIBLIOTHEQUE:
+    _nom, _icone, _categorie, _resume, _api, _readme, _recherche = _p
+    PACKAGES.append({
+        "id": _nom,
+        "name": _nom,
+        "version": VERSION,
+        "badge": "Vérifié · paquet officiel",
+        "icon": _icone,
+        "category": _categorie,
+        "license": "MIT",
+        "downloads": "Inclus dans Frython",
+        "updated": "21 déc. 2026",
+        "summary": _resume,
+        "search": _recherche + " paquet officiel " + _nom,
+        "status": "Paquet officiel livré dans bibliotheque/ (dossier avec __init__.fy).",
+        "install": "# Paquet officiel livré dans bibliotheque/" + _nom + "\nfrython --ajouter-paquet bibliotheque\\" + _nom + "\n\nimporter " + _nom,
+        "api": _api,
+        "readme": _readme,
+        "deps": "Aucune dépendance externe — paquet .fy autonome (modules natifs Rust intégrés à frython.exe).",
+        "history": ["2.3.0 (21 déc. 2026) — ajout du paquet officiel " + _nom + " à la bibliothèque."],
+    })
+
 PKG_MAP = {
     p["id"]: {
         "badge": p["badge"], "name": p["name"], "summary": p["summary"], "version": p["version"],
@@ -216,15 +326,16 @@ def build_packages():
 frython --paquets                       # liste les paquets installés et les chemins
 frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/paquets"""
 
+    nb_paquets = len(PACKAGES) - NB_MODULES_NATIFS
     body = page_hero(
         "Registre de packages",
-        "Le catalogue des briques Frython : modules natifs vérifiés et paquet officiel statistiques. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
+        f"Le catalogue des briques Frython : 5 modules natifs vérifiés et {nb_paquets} paquets officiels .fy livrés dans bibliotheque/. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
         [("Accueil", ""), ("Packages", None)],
-        meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">6 entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
+        meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">{len(PACKAGES)} entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
         rel="../",
     ) + f"""
 <div class="container">
-  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Aucun paquet tiers n'est encore publié ni installable depuis ce site, et le registre communautaire n'est pas ouvert. Les six fiches ci-dessous décrivent uniquement les modules natifs et le paquet officiel <code>statistiques</code> livrés avec Frython " + VERSION + ". Les catégories Web, Base de données, GUI et Tests n'ont pas encore de paquet.</p>")}
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Aucun paquet tiers n'est encore publié ni installable depuis ce site, et le registre communautaire n'est pas ouvert. Les " + str(len(PACKAGES)) + " fiches ci-dessous décrivent les cinq modules natifs et les " + str(nb_paquets) + " paquets officiels livrés dans <code>bibliotheque/</code> avec Frython " + VERSION + ". Les catégories Base de données et GUI n'ont pas encore de paquet.</p>")}
 
   <div class="pkg-toolbar">
     <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
@@ -232,7 +343,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
   </div>
   <div class="pkg-grid" data-reveal-group>
     {''.join(cards)}
-    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et le paquet officiel <code>statistiques</code> sont proposés.</div>
+    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et les paquets officiels de <code>bibliotheque/</code> sont proposés.</div>
   </div>
   <p class="small muted mt-2">Cliquez sur une fiche pour afficher son README, sa commande d'installation, ses dépendances et son historique. Badge « Vérifié » : contenu officiel livré avec Frython {VERSION}, pas une validation de tiers.</p>
 
@@ -266,14 +377,14 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
-        title="Packages Frython™ — modules natifs, paquet statistiques et registre en préparation",
-        desc="Catalogue officiel Frython 2.3.0 : regex, empreintes, fichiers, image, parallelisme et paquet statistiques. Recherche, catégories, README, commande d'installation, dépendances et historique.",
+        title="Packages Frython™ — modules natifs, 13 paquets officiels .fy et registre en préparation",
+        desc="Catalogue officiel Frython 2.3.0 : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme) et 13 paquets officiels .fy (statistiques, geometrie, dates, validation, etc.). Recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
         extra_head="<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des modules natifs et du paquet officiel statistiques ; registre communautaire en préparation.", "packages/", body="packages registre modules natifs statistiques regex empreintes fichiers image parallelisme", tags="packages registre modules")
+    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des 5 modules natifs et des 13 paquets officiels .fy de la bibliothèque ; registre communautaire en préparation.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme", tags="packages registre modules paquets")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
@@ -283,7 +394,10 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 # ---------------------------------------------------------------------------
 def build_community():
     channels = [
-        ("github", "Issues GitHub", "Le canal officiel pour les bugs reproductibles et les demandes de fonctionnalités. Réponses publiques, sans compte séparé.", "Ouvrir les issues", ISSUES, ""),
+        ("mail", "Contact général", "Questions générales, partenariats, demandes légales et protection des renseignements personnels : " + EMAIL_CONTACT + ".", "Écrire un e-mail", "mailto:" + EMAIL_CONTACT, ""),
+        ("send", "Support technique", "Un souci pour installer ou utiliser Frython ? Écrivez à " + EMAIL_SUPPORT + " en précisant votre version (frython --version) et votre système.", "Écrire au support", "mailto:" + EMAIL_SUPPORT, ""),
+        ("shield", "Sécurité", "Pour signaler une vulnérabilité de manière responsable : " + EMAIL_SECURITY + " (aucune clé PGP publiée à ce jour).", "Signaler une faille", "mailto:" + EMAIL_SECURITY, ""),
+        ("github", "Issues GitHub", "Le canal public pour les bugs reproductibles et les demandes de fonctionnalités. Réponses publiques, sans compte séparé.", "Ouvrir les issues", ISSUES, ""),
         ("branch", "Dépôt & Pull Requests", "Code source Rust, exemples, tests et documentation. Les contributions passent par des pull requests relues par le mainteneur.", "Voir le dépôt", REPO, ""),
         ("rss", "Blog & flux RSS", "Notes de version, articles techniques et annonces du projet. Le flux RSS se lit dans n'importe quel agrégateur, sans inscription.", "Lire le blog", "../blog/", ""),
         ("award", "Releases GitHub", "Chaque version stable est publiée avec ses notes, l'installateur Windows, frython.exe et SHA256SUMS.txt.", "Voir les versions", RELEASES, ""),
@@ -295,8 +409,10 @@ def build_community():
     channel_cards = []
     for ic, title, desc, cta, href, extra in channels:
         if href:
+            cible = '' if href.startswith('mailto:') else ' target="_blank" rel="noopener"'
+            fleche = 'arrow-right' if href.startswith('mailto:') else 'arrow-up-right'
             channel_cards.append(
-                f'<a class="channel-card reveal" href="{href}" target="_blank" rel="noopener"><div class="channel-icon">{icon(ic, 17)}</div><h3>{e(title)}</h3><p>{e(desc)}</p><span class="text-link">{e(cta)} {icon("arrow-up-right", 13)}</span></a>'
+                f'<a class="channel-card reveal" href="{href}"{cible}><div class="channel-icon">{icon(ic, 17)}</div><h3>{e(title)}</h3><p>{e(desc)}</p><span class="text-link">{e(cta)} {icon(fleche, 13)}</span></a>'
             )
         else:
             channel_cards.append(
@@ -325,7 +441,7 @@ cargo build --release
         "Communauté & gouvernance",
         "Un projet open source français, encore jeune et transparent sur ce qui existe. Voici les canaux réels, le parcours de contribution, la gouvernance actuelle et les jalons du projet.",
         [("Accueil", ""), ("Communauté", None)],
-        meta_html='<span class="badge badge-success">Issues GitHub actives</span><span class="badge badge-success">Discussions GitHub actives</span><span class="badge badge-success">GitHub Sponsors ouvert</span><span class="badge">Licence MIT</span>',
+        meta_html=f'<span class="badge badge-success">E-mails officiels : {EMAIL_CONTACT}</span><span class="badge badge-success">Issues GitHub actives</span><span class="badge badge-success">Discussions GitHub actives</span><span class="badge badge-success">GitHub Sponsors ouvert</span><span class="badge">Licence MIT</span>',
         rel="../",
     ) + f"""
 <div class="container">
@@ -374,7 +490,7 @@ cargo build --release
     <div class="two-col mt-3">
       <div class="dl-card">
         <h3>{icon('shield', 16)} Sécurité &amp; conduite</h3>
-        <p>Les failles se signalent de manière responsable selon la <a href="../security/">politique de sécurité</a> (pas de canal PGP publié à ce jour). Les comportements inacceptables sont traités via le <a href="../legal/code-of-conduct/">code de conduite</a>.</p>
+        <p>Les failles se signalent de manière responsable à <a href="mailto:{EMAIL_SECURITY}">{EMAIL_SECURITY}</a> selon la <a href="../security/">politique de sécurité</a> (pas de clé PGP publiée à ce jour). Les comportements inacceptables sont traités via <a href="mailto:{EMAIL_CONTACT}">{EMAIL_CONTACT}</a> et le <a href="../legal/code-of-conduct/">code de conduite</a>.</p>
       </div>
       <div class="dl-card">
         <h3>{icon('sparkles', 16)} Avec les IA</h3>
