@@ -4,6 +4,22 @@
 
 ---
 
+## [3.4.0] — 2026-12-21
+
+### Optimisé
+
+- **Mémoire des listes** — les listes d'entiers sont stockées en `Vec<i64>` compact (8 octets par élément au lieu de 24 pour une `Value`) et les listes de booléens en un octet par élément ; `[1] * n` et les compréhensions d'entiers en profitent directement.
+- **Valeurs réellement compactes de 16 octets** — les variantes chaîne, module, type et nombre complexe n'élargissent plus `Value` à 24 octets (assertion vérifiée à la compilation).
+- **Tri et recherches en place** — `trier()` trie en place les listes d'entiers, de chaînes et de booléens (sans argument `key`) ; `retirer`, `compter`, `indice`, `dans` et les comparaisons de listes ne dupliquent plus la liste entière.
+- **Mesures mémoire** (pic de mémoire de travail) : `comprehension` 360,9 → 104,5 Mo, `matrices` 10,2 → 7,1 Mo, `images` 9,3 → 7,6 Mo, `empreintes` 26,1 → 24,6 Mo. Frython consomme désormais moins de mémoire que CPython 3.14.3 sur les huit benchmarks.
+
+### Modifié
+
+- Le site, la documentation, `llms.txt`, `llms-full.txt` et le README affichent les nouvelles mesures mémoire.
+- La release 3.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.4.0.exe` et `SHA256SUMS.txt`.
+
+---
+
 ## [2.4.0] — 2026-12-21
 
 ### Ajouté
