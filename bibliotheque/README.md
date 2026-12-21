@@ -5,15 +5,18 @@ Paquets `.fy` officiels livrés avec Frython. Chaque paquet est un dossier conte
 ou après installation :
 
 Ces paquets sont aussi publiés dans le dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri)
-et s'installent avec `fryfri --installer <nom>` (version communautaire de `csv_simple` :
+et s'installent avec `frython --install <nom>` — **nom sans `.fy`** — (version communautaire de `csv_simple` :
 sans les fonctions d'accès aux fichiers, pour respecter la politique de sécurité de `fryfri`).
+Le dépôt `fryfri` contient aussi 10 nouveaux paquets 100 % Frython (aucun appel Python) :
+`analyseur_html`, `barre_progression`, `chemins`, `configuration`, `couleurs_terminal`,
+`donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml` et `videos`.
 
 ```bash
-fryfri --installer geometrie
-fryfri --installer dates
+frython --install geometrie
+frython --install dates
 ```
 
-Installation locale depuis ce dépôt :
+Installation locale depuis ce dépôt (fichier ou dossier, sans passer par le dépôt distant) :
 
 ```bash
 frython --ajouter-paquet bibliotheque/geometrie
