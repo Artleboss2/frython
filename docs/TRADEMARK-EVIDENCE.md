@@ -16,6 +16,7 @@ Ce registre conserve des preuves datées de l'utilisation publique du nom et du 
 | 2026-12-19 (tag) / 2026-12-20 (release) | Version stable 2.2.1, site officiel en ligne, documents légaux PDF | v2.2.1 | tag `v2.2.1` (`462c0f0`, commit daté du 2026-12-19) ; release GitHub publiée le 2026-12-20T00:21:42Z |
 | 2026-12-20 | Adoption publique du symbole ™ (« Frython™ »), publication de `TRADEMARK.md`, des preuves datées et mise à jour du site et des pages légales | site / dépôt | ce fichier ; `trademark-evidence/2026-12-20/` ; commits sur `main` et site en ligne <https://frython.vercel.app/> |
 | 2026-12-20 | Publication de Frython™ 2.3.0 (générateurs, blocs `avec`, coroutines, `eval`/`exec`, `.format()`, imports `.py` et packages namespace), installateur Windows et mise à jour du site | v2.3.0 | tag `v2.3.0` (commit `3513ce6`) ; release GitHub publiée le 2026-12-20T18:57:54Z |
+| 2026-12-21 | Publication de Frython™ 2.4.0 (`frython --install NOM` sans `.fy`, 10 nouveaux paquets 100 % Frython, `fryfri.exe` publié), installateur Windows et mise à jour du site | v2.4.0 | tag `v2.4.0` (commit `14a917c`) ; release GitHub publiée le 2026-12-21T21:43:28Z |
 
 ## Preuves conservées — 20 décembre 2026
 
