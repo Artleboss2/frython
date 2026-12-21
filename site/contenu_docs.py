@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Contenu complet de la page Documentation (/docs/)."""
-from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS, SIZE_SETUP_COURT, SIZE_EXE_COURT
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS, SIZE_SETUP_COURT, SIZE_EXE_COURT, EMAIL_CONTACT, EMAIL_SUPPORT, EMAIL_SECURITY
 
 SIDEBAR = [
     ("Démarrage", [
@@ -59,7 +59,7 @@ pour i dans intervalle(5):
   <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
   <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 2.3 devance CPython 3.14.3 d'au moins une seconde.</li>
   <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
-  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code>.</li>
+  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels et 49 exemples <code>.fy</code> sont fournis.</li>
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
 {callout("info", "<p>Frython 2.3.0 complète le langage : générateurs (<code>rendement</code>), blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code>, méthode <code>.format()</code>, imports de modules <code>.py</code> compatibles et packages namespace, en plus des optimisations du palier entier et des modules natifs.</p>")}
@@ -72,7 +72,7 @@ _sec("installation", "Installation", "Installation", f"""
 <h3>Installateur Windows (recommandé)</h3>
 <p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
 <ul>
-  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et paquet d'exemple <code>statistiques</code>.</li>
+  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
   <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation.</li>
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
@@ -80,7 +80,8 @@ _sec("installation", "Installation", "Installation", f"""
 # Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
-frython --aide''', "powershell", "PowerShell")}
+frython --aide
+frython --update''', "powershell", "PowerShell")}
 {callout("tip", '<p>Les tailles, empreintes SHA-256 et commandes de vérification sont détaillées sur la page <a href="../download/">Téléchargements</a>.</p>')}
 <h3>Depuis les sources (Rust)</h3>
 <p>Prérequis : Rust stable et une chaîne de compilation C (Build Tools C++ sous Windows). Le projet n'utilise aucune dépendance externe.</p>
@@ -146,11 +147,13 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>frython --version</code>", "Afficher la version"],
     ["<code>frython --mots-cles</code>", "Lister les mots-clés, fonctions intégrées et modules"],
     ["<code>frython --aide</code>", "Afficher l'aide"],
+    ["<code>frython --update</code>", "Mettre à jour <code>frython.exe</code> depuis GitHub Releases (vérification SHA-256, Windows)"],
     ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un module <code>.fy</code> ou un dossier avec <code>__init__.fy</code>"],
     ["<code>frython --paquets</code>", "Lister les paquets installés et les chemins de recherche"],
     ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
 ])}
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
+<p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
 {code_block('''🐓 Frython 2.3.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
@@ -176,7 +179,7 @@ _sec("syntaxe", "Syntaxe, blocs et mots-clés", "Syntaxe & blocs", f"""
     ["<code>Vrai</code> / <code>Faux</code> / <code>Rien</code>", "<code>True</code> / <code>False</code> / <code>None</code>", "Valeurs spéciales"],
     ["<code>global</code> / <code>nonlocal</code> / <code>supprimer</code>", "<code>global</code> / <code>nonlocal</code> / <code>del</code>", "Portée, suppression"],
 ])}
-<p>Les alias anglais sont acceptés (<code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>return</code>, <code>class</code>, <code>self</code>, <code>True</code>, <code>False</code>, <code>None</code>…). En revanche, <code>avec</code>/<code>with</code>, <code>rendement</code>/<code>yield</code>, <code>asynchrone</code>/<code>async</code> et <code>attendre</code>/<code>await</code> sont reconnus par le lexeur puis rejetés explicitement.</p>
+<p>Les alias anglais sont acceptés (<code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>return</code>, <code>class</code>, <code>self</code>, <code>True</code>, <code>False</code>, <code>None</code>…). Les générateurs (<code>rendement</code>/<code>yield</code>), blocs <code>avec</code>/<code>with</code>, coroutines <code>asynchrone</code>/<code>attendre</code> et <code>eval</code>/<code>exec</code> sont pris en charge (voir <a href="#limites">Limites &amp; compatibilité</a>).</p>
 {callout("info", "<p>Un identifiant ne peut pas être un mot-clé réservé : par exemple, <code>classe</code> est réservé — utilisez <code>classe_joueur</code>.</p>")}
 """)
 
@@ -195,7 +198,7 @@ _sec("types", "Types et littéraux", "Types & littéraux", f"""
     ["Ensemble", "<code>{1, 2, 3}</code>", "<code>ensemble</code>"],
     ["Intervalle", "<code>intervalle(5)</code>, <code>intervalle(1, 10)</code>, <code>intervalle(0, 10, 2)</code>", "<code>intervalle</code>"],
 ])}
-<p>Les chaînes acceptent les séquences d'échappement (<code>\\n</code>, <code>\\t</code>, <code>\\\\</code>, <code>\\\"</code>, <code>\\u00e9</code>…). Les f-strings acceptent les formats : <code>{{x:.2f}}</code>, <code>{{n:d}}</code>, <code>{{x:&gt;10}}</code>, <code>{{x:x}}</code>… Il n'existe pas de méthode <code>.format()</code>/<code>.formater()</code> : utilisez les f-strings.</p>
+<p>Les chaînes acceptent les séquences d'échappement (<code>\\n</code>, <code>\\t</code>, <code>\\\\</code>, <code>\\\"</code>, <code>\\u00e9</code>…). Les f-strings acceptent les formats : <code>{{x:.2f}}</code>, <code>{{n:d}}</code>, <code>{{x:&gt;10}}</code>, <code>{{x:x}}</code>… La méthode <code>.format()</code>/<code>.formater()</code> est aussi disponible ; les f-strings restent recommandées.</p>
 {code_block('''nom = "Frython"
 prix = 1234.5
 afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
@@ -254,7 +257,7 @@ déf calcul(x):
     retourner x * 2
 
 double = lambda x: x * 2''', "frython", "fonctions.fy")}
-<p>Les fonctions acceptent les valeurs par défaut, <code>*reste</code>, <code>**options</code>, les arguments nommés, les décorateurs, les fonctions imbriquées, les fermetures (<code>nonlocal</code>, <code>global</code>) et la récursion. Frython n'a pas de générateurs ni de <code>rendement</code> (<code>yield</code>).</p>
+<p>Les fonctions acceptent les valeurs par défaut, <code>*reste</code>, <code>**options</code>, les arguments nommés, les décorateurs, les fonctions imbriquées, les fermetures (<code>nonlocal</code>, <code>global</code>) et la récursion. Les fonctions génératrices (<code>rendement</code>/<code>yield</code>) sont prises en charge.</p>
 {callout("tip", "<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières et d'appels récursifs à elles-mêmes (comme <code>fibonacci</code>) sont compilées en instructions entières 64 bits dans <code>intvm.rs</code>, sans encapsulation <code>Value</code>. Les débordements et divisions par zéro restent détectés.</p>")}
 """)
 
@@ -309,8 +312,8 @@ uniques = {x % 5 pour x dans intervalle(20)}
 grille = [(x, y) pour x dans intervalle(3) pour y dans intervalle(3)]''', "frython", "comprehensions.fy")}
 <ul>
   <li>Compréhensions de liste, d'ensemble et de dictionnaire ; plusieurs <code>pour</code> et filtres <code>si</code>.</li>
-  <li>La syntaxe génératrice <code>(x pour x dans …)</code> et les appels <code>f(x pour x dans …)</code> sont acceptés et évalués comme des listes (pas de générateurs paresseux).</li>
-  <li><code>rendement</code> (<code>yield</code>), <code>avec</code> (<code>with</code>) et <code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>) ne sont pas pris en charge et produisent une erreur explicite.</li>
+  <li>La syntaxe génératrice <code>(x pour x dans …)</code> et les appels <code>f(x pour x dans …)</code> sont acceptés et évalués comme des listes ; les fonctions génératrices avec <code>rendement</code> (<code>yield</code>) produisent de vrais générateurs paresseux.</li>
+  <li><code>avec</code> (<code>with</code>), <code>asynchrone</code>/<code>attendre</code> (<code>async</code>/<code>await</code>, coroutines exécutées séquentiellement), <code>eval</code>/<code>exec</code> et <code>.format()</code>/<code>.formater()</code> sont pris en charge.</li>
   <li><code>certains</code> (alias <code>any</code>) est vrai si au moins un élément est vrai ; <code>aucun</code> est vrai si aucun élément n'est vrai (négation de <code>certains</code>).</li>
 </ul>
 """)
@@ -451,10 +454,15 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))''', "frython", "imports
 {code_block('''frython --ajouter-paquet .\\mon_paquet     # dossier avec __init__.fy ou fichier .fy
 frython --paquets                         # liste les paquets installés et les chemins
 frython --retirer-paquet mon_paquet       # désinstalle proprement''', "powershell", "PowerShell")}
-<p>Un paquet d'exemple, <code>statistiques</code>, est livré dans <code>bibliotheque/statistiques/</code> (fonctions <code>moyenne</code>, <code>maximum</code>, <code>minimum</code>, <code>etendue</code>, <code>normaliser</code>) :</p>
+<p>La bibliothèque officielle <code>bibliotheque/</code> fournit 13 paquets prêts à l'emploi : <code>statistiques</code>, <code>geometrie</code>, <code>probabilites</code>, <code>chaines</code>, <code>structures</code>, <code>algorithmes</code>, <code>fractions</code>, <code>csv_simple</code>, <code>dates</code>, <code>validation</code>, <code>markdown_simple</code>, <code>unites</code> et <code>pourcentages</code>. Chaque paquet est un dossier avec <code>__init__.fy</code>, souvent complété par des sous-modules.</p>
 {code_block('''importer statistiques
-afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))''', "frython", "statistiques.fy")}
-{callout("warning", "<p><strong>Limites.</strong> Les paquets Python externes (pip, <code>.py</code>) ne sont pas chargeables, les packages namespace sans <code>__init__.fy</code> ne sont pas pris en charge, et il n'y a pas d'API <code>Thread</code> générique.</p>")}
+importer geometrie
+importer dates
+afficher(statistiques.moyenne([2, 4, 6]))
+afficher(geometrie.aire_cercle(3))
+afficher(dates.formater_date(2026, 12, 21))''', "frython", "bibliotheque.fy")}
+<p>Les exemples <code>*_demo.fy</code> de <code>examples/</code> montrent chaque paquet en situation ; les tests se lancent avec <code>frython tests_natif/test_bibliotheque.fy</code>.</p>
+{callout("warning", "<p><strong>Limites.</strong> Les paquets Python externes exigeant CPython ou des extensions C (pip, <code>functools</code>) ne sont pas chargeables ; les modules <code>.py</code> compatibles et les packages namespace sont pris en charge depuis la 2.3.0. Il n'y a pas d'API <code>Thread</code> générique : le multithread passe par <code>parallelisme.*</code>.</p>")}
 """)
 
 # 17 -------------------------------------------------------------------------
@@ -581,11 +589,12 @@ _sec("contribuer", "Contribuer et licence", "Contribuer", f"""
 <ol>
   <li>Forkez le <a href="{REPO}" target="_blank" rel="noopener">dépôt GitHub</a>.</li>
   <li>Créez une branche : <code>git checkout -b fonctionnalite/ma-fonctionnalite</code>.</li>
-  <li>Lancez les tests du langage : <code>natif/target/release/frython.exe tests_natif/test_langage.fy</code>, <code>test_rapide.fy</code> et <code>test_modules.fy</code>.</li>
+  <li>Lancez les tests du langage : <code>natif/target/release/frython.exe tests_natif/test_langage.fy</code>, <code>test_rapide.fy</code>, <code>test_modules.fy</code> et <code>test_bibliotheque.fy</code>.</li>
   <li>Générez les données (<code>python benchmarks/preparer_donnees.py</code>) et testez les benchmarks et l'ancien paquet Python (<code>python -m unittest tests/test_frython.py -v</code>).</li>
   <li>Ouvrez une <a href="{REPO}/pulls" target="_blank" rel="noopener">Pull Request</a> et suivez le <a href="../legal/code-of-conduct/">code de conduite</a>. Pour une faille de sécurité, consultez la <a href="../security/">politique de sécurité</a>.</li>
 </ol>
 <p>Pour une question ouverte, une idée ou le partage d'un projet, utilisez les <a href="{DISCUSSIONS}" target="_blank" rel="noopener">GitHub Discussions</a>. Pour soutenir le développement, le programme <a href="{SPONSORS}" target="_blank" rel="noopener">GitHub Sponsors</a> est ouvert.</p>
+<p>Contact : <a href="mailto:{EMAIL_CONTACT}">{EMAIL_CONTACT}</a> · Support : <a href="mailto:{EMAIL_SUPPORT}">{EMAIL_SUPPORT}</a> · Sécurité : <a href="mailto:{EMAIL_SECURITY}">{EMAIL_SECURITY}</a>.</p>
 <p><strong>Licence MIT</strong> — libre d'utilisation, de modification et de distribution. Voir <a href="../legal/license/">Licence &amp; crédits</a>.</p>
 """)
 
