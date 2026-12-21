@@ -713,8 +713,40 @@ MOTS_CLES_VERS_PYTHON = {
 	'fonctions.trouver_impl': 'functools._find_impl',
 	'functorch.grad': 'functorch.grad',
 	'functorch.hessienne': 'functorch.hessian',
-	'functorch.vmap': 'functorch.vmap',
-	'functorch.rendre_fonctionnel': 'functorch.make_functional',
+	    'functorch.vmap': 'functorch.vmap',
+    'functorch.rendre_fonctionnel': 'functorch.make_functional',
+    'finalement': 'finally',
+    'depuis': 'from',
+    'correspondre': 'match',
+    'cas': 'case',
+    'hexadecimal': 'hex',
+    'appelable': 'callable',
+    'callable': 'callable',
+    'variables_globales': 'globals',
+    'variables_locales': 'locals',
+    'hacher': 'hash',
+    'est_sous_classe': 'issubclass',
+    'est_instance': 'isinstance',
+    'tableau_octets': 'bytearray',
+    'ensemble_fige': 'frozenset',
+    'methode_statique': 'staticmethod',
+    'methode_classe': 'classmethod',
+    'point_arret': 'breakpoint',
+    'breakpoint': 'breakpoint',
+    'en_ascii': 'ascii',
+    'ascii': 'ascii',
+    'compiler': 'compile',
+    'compile': 'compile',
+    'iterer_async': 'aiter',
+    'aiter': 'aiter',
+    'prochain_async': 'anext',
+    'suivant_async': 'anext',
+    'anext': 'anext',
+    'representation': 'repr',
+    'division_modulo': 'divmod',
+    'iterer': 'iter',
+    'suivant': 'next',
+    'index': 'index',
 }
 
 METHODES_CHAINE = {
@@ -768,6 +800,11 @@ METHODES_CHAINE = {
     'compter_depuis': 'count',
     'compter_tout': 'count',
     'en_liste': 'split',
+    'replier_casse': 'casefold',
+    'inverser_casse': 'swapcase',
+    'creer_table': 'maketrans',
+    'trouver_dernier': 'rfind',
+    'indice_dernier': 'rindex',
 }
 
 METHODES_LISTE = {
@@ -841,6 +878,41 @@ METHODES_ENSEMBLE = {
     'supprimer_si_existe': 'discard',
     'extraire_aleatoire': 'pop',
     'est_vide': '__len__',
+    'ajouter_ensemble': 'add',
+    'difference_symetrique_sur_place': 'symmetric_difference_update',
+}
+
+# Méthodes des nouveaux types (octets, tableau_octets, complexe, vue_memoire,
+# nombres, tranche, propriété, type, etc.).
+METHODES_EXT = {
+    'replier_casse': 'casefold',
+    'inverser_casse': 'swapcase',
+    'creer_table': 'maketrans',
+    'trouver_dernier': 'rfind',
+    'indice_dernier': 'rindex',
+    'hexadecimal': 'hex',
+    'depuis_hexadecimal': 'fromhex',
+    'rapport_entier': 'as_integer_ratio',
+    'compter_bits': 'bit_count',
+    'longueur_bits': 'bit_length',
+    'conjugue': 'conjugate',
+    'depuis_octets': 'from_bytes',
+    'est_entier': 'is_integer',
+    'vers_octets': 'to_bytes',
+    'depuis_nombre': 'from_number',
+    'redimensionner': 'resize',
+    'reinterpreter': 'cast',
+    'liberer': 'release',
+    'en_octets': 'tobytes',
+    'vers_liste': 'tolist',
+    'en_lecture_seule': 'toreadonly',
+    'accesseur': 'getter',
+    'modificateur': 'setter',
+    'suppresseur': 'deleter',
+    'indices': 'indices',
+    'ordre_resolution': 'mro',
+    'ajouter_ensemble': 'add',
+    'difference_symetrique_sur_place': 'symmetric_difference_update',
 }
 
 MODULES_TRADUITS = {
@@ -1038,8 +1110,8 @@ MODULES_TRADUITS = {
 	'zipapp': 'zipapp',
 	'zipimport': 'zipimport',
 	'zlib': 'zlib',
-	'zoneinfo': 'zoneinfo',
-	'nonlocalise': 'nonlocal',
+	    'zoneinfo': 'zoneinfo',
+    'nonlocalise': 'nonlocal',
 }
 
 PYTHON_VERS_MOTS_CLES = {v: k for k, v in MOTS_CLES_VERS_PYTHON.items()}
@@ -1264,6 +1336,7 @@ class Transpileur:
         methodes_fusionnees.update(METHODES_DICT)
         methodes_fusionnees.update(METHODES_CHAINE)
         methodes_fusionnees.update(METHODES_LISTE)
+        methodes_fusionnees.update(METHODES_EXT)
         for fr, py in methodes_fusionnees.items():
             code = re.sub(r'\.' + re.escape(fr) + r'\b', '.' + py, code)
         for fr, py in MODULES_TRADUITS.items():
