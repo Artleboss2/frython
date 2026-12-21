@@ -1,7 +1,7 @@
 FRYTHON — NOTICE ET ATTRIBUTIONS
 ================================
 
-Frython™ 2.3.0 — https://frython.vercel.app/
+Frython™ 2.4.0 — https://frython.vercel.app/
 Dépôt : https://github.com/Artleboss2/frython
 Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
 Marque : « Frython™ » et le logo sont des signes distinctifs réservés ; la licence
