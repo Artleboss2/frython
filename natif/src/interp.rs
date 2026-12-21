@@ -95,14 +95,14 @@ impl Interpreter {
         {
             let mut b = builtin_env.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::from(*name)));
+                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).to_string())));
             }
         }
         let globals = Env::new(None);
         {
             let mut g = globals.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                g.vars.insert(Rc::from(*name), Value::Builtin(Rc::from(*name)));
+                g.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).to_string())));
             }
         }
         let seed = SystemTime::now()
@@ -209,7 +209,7 @@ impl Interpreter {
                 let mut e = env.borrow_mut();
                 for (k, v) in entries {
                     if let Value::Str(s) = k {
-                        e.vars.insert(s, v);
+                        e.vars.insert(Rc::from(s.as_str()), v);
                     }
                 }
             } else if let Some(other) = arg {
@@ -232,7 +232,7 @@ impl Interpreter {
             if let Some(Value::Dict(d)) = arg {
                 let mut b = d.borrow_mut();
                 for (k, v) in vars.iter() {
-                    b.insert(Value::Str(k.clone()), v.clone());
+                    b.insert(Value::str(k.to_string()), v.clone());
                 }
             }
         };
@@ -274,7 +274,7 @@ impl Interpreter {
     /// Charge un module natif ou un module/paquet Frython.
     pub fn load_module_value(&mut self, name: &str) -> Result<Value, Value> {
         if let Ok(canon) = self.resolve_module(name) {
-            return Ok(Value::Module(Rc::from(canon)));
+            return Ok(Value::Module(Rc::new(canon.to_string())));
         }
         self.load_user_module(name)
     }
@@ -2126,7 +2126,7 @@ impl Interpreter {
             }
             Value::Class(cls) => {
                 if name == "__name__" {
-                    return Ok(Value::Str(cls.name.clone()));
+                    return Ok(Value::str(cls.name.to_string()));
                 }
                 if let Some(m) = cls.find_method(name) {
                     return match m {
@@ -2561,9 +2561,8 @@ impl Interpreter {
                     Ok(Value::str(s))
                 }
                 (Value::List(x), Value::List(y)) => {
-                    let mut v = x.borrow().to_vec();
-                    v.extend(y.borrow().to_vec());
-                    Ok(list_val(v))
+                    let data = x.borrow().concat(&y.borrow());
+                    Ok(list_from_data(data))
                 }
                 (Value::Tuple(x), Value::Tuple(y)) => {
                     let mut v = x.as_ref().clone();
@@ -2889,12 +2888,23 @@ impl Interpreter {
             (Value::Bool(x), Value::Float(y)) | (Value::Float(y), Value::Bool(x)) => Ok((*x as i64 as f64) == *y),
             (Value::Str(x), Value::Str(y)) => Ok(x == y),
             (Value::List(x), Value::List(y)) => {
-                let (xv, yv) = (x.borrow().to_vec(), y.borrow().to_vec());
+                if Rc::ptr_eq(x, y) {
+                    return Ok(true);
+                }
+                let xv = x.borrow();
+                let yv = y.borrow();
                 if xv.len() != yv.len() {
                     return Ok(false);
                 }
-                for (i, j) in xv.iter().zip(yv.iter()) {
-                    if !self.values_equal(i, j)? {
+                match (&*xv, &*yv) {
+                    (ListData::Ints(a), ListData::Ints(b)) => return Ok(a == b),
+                    (ListData::Bools(a), ListData::Bools(b)) => return Ok(a.bytes == b.bytes),
+                    _ => {}
+                }
+                for i in 0..xv.len() {
+                    let xi = xv.get(i);
+                    let yi = yv.get(i);
+                    if !self.values_equal(&xi, &yi)? {
                         return Ok(false);
                     }
                 }
@@ -3011,9 +3021,10 @@ impl Interpreter {
                 _ => self.err("ErreurType", "« dans » sur une chaîne attend une chaîne"),
             },
             Value::List(l) => {
-                let items = l.borrow().to_vec();
-                for it in items.iter() {
-                    if self.values_equal(it, item)? {
+                let len = l.borrow().len();
+                for i in 0..len {
+                    let it = l.borrow().get(i);
+                    if self.values_equal(&it, item)? {
                         return Ok(true);
                     }
                 }
@@ -3121,10 +3132,11 @@ impl Interpreter {
                 }
             }
             Value::List(l) => {
-                let items = l.borrow().to_vec();
-                let mut parts = Vec::with_capacity(items.len());
-                for it in &items {
-                    parts.push(self.to_display(it, true)?);
+                let len = l.borrow().len();
+                let mut parts = Vec::with_capacity(len);
+                for i in 0..len {
+                    let it = l.borrow().get(i);
+                    parts.push(self.to_display(&it, true)?);
                 }
                 format!("[{}]", parts.join(", "))
             }
