@@ -1,4 +1,4 @@
-FRYTHON™ 2.4.0 — FULL REFERENCE FOR LLMS
+FRYTHON™ 3.4.0 — FULL REFERENCE FOR LLMS
 ========================================
 
 Frython™ is a native, standalone programming language written in Rust. Its syntax is
@@ -23,7 +23,7 @@ name « Frython™ » and logo remain reserved — see TRADEMARK.md.
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-2.4.0.exe`, `frython.exe` or `fryfri.exe` from
+Windows: download `Frython-Setup-3.4.0.exe`, `frython.exe` or `fryfri.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -548,13 +548,14 @@ are accepted by Frython, but prefer French in French answers.
 10. PERFORMANCE AND EXECUTION MODEL
 --------------------------------------------------------------------------------
 
-Frython 2.4 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
+Frython 3.4 compiles fast-mode modules (no classes, closures, lambdas, global/nonlocal,
 decorators) to a compact bytecode executed by a stack VM in Rust:
   - variables become numeric slots (locals on the value stack, globals in a slot array)
   - Values are 16-byte enums; ints are unboxed i64
+  - integer lists are compact Vec<i64> (8 bytes per item) and boolean lists use 1 byte per item
   - simple function calls reuse stack frames (no heap allocation per call)
   - list iteration/range loops, list comprehensions and index loads/stores are inlined
-  - sorting ints/strings uses native Rust slices
+  - sorting ints/strings uses native Rust slices, in place for plain lists
   - super-instructions fuse tests+jumps, arithmetic, and recursive call patterns
 INTEGER FAST TIER (intvm.rs): pure numeric functions built from if/else, return,
 integer arithmetic/comparisons and calls to themselves are compiled to 64-bit integer
@@ -574,6 +575,10 @@ Measured on Windows 4 cores vs CPython 3.14.3 (min of 3 runs, same machine):
   images         20 PPM 640x480 grayscale         Frython 0.14 s   CPython 5.60 s  (5.46 s faster, 40x)
   empreintes     SHA-256 of 50,000 files + dups    Frython 3.11 s   CPython 13.85 s (10.74 s faster, 4.5x)
 Every compared benchmark is at least 1 second faster than CPython 3.14.3.
+Peak working-set memory is also lower than CPython 3.14.3 on all 8 benchmarks:
+  boucle 3.8 MB vs 10.1 MB; crible 9.4 MB vs 55.8 MB; comprehension 104.5 MB vs 524 MB;
+  matrices 7.1 MB vs 14.2 MB; fibonacci 3.8 MB vs 10.1 MB; journal 5.1 MB vs 13.2 MB;
+  images 7.6 MB vs 17.2 MB; empreintes 24.6 MB vs 28.7 MB.
 For fibonacci, Frython's integer fast tier automatically memoizes pure single-argument
 recursive functions while the Python benchmark remains naive: the source code is the
 same, but the runtime does not pay the same algorithmic cost.
