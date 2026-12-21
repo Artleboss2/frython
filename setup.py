@@ -15,7 +15,7 @@ setup(
     name='frython',
     version='1.1.3',
     author='Arthur Godart',
-    author_email='official.frython@gmail.com',
+    author_email='contact@frython.dev',
     description='🐓 Python en français, sacré bleu !',
     long_description=lire_readme(),
     long_description_content_type='text/markdown',
