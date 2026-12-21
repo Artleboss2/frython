@@ -7,6 +7,8 @@ pub enum Expr {
     Str(String),
     Bool(bool),
     None,
+    Ellipsis,
+    Walrus(String, Box<Expr>),
     Name(String),
     Local(usize),
     Global(usize),
@@ -84,6 +86,7 @@ pub enum BinOp {
     BitXor,
     LShift,
     RShift,
+    MatMul,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -196,6 +199,7 @@ pub fn stmt_has_yield(s: &Stmt) -> bool {
 pub fn expr_has_yield(e: &Expr) -> bool {
     match e {
         Expr::Yield(_) => true,
+        Expr::Walrus(_, x) => expr_has_yield(x),
         Expr::Unary(_, x) | Expr::Await(x) | Expr::Attr(x, _) => expr_has_yield(x),
         Expr::Binary(_, a, b) | Expr::BoolOp(_, a, b) => expr_has_yield(a) || expr_has_yield(b),
         Expr::Compare(a, ops) => expr_has_yield(a) || ops.iter().any(|(_, r)| expr_has_yield(r)),
