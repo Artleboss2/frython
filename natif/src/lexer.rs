@@ -21,7 +21,8 @@ pub enum Tok {
     Amp, Pipe, Caret, Tilde, LShift, RShift,
     Eq, EqEq, NotEq, Lt, Le, Gt, Ge,
     PlusEq, MinusEq, StarEq, StarStarEq, SlashEq, SlashSlashEq, PercentEq,
-    AmpEq, PipeEq, CaretEq, LShiftEq, RShiftEq,
+    AmpEq, PipeEq, CaretEq, LShiftEq, RShiftEq, AtEq,
+    Walrus, Arrow, Ellipsis,
     LParen, RParen, LBracket, RBracket, LBrace, RBrace,
     Comma, Colon, Dot, Semi, At,
     Newline, Indent, Dedent, Eof,
@@ -470,9 +471,10 @@ impl Lexer {
                 lexer.bump();
             }
         };
-        let three = |a: char, b: char, c: char| c_match(c, n, n2, a, b, c);
+        let three = |a: char, b: char, d: char| c_match(c, n, n2, a, b, d);
         let two = |a: char, b: char| c == a && n == Some(b);
-        let tok = if three('*', '*', '=') { take(self, 3); Tok::StarStarEq }
+        let tok = if three('.', '.', '.') { take(self, 3); Tok::Ellipsis }
+        else if three('*', '*', '=') { take(self, 3); Tok::StarStarEq }
         else if three('/', '/', '=') { take(self, 3); Tok::SlashSlashEq }
         else if three('<', '<', '=') { take(self, 3); Tok::LShiftEq }
         else if three('>', '>', '=') { take(self, 3); Tok::RShiftEq }
@@ -484,6 +486,9 @@ impl Lexer {
         else if two('>', '=') { take(self, 2); Tok::Ge }
         else if two('<', '<') { take(self, 2); Tok::LShift }
         else if two('>', '>') { take(self, 2); Tok::RShift }
+        else if two('@', '=') { take(self, 2); Tok::AtEq }
+        else if two(':', '=') { take(self, 2); Tok::Walrus }
+        else if two('-', '>') { take(self, 2); Tok::Arrow }
         else if two('+', '=') { take(self, 2); Tok::PlusEq }
         else if two('-', '=') { take(self, 2); Tok::MinusEq }
         else if two('*', '=') { take(self, 2); Tok::StarEq }
