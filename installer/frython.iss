@@ -46,12 +46,13 @@ WizardSizePercent=110
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "addtopath"; Description: "Ajouter Frython au PATH (commande « frython » dans le terminal)"; GroupDescription: "Options :"
+Name: "addtopath"; Description: "Ajouter Frython au PATH (commandes « frython » et « fryfri » dans le terminal)"; GroupDescription: "Options :"
 Name: "associate"; Description: "Associer les fichiers .fy à Frython"; GroupDescription: "Options :"
 Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDescription: "Options :"; Flags: unchecked
 
 [Files]
 Source: "build\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\dist\fryfri.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\frython.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\documentation.md"; DestDir: "{app}"; Flags: ignoreversion
@@ -196,6 +197,7 @@ begin
     '• Threads natifs sans GIL : journaux, images, SHA-256 en parallèle' + #13#10 +
     '• Modules natifs : regex, empreintes, fichiers, images, parallélisme' + #13#10 +
     '• Paquets : importez vos modules .fy et dossiers avec __init__.fy' + #13#10 +
+    '• fryfri : installez des paquets .fy depuis le dépôt Artleboss2/fryfri' + #13#10 +
     '• Aucun droit administrateur requis, installation pour votre compte';
 
   { --- Page d'options personnalisée --- }
@@ -205,9 +207,9 @@ begin
     'Choisissez ce que Frython doit configurer sur cet ordinateur.');
   W := PageOptions.SurfaceWidth;
 
-  CreerCase(PageOptions, ScaleY(6), 'Ajouter Frython au PATH (commande « frython » dans le terminal)', ChkPath);
+  CreerCase(PageOptions, ScaleY(6), 'Ajouter Frython au PATH (commandes « frython » et « fryfri » dans le terminal)', ChkPath);
   CreerDescription(PageOptions, ScaleY(34),
-    'Ajoute le dossier d''installation au PATH de votre compte. La commande « frython » fonctionne alors dans tous les terminaux.', LblPath);
+    'Ajoute le dossier d''installation au PATH de votre compte. Les commandes « frython » et « fryfri » fonctionnent alors dans tous les terminaux.', LblPath);
 
   CreerCase(PageOptions, ScaleY(84), 'Associer les fichiers .fy à Frython', ChkAssoc);
   CreerDescription(PageOptions, ScaleY(112),
@@ -293,7 +295,7 @@ begin
     WizardForm.FinishedHeadingLabel.Caption := 'Frython est prêt !';
     WizardForm.FinishedLabel.Caption :=
       'Frython {#AppVersion} a été installé avec succès.' + #13#10#13#10 +
-      'Tapez « frython --version » dans un nouveau terminal pour vérifier.' + #13#10 +
+      'Tapez « frython --version » ou « fryfri --version » dans un nouveau terminal pour vérifier.' + #13#10 +
       'Documentation, exemples et paquet « statistiques » sont dans le dossier d''installation.';
   end;
 end;
