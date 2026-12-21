@@ -4,6 +4,21 @@
 
 ---
 
+## [2.4.0] — 2026-12-21
+
+### Ajouté
+
+- **Commande `frython --install NOM`** — installe un paquet du dépôt `Artleboss2/fryfri` en donnant seulement son nom, **sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé avec un message explicite qui renvoie vers `frython --ajouter-paquet` pour une installation locale. Les alias `frython --installer NOM`, `frython -i NOM` et `fryfri --installer NOM` restent pris en charge.
+- **Dix nouveaux paquets 100 % Frython** dans `Artleboss2/fryfri`, sans aucun appel Python : `donnees_json` (JSON), `texte_yaml` (YAML simple), `chemins` (chemins de fichiers), `couleurs_terminal` (ANSI), `barre_progression` (barres et durées), `tableau_texte` (tableaux alignés), `analyseur_html` (HTML simple), `videos` (adresses vidéo et manifestes M3U8, inspiré de yt-dlp), `texte_emballage` (emballage de texte) et `configuration` (INI).
+- **`fryfri.exe` dans la release et l'installateur** — la release 2.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-2.4.0.exe` et `SHA256SUMS.txt`.
+
+### Modifié
+
+- `frython --install NOM` remplace l'usage qui obligeait à écrire `NOM.fy` ; la documentation, l'aide, le README, `llms.txt` et le site expliquent la nouvelle syntaxe.
+- L'installateur Windows et la page Packages mentionnent les nouveaux paquets du dépôt fryfri.
+
+---
+
 ## [1.1.3] — 2026-04-09
 
 
