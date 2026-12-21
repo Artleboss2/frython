@@ -72,6 +72,13 @@ CLI:
   global / nonlocal (nonlocalise)       scope declarations
   supprimer (del)          delete name / index / attribute
   non dans (not in)        membership negation
+  correspondre (match)     pattern matching (soft keyword; `match = 3` still assigns)
+  cas (case)               branch of `correspondre` (soft keyword); `_` is the wildcard
+
+Pattern matching supports literals, name captures, tuples/lists, `|` alternatives,
+the `_` wildcard and `si` guards; bound names are usable in the branch and guard.
+`type Alias = int` (PEP 695) is NOT supported; `type` remains the built-in function.
+The `::` operator does not exist in Python and is not accepted.
 
 Supported control-flow extensions: `avec`/`with` (calls `__enter__`/`__exit__` or
 `__entrer__`/`__sortir__`, closes files automatically), generator functions with
@@ -93,10 +100,29 @@ completion synchronously; there is no built-in event loop.
   Tuple    (1, 2, 3)          (type name: tuple)
   Dict     {"a": 1, "b": 2}   (type name: dictionnaire)
   Set      {1, 2, 3}          (type name: ensemble)
+  Frozenset ensemble_fige([1, 2])
+  Bytes    octets("abc", "utf-8") / octets([1, 2])   (type name: octets)
+  Bytearray tableau_octets([1, 2])                  (type name: tableau_octets)
+  Complex  1 + 2j, complexe(1, 2)                   (type name: complexe)
+  Memoryview vue_memoire(octets([1, 2, 3]))         (type name: vue_memoire)
+  Slice    tranche(1, 5, 2)                         (type name: tranche)
   Range    intervalle(5), intervalle(1, 10), intervalle(0, 10, 2)
 
-Operators: + - * / // % ** & | ^ ~ << >> == != < <= > >= et ou non dans non dans
-est, non est. Augmented assignments: += -= *= /= //= %= **= &= |= ^= <<= >>=.
+Operators: + - * / // % ** @ & | ^ ~ << >> == != < <= > >= et ou non dans non dans
+est, non est. `@` is matrix product on lists/tuples (scalar product when both
+operands are 1-D). Augmented assignments: += -= *= /= //= %= **= &= |= ^= <<= >>=
+@=. Walrus `(n := expr)`, ellipsis `...`, annotations `x: entier` and `-> entier`
+(ignored at runtime) are accepted.
+
+Other built-in types and class-level helpers: propriete (property), objet (object),
+point_arret (breakpoint), appelable (callable), repertoire (dir), hacher (hash),
+identifiant (id), variables (vars), variables_globales (globals), variables_locales
+(locals), a_attribut (hasattr), obtenir_attribut (getattr), definir_attribut (setattr),
+supprimer_attribut (delattr), est_sous_classe (issubclass), est_instance (isinstance
+for classes AND built-in types/names like `est_instance(1, entier)`), division_modulo
+(divmod), representation (repr), binaire/octal/hexadecimal, en_ascii (ascii),
+methode_statique (staticmethod), methode_classe (classmethod), compiler (compile),
+evaluer (eval), executer (exec), iterer_async (aiter), prochain_async (anext).
 Boolean `et`, `ou`, `non` short-circuit and return operands like Python.
 
 Slicing: liste[debut:fin:pas], chaine[...], tuple[...]. Negative indices work.
@@ -144,9 +170,36 @@ Slicing: liste[debut:fin:pas], chaine[...], tuple[...]. Negative indices work.
   super                     super() inside a method
   estinstance / isinstance  estinstance(value, Classe) for user classes;
                             estinstance(value, type(x)) checks a type name.
+                            est_instance / isinstance accepts built-in types
+                            and French type names too: est_instance(1, entier) is True.
                             NOTE: estinstance(1, entier) is False (not a class).
+  variables_globales / globals, variables_locales / locals, variables / vars
+                            return the globals mapping; in native Frython, locals() inside
+                            a function is a known limitation (it also returns globals).
+                            repertoire(module_natif) returns [] for native modules.
   aide / help               print short help
   sortir / exit / quitter   exit the program (optional code)
+  octets / bytes            octets(source, encodage="utf-8"), octets(n) zero bytes
+  tableau_octets / bytearray  mutable byte array
+  complexe / complex        complex(real=0, imag=0)
+  vue_memoire / memoryview  memoryview of bytes/bytearray
+  ensemble_fige / frozenset immutable set
+  tranche / slice           slice(start, stop, step)
+  propriete / property      property(fget, fset, fdel, doc) with .accesseur/.modificateur/
+                            .suppresseur; `@propriete` decorator also works
+  methode_statique / staticmethod, methode_classe / classmethod
+  objet / object            base object
+  representation / repr     representation string
+  appelable / callable, repertoire / dir, hacher / hash, identifiant / id
+  a_attribut / hasattr, obtenir_attribut / getattr, definir_attribut / setattr,
+  supprimer_attribut / delattr, est_sous_classe / issubclass, est_instance / isinstance
+                            (est_instance accepts built-in types and French type names;
+                             estinstance remains for user classes)
+  binaire / bin, octal / oct, hexadecimal / hex, en_ascii / ascii
+  division_modulo / divmod (alias divmod still accepted)
+  variables_globales / globals, variables_locales / locals, variables / vars
+  iterer_async / aiter, prochain_async / anext, prochain / next
+  compiler / compile, evaluer / eval, executer / exec, point_arret / breakpoint
 
 Keyword arguments:
   afficher(x, sep=" ", fin="\n")   (aliases: separateur, separateur accentue; end)
@@ -186,9 +239,66 @@ Dict methods:
   copier / copy, definir_defaut / setdefault (defini).
 
 Set methods:
-  ajouter / add, retirer / remove, union, intersection, difference,
-  vider / clear, copier / copy.
+  ajouter_ensemble / ajouter / add, retirer / remove, ecarter / discard,
+  union, intersection, difference, difference_symetrique / symmetric_difference,
+  difference_sur_place, intersection_sur_place, difference_symetrique_sur_place,
+  est_disjoint / isdisjoint, est_sous_ensemble / issubset, est_sur_ensemble /
+  issuperset, extraire_aleatoire / pop, mettre_a_jour / update,
+  vider / clear, copier / copy. Frozensets: copier, union, intersection,
+  difference, difference_symetrique, est_disjoint, est_sous_ensemble, est_sur_ensemble.
   Membership tests: `x dans ensemble`, `x non dans ensemble`.
+
+String methods (complements):
+  replier_casse / casefold, inverser_casse / swapcase, expandre_tabs / expandtabs,
+  formater_map / format_map, est_ascii, est_decimal, est_identifiant, est_imprimable,
+  est_titre / istitle, partitionner / partition, rpartitionner / rpartition,
+  supprimer_prefixe, supprimer_suffixe, trouver_dernier / rfind, indice_dernier /
+  rindex, diviser_droite / rsplit, diviser_lignes / splitlines, creer_table /
+  maketrans, traduire / translate, encoder / encode (returns bytes).
+
+Bytes / bytearray methods:
+  decoder / decode, hexadecimal / hex, depuis_hexadecimal / fromhex (classmethod on
+  `octets`), compter, trouver, trouver_dernier, indice, indice_dernier, commencer_par,
+  finir_par, diviser, diviser_droite, diviser_lignes, joindre, remplacer,
+  supprimer_prefixe, supprimer_suffixe, supprimer_espaces, supprimer_espaces_gauche,
+  supprimer_espaces_droite, aligner_gauche, aligner_droite, centrer, remplir_zeros,
+  majuscule, minuscule, capitaliser, titrer, inverser_casse, expandre_tabs,
+  est_ascii, est_alpha, est_alphanum, est_digit, est_minuscule, est_majuscule,
+  est_espace, est_titre, partitionner, rpartitionner, creer_table, traduire.
+  bytearray adds: ajouter/append, etendre, inserer, extraire/pop, retirer, vider,
+  copier, redimensionner/resize, inverser.
+
+Memoryview methods:
+  reinterpreter / cast, compter / count, indice / index, hexadecimal / hex,
+  liberer / release, en_octets / tobytes (`vers_octets` is int.to_bytes),
+  vers_liste / tolist, en_lecture_seule / toreadonly.
+
+  Byte translation tables: octets.creer_table(from, to) / bytes.maketrans returns a
+  256-byte table (type octets); octets("abc").traduire(table[, delete]) /
+  bytes.translate(table[, delete]) accepts that table or a {index: byte} dict and
+  removes the bytes listed in the optional delete argument.
+
+  Numbers, bools, complex:
+  int: rapport_entier / as_integer_ratio, compter_bits / bit_count, longueur_bits /
+  bit_length, vers_octets / to_bytes(length=1, byteorder="big"), hexadecimal / hex,
+  conjugue, est_entier / is_integer, depuis_octets / from_bytes (classmethods:
+  entier.depuis_octets, booleen.depuis_octets, decimal.depuis_hexadecimal,
+  complexe.depuis_nombre). Native integers are signed 64-bit; overflow raises
+  ErreurDebordement.
+
+Tuple / range / slice / dict / property / type extras:
+  tuple.index/compter, intervalle.index/compter, tranche.indices / slice.indices,
+  dictionnaire.depuis_cles / fromkeys (classmethod), dictionnaire.extraire_dernier
+  / popitem, dictionnaire.obtenir_ou_creer / setdefault, propriete.accesseur /
+  getter, propriete.modificateur / setter, propriete.suppresseur / deleter,
+  type.ordre_resolution / mro (classmethod on type).
+  ensemble_fige / frozenset is immutable, hashable and reports type "ensemble_fige";
+  copy and non-mutating set operations on a frozen set return a frozen set.
+  NOTE on transpiler output: native `octets("abc")` defaults to UTF-8, but the Python
+  emitted by the transpiler calls `bytes("abc")`; pass the encoding explicitly
+  (`octets("abc", "utf-8")`) when the code will run as Python.
+  Full 379-item French mapping: docs/fonctions-francais.md; checker:
+  python outils/verifier_fonctions_francais.py.
 
 File objects (from `f = ouvrir(chemin, mode)`):
   lire / read             lire_ligne / readline       lignes / lines
