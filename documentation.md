@@ -53,7 +53,7 @@ pour i dans intervalle(5):
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
 - ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 2.3 bat CPython 3.14.3 sur les huit benchmarks comparés : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
-- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …) et 49 exemples dans `examples/`.
+- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, paquets autonomes `paquets/<nom>/<nom>.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …), dépôt communautaire `Artleboss2/fryfri` installé avec `fryfri --installer <nom>` et 49 exemples dans `examples/`.
 - 📦 **Autonome** : un seul fichier `frython.exe` (environ 1 Mo), installateur Windows, aucune dépendance.
 - 🤖 **Amical avec les IA** : `llms.txt` et `llms-full.txt` permettent aux modèles de langage d'apprendre et de générer du code Frython correct.
 - 🎓 **Lisible** : la syntaxe par indentation et les mots-clés français en font un excellent langage d'apprentissage.
@@ -114,7 +114,15 @@ frython --ajouter-paquet D       # installer un paquet (.fy ou dossier avec __in
 frython --paquets                # lister paquets installés et chemins de recherche
 frython --retirer-paquet N       # désinstaller un paquet
 frython --update                 # mettre à jour frython.exe (Windows, SHA-256 vérifié)
+
+fryfri --installer NOM           # télécharger et installer un paquet depuis Artleboss2/fryfri
+fryfri --desinstaller NOM        # désinstaller un paquet installé
+fryfri --paquets                 # lister les paquets installés
+fryfri --version                 # version de fryfri
+fryfri --aide                    # aide de fryfri
 ```
+
+`fryfri --installer geometrie` télécharge `https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy`, vérifie la structure du fichier, lance le script d'installation Frython qu'il contient et installe le paquet dans `~/.frython/paquets/geometrie/`. Chaque fichier `paquets/<nom>/<nom>.fy` est généré automatiquement par le dépôt `fryfri` à partir de `paquets/<nom>/source/` et contient son script d'installation ainsi que son code.
 
 Sous Windows, `frython --update` interroge GitHub Releases, compare les versions, télécharge `frython.exe`, vérifie son empreinte SHA-256 avec `SHA256SUMS.txt` et remplace le binaire après un test `--version`. Les paquets de `~/.frython/paquets` sont conservés. Sur les autres systèmes, la commande l'indique clairement et invite à recompiler depuis les sources.
 
@@ -434,7 +442,7 @@ Il n'y a pas de `factorielle` ni de `pgcd` dans `mathematiques` (utilisez `**`, 
 |---|---|
 | `regex` (`re`, `expressions`) | `compiler(motif)` → objet regex ; `chercher(motif, texte)` → première correspondance ou `Rien` ; `correspond(motif, texte)` → booléen (correspondance complète) ; `trouver_tous(motif, texte)` → liste ; `remplacer(motif, texte, remplacement)` (références `$1`, `$2`…) ; `diviser(motif, texte)` → liste. Le motif peut être une chaîne ou un objet regex. Méthodes d'un objet regex : `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser` ; propriétés `.motif` (chaîne) et `.groupes` (nombre de groupes). Syntaxe : littéraux, `.`, classes `[a-z]`/`[^…]`, `\d \D \w \W \s \S \b \B`, ancres `^ $`, groupes `(…)` et `(?:…)` (jusqu'à 15 groupes capturés), alternatives `\|`, quantificateurs `* + ? {m} {m,} {m,n}` gourmands ou paresseux (`?`). Moteur natif : chemin rapide sur octets pour le texte ASCII, moteur par caractères pour l'UTF-8 (accents, classes, `.` et `\b`). |
 | `empreintes` (`hashlib`, `sha`, `crypto`) | `sha256(texte)` → empreinte hexadécimale de 64 caractères ; `sha256_fichier(chemin)` → SHA-256 d'un fichier lu en flux. Implémentation FIPS 180-4 native. |
-| `fichiers` (`os`, `fs`) | `parcourir(dossier)` → liste triée de tous les fichiers (récursif, sans suivre les liens symboliques) ; `lister(dossier)` → noms triés ; `existe(chemin)` ; `taille(chemin)` ; `nom(chemin)` ; `extension(chemin)` ; `lire_texte(chemin)` ; `ecrire_texte(chemin, texte)` ; `creer_dossier(chemin)` ; `effacer(chemin)` (fichier ou dossier, sans erreur s'il n'existe pas) ; `joindre(a, b)` ; `dossier_parent(chemin)` ; `dossier_temporaire()`. |
+| `fichiers` (`os`, `fs`) | `parcourir(dossier)` → liste triée de tous les fichiers (récursif, sans suivre les liens symboliques) ; `lister(dossier)` → noms triés ; `existe(chemin)` ; `taille(chemin)` ; `nom(chemin)` ; `extension(chemin)` ; `lire_texte(chemin)` ; `ecrire_texte(chemin, texte)` ; `creer_dossier(chemin)` ; `effacer(chemin)` (fichier ou dossier, sans erreur s'il n'existe pas) ; `joindre(a, b)` ; `dossier_parent(chemin)` ; `dossier_temporaire()` ; `dossier_personnel()`. |
 | `image` (`images`) | `charger(chemin)` → image PPM (P3 texte ou P6 binaire) ; `enregistrer(image, chemin)` ; `largeur(image)`, `hauteur(image)` ; `niveaux_gris(image)` (alias `gris`) ; `flou(image)` (boîte 3×3) ; `contours(image)` (Sobel sur luminance) ; `appliquer(image, filtre)` avec `"gris"`, `"flou"`, `"contours"`. Méthodes d'une image : `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer(chemin)`. |
 | `parallélisme` (`threading`, `threads`, `parallel`, `multiprocessing`) | `nb_coeurs()` ; `empreintes_fichiers(chemins)` → dictionnaire chemin → SHA-256 calculé sur plusieurs threads (jusqu'à 2 × cœurs) ; `analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)` → dictionnaire `lignes`, `erreurs`, `ips`, `top`, `threads` ; `traiter_images(chemins, filtre, dossier_sortie)` → nombre d'images traitées en parallèle. Tous les threads sont de vrais threads natifs Rust (`std::thread::scope`), sans GIL. |
 
@@ -454,7 +462,7 @@ afficher(sha256_fichier("notes.txt"))
 
 ### 9.3 Paquets et modules utilisateur
 
-Frython charge des modules `.fy` et des **paquets** (dossiers contenant `__init__.fy`), imbriqués sur plusieurs niveaux :
+Frython charge des modules `.fy` et des **paquets** (dossiers contenant `__init__.fy`, ou dossiers `<nom>/<nom>.fy` installés par `fryfri`), imbriqués sur plusieurs niveaux :
 
 ```python
 importer mesoutils                      # mesoutils.fy ou mesoutils/__init__.fy
@@ -468,7 +476,8 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 - Un module s'exécute une seule fois puis est mis en cache (`importer` deux fois ne le réexécute pas).
 - Chaque module possède `__name__`, `__file__` et, pour un paquet, `__paquet__`.
 - **Chemins de recherche** : dossier du script, dossier courant, `bibliotheque/` du dossier courant, `bibliotheque/` et `paquets/` à côté de l'exécutable, `FRYTHONPATH` (séparateur `;` sous Windows, `:` ailleurs), `~/.frython/paquets`.
-- **Installation** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
+- **Installation** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy`, `<nom>.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
+- **fryfri** : `fryfri --installer nom` récupère `https://github.com/Artleboss2/fryfri/tree/main/paquets/nom/nom.fy`, vérifie le fichier, lance son script d'installation Frython et installe le paquet dans `~/.frython/paquets/nom/` (`nom.fy` et sous-modules éventuels). `fryfri --desinstaller nom` désinstalle, `fryfri --paquets` liste les paquets installés. Le dépôt `fryfri` contient les 13 paquets officiels et `exemple` ; son workflow GitHub Actions génère automatiquement `paquets/<nom>/<nom>.fy` à partir de `paquets/<nom>/source/`.
 - La bibliothèque officielle `bibliotheque/` fournit 13 paquets prêts à l'emploi : `statistiques`, `geometrie`, `probabilites`, `chaines`, `structures`, `algorithmes`, `fractions`, `csv_simple`, `dates`, `validation`, `markdown_simple`, `unites` et `pourcentages`. Chaque paquet est un dossier avec `__init__.fy`, souvent complété par des sous-modules ; voir `bibliotheque/README.md`.
 - Les modules utilisateur s'exécutent en mode arbre (toutes les fonctionnalités du langage) ; les scripts principaux avec imports restent compilés en bytecode pour le code courant.
 - **Modules `.py` et packages namespace** : les modules `.py` compatibles avec la syntaxe Frython (alias français ou anglais) et les dossiers sans `__init__.fy`/`__init__.py` sont chargeables. Les paquets Python externes qui exigent CPython ou des extensions C (pip) ne le sont pas, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
