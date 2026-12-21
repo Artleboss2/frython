@@ -19,7 +19,7 @@ PACKAGES = [
     {
         "id": "statistiques",
         "name": "statistiques",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · paquet officiel",
         "icon": "st",
         "category": "data",
@@ -46,7 +46,7 @@ PACKAGES = [
     {
         "id": "regex",
         "name": "regex",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · module natif",
         "icon": "re",
         "category": "data cli",
@@ -73,7 +73,7 @@ PACKAGES = [
     {
         "id": "empreintes",
         "name": "empreintes",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · module natif",
         "icon": "em",
         "category": "crypto cli",
@@ -100,7 +100,7 @@ PACKAGES = [
     {
         "id": "fichiers",
         "name": "fichiers",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · module natif",
         "icon": "fi",
         "category": "cli data",
@@ -127,7 +127,7 @@ PACKAGES = [
     {
         "id": "image",
         "name": "image",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · module natif",
         "icon": "im",
         "category": "data",
@@ -154,7 +154,7 @@ PACKAGES = [
     {
         "id": "parallelisme",
         "name": "parallelisme",
-        "version": "2.3.0",
+        "version": VERSION,
         "badge": "Vérifié · module natif",
         "icon": "pa",
         "category": "cli data",
@@ -288,6 +288,100 @@ for _p in PAQUETS_BIBLIOTHEQUE:
         "history": ["2.3.0 (21 déc. 2026) — ajout du paquet officiel " + _nom + " à la bibliothèque."],
     })
 
+FRYFRI_PAQUETS = [
+    ("analyseur_html", "ah", "data web",
+     "Analyse et génération de HTML : balises, attributs, liens, images, tableaux, texte brut et entités.",
+     "extraire_balises, extraire_attributs, extraire_liens, extraire_images, extraire_tableau, extraire_titre, texte_brut, extraire_texte, decoder_entites, echapper, retirer_commentaires, composer_balise.",
+     ["Inspiré de BeautifulSoup, écrit en Frython pur sans appel Python ni accès réseau.",
+      "<code>texte_brut(html)</code> retire balises, commentaires, scripts et styles ; <code>extraire_liens(html)</code> renvoie les liens et leurs textes.",
+      "Exemple : <code>frython --install analyseur_html</code> puis <code>importer analyseur_html</code>."],
+     "analyseur html balises attributs liens images tableau titre texte brut entites echapper composer beautifulsoup web"),
+    ("barre_progression", "bp", "cli",
+     "Barres de progression, comptes, débits, durées et temps restant formatés en texte.",
+     "formater_barre, formater_progression, resume, pourcentage, formater_compte, temps_restant, debit, formater_debit, formater_duree, phases.",
+     ["Inspiré de tqdm, écrit en Frython pur ; les fonctions renvoient du texte sans impression directe.",
+      "<code>formater_barre(3, 10)</code> et <code>resume(3, 10, 2.0)</code> produisent barre, débit et temps restant.",
+      "<code>formater_duree(3725)</code> renvoie <code>1 h 02 min 03 s</code>."],
+     "barre progression tqdm pourcentage debit duree temps restant compteur cli"),
+    ("chemins", "ch", "cli",
+     "Manipulation de chemins de fichiers sur chaînes : normalisation, jointure, parent, extension et analyse.",
+     "normaliser, joindre, joindre_tout, dossier_parent, nom_fichier, nom_sans_extension, extension, remplacer_extension, ajouter_extension, est_absolu, est_relatif, racine, parties, analyser, est_dans.",
+     ["Inspiré de pathlib et os.path, écrit en Frython pur ; aucun accès disque ni appel système.",
+      "Les séparateurs <code>/</code> et <code>\\</code> sont acceptés et normalisés en <code>/</code> ; <code>normaliser</code> traite <code>.</code> et <code>..</code>.",
+      "<code>analyser(chemin)</code> renvoie un dictionnaire détaillé (nom, parent, extension…)."],
+     "chemins pathlib os.path normaliser joindre parent extension nom fichier racine analyser cli"),
+    ("configuration", "cf", "data cli",
+     "Lecture et écriture de configuration INI : sections, clés typées, commentaires et fusion.",
+     "analyser, vers_ini, formater, valider, sections, obtenir, obtenir_entier, obtenir_decimal, obtenir_booleen, obtenir_liste, fusionner.",
+     ["Inspiré de configparser, écrit en Frython pur ; tout travaille sur des chaînes, sans accès fichier.",
+      "Sections <code>[nom]</code>, clés <code>cle = valeur</code> ou <code>cle : valeur</code>, commentaires <code>#</code> et <code>;</code>, valeurs entre guillemets.",
+      "Erreurs explicites avec le numéro de ligne (<code>ErreurValeur</code>)."],
+     "configuration ini configparser sections cles analyser vers_ini valider obtenir fusionner data cli"),
+    ("couleurs_terminal", "ct", "cli",
+     "Coloration ANSI pour le terminal : couleurs, fonds, styles, bandeaux et retrait des séquences.",
+     "colorer, couleur, fond, gras, attenue, italique, souligne, inverse, barre, code_couleur, code_fond, code_style, retablir, depouiller, bandeau, nuances, styles_disponibles.",
+     ["Inspiré de colorama, écrit en Frython pur ; les fonctions renvoient des chaînes sans écriture directe.",
+      "Couleurs : <code>noir</code>, <code>rouge</code>, <code>vert</code>, <code>jaune</code>, <code>bleu</code>, <code>magenta</code>, <code>cyan</code>, <code>blanc</code>, <code>gris</code> et variantes <code>_vif</code>.",
+      "Avec <code>actif=Faux</code>, le texte est renvoyé sans code ANSI."],
+     "couleurs terminal ansi colorama colorer fond gras italique souligne depouiller bandeau cli"),
+    ("donnees_json", "dj", "data",
+     "Analyseur et générateur JSON : objets, tableaux, chaînes échappées, nombres, booléens et Rien.",
+     "analyser, formater, vers_texte, valider.",
+     ["Inspiré du module Python json, écrit en Frython pur ; aucun appel Python ni accès fichier ou réseau.",
+      "<code>analyser(texte)</code> renvoie listes, dictionnaires et valeurs Frython ; <code>formater</code> produit un JSON indenté.",
+      "Refuse virgules finales, zéros en tête et texte après la valeur, avec erreurs françaises et position."],
+     "donnees json json analyser formater vers_texte valider parser data"),
+    ("tableau_texte", "tt", "cli data",
+     "Tableaux alignés en texte : bordures Unicode ou ASCII, en-têtes, colonnes et Markdown.",
+     "formater, formater_markdown, formater_dictionnaire, largeurs_colonnes, tronquer_texte, extraire_colonnes.",
+     ["Inspiré de tabulate, écrit en Frython pur sans dépendance.",
+      "<code>bordures</code> : <code>unicode</code>, <code>simple</code>, <code>markdown</code> ou <code>compact</code> ; <code>alignements</code> par colonne.",
+      "Accepte des listes de listes ou de dictionnaires ; <code>formater_dictionnaire</code> produit un tableau Clé/Valeur."],
+     "tableau texte tabulate formater markdown bordures colonnes aligner dictionnaire cli data"),
+    ("texte_emballage", "te", "cli",
+     "Mise en forme de texte : emballage par largeur, indentation, troncature, centrage, colonnes et cadre.",
+     "emballer, indenter, tronquer, centrer, colonnes, encadrer, decouper_paragraphes, compter_mots.",
+     ["Inspiré de textwrap, écrit en Frython pur sans dépendance.",
+      "<code>emballer(texte, largeur, couper_mots)</code> découpe en lignes d'au plus <code>largeur</code> caractères.",
+      "<code>colonnes(texte, largeur, nombre, espace)</code> dispose le texte sur plusieurs colonnes."],
+     "texte emballage textwrap emballer indenter tronquer centrer colonnes encadrer paragraphes cli"),
+    ("texte_yaml", "ty", "data",
+     "Analyse et génération d'un sous-ensemble courant de YAML : objets, listes, scalaires et validation.",
+     "analyser, vers_yaml, valider.",
+     ["Inspiré de PyYAML, écrit en Frython pur sans accès fichier ou réseau.",
+      "Objets et listes imbriqués par indentation, commentaires <code>#</code>, listes d'objets, collections en ligne et scalaires.",
+      "Erreurs explicites avec le numéro de ligne (<code>ErreurValeur</code>)."],
+     "texte yaml yaml analyser vers_yaml valider pyyaml configuration data"),
+    ("videos", "vi", "web data",
+     "Analyse d'adresses vidéo et de manifestes M3U8 : identifiant YouTube, qualités, durée, taille et nom de fichier.",
+     "identifiant, analyser_adresse, adresse_courte, adresse_watch, adresse_integree, analyser_manifeste_m3u8, analyser_attributs, formats_manifeste, choisir_format, duree_totale, nombre_segments, resume_manifeste, formater_duree, formater_taille, nom_fichier_sur.",
+     ["Inspiré de yt-dlp, écrit en Frython pur ; aucun téléchargement ni appel réseau ou Python.",
+      "Reconnaît <code>youtube.com/watch?v=ID</code>, <code>youtu.be/ID</code>, shorts, embed, live et un identifiant seul de 11 caractères.",
+      "Analyse un manifeste HLS M3U8, trie les variantes de qualité et prépare un nom de fichier sûr."],
+     "videos video yt-dlp youtube m3u8 hls manifeste format qualite identifiant telechargement web data"),
+]
+for _p in FRYFRI_PAQUETS:
+    _nom, _icone, _categorie, _resume, _api, _readme, _recherche = _p
+    PACKAGES.append({
+        "id": _nom,
+        "name": _nom,
+        "version": VERSION,
+        "badge": "Vérifié · dépôt fryfri",
+        "icon": _icone,
+        "category": _categorie,
+        "license": "MIT",
+        "downloads": "Dépôt fryfri",
+        "updated": "21 déc. 2026",
+        "summary": _resume,
+        "search": _recherche + " paquet fryfri " + _nom,
+        "status": "Paquet du dépôt Artleboss2/fryfri, écrit en Frython pur (aucun appel Python), installé par frython --install NOM (sans .fy).",
+        "install": "# Paquet du dépôt Artleboss2/fryfri (nom sans .fy)\nfrython --install " + _nom + "\n\nimporter " + _nom,
+        "api": _api,
+        "readme": _readme,
+        "deps": "Aucune dépendance externe — paquet .fy autonome écrit en Frython pur (aucun appel Python).",
+        "history": ["2.4.0 (21 déc. 2026) — nouveau paquet 100 % Frython publié dans le dépôt fryfri."],
+    })
+
 PKG_MAP = {
     p["id"]: {
         "badge": p["badge"], "name": p["name"], "summary": p["summary"], "version": p["version"],
@@ -322,20 +416,23 @@ def build_packages():
 </button>"""
         )
 
-    cmd_install = r"""frython --ajouter-paquet .\mon_paquet   # dossier avec __init__.fy ou fichier .fy
+    cmd_install = r"""frython --install geometrie        # paquet du dépôt fryfri, nom sans .fy
+frython --ajouter-paquet .\mon_paquet   # paquet local : dossier avec __init__.fy ou fichier .fy
 frython --paquets                       # liste les paquets installés et les chemins
 frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/paquets"""
 
-    nb_paquets = len(PACKAGES) - NB_MODULES_NATIFS
+    nb_bibliotheque = sum(1 for p in PACKAGES if p["badge"] == "Vérifié · paquet officiel")
+    nb_fryfri = len(PACKAGES) - NB_MODULES_NATIFS - nb_bibliotheque
+    nb_paquets = nb_bibliotheque + nb_fryfri
     body = page_hero(
         "Registre de packages",
-        f"Le catalogue des briques Frython : 5 modules natifs vérifiés et {nb_paquets} paquets officiels .fy livrés dans bibliotheque/. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
+        f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython). Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
         [("Accueil", ""), ("Packages", None)],
         meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">{len(PACKAGES)} entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
         rel="../",
     ) + f"""
 <div class="container">
-  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Aucun paquet tiers n'est encore publié ni installable depuis ce site, et le registre communautaire n'est pas ouvert. Les " + str(len(PACKAGES)) + " fiches ci-dessous décrivent les cinq modules natifs et les " + str(nb_paquets) + " paquets officiels livrés dans <code>bibliotheque/</code> avec Frython " + VERSION + ". Les catégories Base de données et GUI n'ont pas encore de paquet.</p>")}
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert, mais les fiches ci-dessous décrivent les " + str(len(PACKAGES)) + " briques vérifiées : cinq modules natifs, " + str(nb_bibliotheque) + " paquets officiels livrés dans <code>bibliotheque/</code> et " + str(nb_fryfri) + " paquets du dépôt <code>fryfri</code> (dont 10 nouveaux paquets 100 % Frython installés avec <code>frython --install NOM</code>, sans <code>.fy</code>). Les catégories Base de données et GUI n'ont pas encore de paquet.</p>")}
 
   <div class="pkg-toolbar">
     <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
@@ -354,6 +451,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
       <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
     </div>
     {code_block(cmd_install, "powershell", "PowerShell")}
+    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Les 10 nouveaux paquets du dépôt (<code>analyseur_html</code>, <code>barre_progression</code>, <code>chemins</code>, <code>configuration</code>, <code>couleurs_terminal</code>, <code>donnees_json</code>, <code>tableau_texte</code>, <code>texte_emballage</code>, <code>texte_yaml</code>, <code>videos</code>) sont écrits en Frython pur, sans aucun appel Python.</p>
     {callout("warning", "<p><strong>Limites.</strong> Les packages namespace et les modules <code>.py</code> compatibles sont pris en charge depuis la 2.3.0. Pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes exigeant CPython ou des extensions C non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
     <div class="two-col mt-3">
       <div class="dl-card">
@@ -377,14 +475,14 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
-        title="Packages Frython™ — modules natifs, 13 paquets officiels .fy et registre en préparation",
-        desc="Catalogue officiel Frython 2.3.0 : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme) et 13 paquets officiels .fy (statistiques, geometrie, dates, validation, etc.). Recherche, catégories, README, commande d'installation, dépendances et historique.",
+        title="Packages Frython™ — modules natifs, 13 paquets officiels et 10 paquets fryfri",
+        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et 10 nouveaux paquets 100 % Frython du dépôt fryfri (donnees_json, texte_yaml, chemins, videos, etc.). Recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
         extra_head="<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des 5 modules natifs et des 13 paquets officiels .fy de la bibliothèque ; registre communautaire en préparation.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme", tags="packages registre modules paquets")
+    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des 10 nouveaux paquets 100 % Frython du dépôt fryfri.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme analyseur_html barre_progression chemins configuration couleurs_terminal donnees_json tableau_texte texte_emballage texte_yaml videos", tags="packages registre modules paquets")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
@@ -435,7 +533,7 @@ cargo build --release
 ./target/release/frython ../tests_natif/test_rapide.fy
 ./target/release/frython ../tests_natif/test_modules.fy"""
 
-    events_callout = callout("info", "<p><strong>Aucun meetup, atelier ou conférence officielle n'est programmé à ce jour.</strong> Le projet vient de publier Frython 2.3.0 et n'a pas encore de communauté événementielle. Pour être informé, suivez les <a href='" + RELEASES + "' target='_blank' rel='noopener'>releases GitHub</a> ou le <a href='../feed.xml'>flux RSS</a> — nous n'annonçons pas d'événements fictifs.</p>")
+    events_callout = callout("info", "<p><strong>Aucun meetup, atelier ou conférence officielle n'est programmé à ce jour.</strong> Le projet vient de publier Frython " + VERSION + " et n'a pas encore de communauté événementielle. Pour être informé, suivez les <a href='" + RELEASES + "' target='_blank' rel='noopener'>releases GitHub</a> ou le <a href='../feed.xml'>flux RSS</a> — nous n'annonçons pas d'événements fictifs.</p>")
 
     body = page_hero(
         "Communauté & gouvernance",
@@ -637,7 +735,7 @@ def build_blog():
     <div class="section-head">
       <div class="eyebrow">Changelog</div>
       <h2>Notes de version &amp; migration</h2>
-      <p>Chronologie des versions publiées. Pour migrer depuis la 2.2.x, remplacez le binaire ou relancez l'installateur : la 2.3.0 ajoute des fonctionnalités (générateurs, blocs <code>avec</code>, coroutines, <code>eval</code>/<code>exec</code>, <code>.format()</code>, imports <code>.py</code> et packages namespace) sans rupture de syntaxe.</p>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 2.3.x, remplacez le binaire ou relancez l'installateur : la 2.4.0 simplifie l'installation des paquets avec <code>frython --install NOM</code> (nom sans <code>.fy</code>), ajoute 10 paquets 100 % Frython au dépôt <code>fryfri</code> et publie <code>fryfri.exe</code>, sans rupture de syntaxe.</p>
     </div>
     <div class="timeline reveal">{timeline}</div>
   </section>
@@ -657,13 +755,13 @@ def build_blog():
     }
     page = layout(
         title="Blog Frython™ — annonces, ingénierie, tutoriels et changelog",
-        desc="Articles Frython : sortie de la 2.3.0, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.",
+        desc=f"Articles Frython : sortie de la {VERSION}, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.",
         path="blog/", rel="../", active="blog", body=body, jsonld=jsonld,
     )
     write("blog/index.html", page)
 
     add("blog", "Blog", "Blog, annonces & changelog Frython", "Article à la une, grille filtrable par catégorie, flux RSS, newsletter à venir et chronologie des versions.", "blog/", body="blog annonces changelog releases ingénierie tutoriel sécurité communauté flux rss newsletter", tags="blog changelog")
-    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.3.0", "Notes de version de Frython 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes", tags="changelog versions")
+    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 2.4.0", "Notes de version de Frython 2.4.0 (frython --install NOM sans .fy, 10 nouveaux paquets, fryfri.exe), 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 2.4.0 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes frython --install fryfri", tags="changelog versions")
     add("blog", "Blog · RSS", "Flux RSS et lettre mensuelle", "S'abonner au flux RSS 2.0 du blog Frython ; la newsletter n'est pas encore ouverte.", "blog/#newsletter", body="rss flux newsletter lettre mensuelle double opt-in", tags="rss newsletter")
 
     for a in ARTICLES:
