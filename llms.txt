@@ -15,6 +15,7 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - [examples](examples/README.md): 49 example Frython programs (language, native modules and official packages)
 - [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`, `test_bibliotheque.fy`)
 - [bibliotheque](bibliotheque/README.md): 13 official `.fy` packages (statistiques, geometrie, probabilites, chaines, structures, algorithmes, fractions, csv_simple, dates, validation, markdown_simple, unites, pourcentages)
+- [fryfri](https://github.com/Artleboss2/fryfri): le dépôt communautaire de paquets `.fy` ; chaque paquet est un fichier `paquets/<nom>/<nom>.fy` avec son script d'installation, généré automatiquement par GitHub Actions, et s'installe avec `fryfri --installer <nom>`
 - [docs/download/](https://frython.vercel.app/download/): download page (installer, portable exe, SHA-256)
 - [docs/docs/](https://frython.vercel.app/docs/): crawlable web documentation
 - [GitHub Discussions](https://github.com/Artleboss2/frython/discussions): open questions, ideas, usage feedback and project sharing
@@ -29,20 +30,23 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - `frython --ajouter-paquet chemin` — install a `.fy` module or a package folder with `__init__.fy` into `~/.frython/paquets`
 - `frython --paquets` — list installed packages and search paths
 - `frython --retirer-paquet nom` — uninstall a package
+- `fryfri --installer nom` — download `paquets/<nom>/<nom>.fy` from Artleboss2/fryfri, verify it and run its Frython install script into `~/.frython/paquets/<nom>/`
+- `fryfri --desinstaller nom`, `fryfri --paquets`, `fryfri --version`, `fryfri --aide`
 - `frython --update` — update `frython.exe` from GitHub Releases (Windows; downloads the binary, checks SHA-256 with `SHA256SUMS.txt`, tests `--version`)
 
 ## Native modules (Rust, no external dependency)
 
 - `regex` / `re` / `expressions`: `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`; syntax: literals, `.`, `[a-z]` / `[^...]`, `\d \D \w \W \s \S \b \B`, `^ $`, groups `(...)` and `(?:...)` (max 15 captures), `|`, `* + ? {m} {m,} {m,n}` greedy/lazy. Regex values have methods `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser`, and properties `.motif` (source string) and `.groupes` (capture group count). UTF-8 aware: ASCII text uses a fast byte path, non-ASCII text matches per character.
 - `empreintes` / `hashlib` / `sha` / `crypto`: `sha256(texte)` -> 64 hex chars; `sha256_fichier(chemin)` streaming file hash.
-- `fichiers` / `os` / `fs`: `parcourir(dossier)`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`.
+- `fichiers` / `os` / `fs`: `parcourir(dossier)`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`, `dossier_personnel`.
 - `image` / `images`: `charger` / `enregistrer` (PPM P3/P6), `largeur`, `hauteur`, `niveaux_gris` (`gris`), `flou` (3x3 box blur), `contours` (Sobel), `appliquer(image, "gris" | "flou" | "contours")`; image methods `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer()`.
 - `parallelisme` / `threading` / `threads`: `nb_coeurs()`, `empreintes_fichiers(chemins)` (SHA-256 across threads), `analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)` -> dict with `lignes`, `erreurs`, `ips`, `top`, `threads`; `traiter_images(chemins, filtre, dossier_sortie)`. Real OS threads via Rust `std::thread::scope`, no GIL; no garbage collector.
 - Historical modules: `mathematiques` / `math`, `aleatoire` / `random`, `temps` / `time`, `systeme` / `sys`.
 
 ## Packages and user modules (Python-like)
 
-- A module is `nom.fy`; a package is a folder with `__init__.fy`; nested submodules are `pkg/sous.fy` or `pkg/sous/__init__.fy`.
+- A module is `nom.fy`; a package is a folder with `__init__.fy`, or a folder `<nom>/<nom>.fy` installed by `fryfri`; nested submodules are `pkg/sous.fy` or `pkg/sous/__init__.fy`.
+- fryfri package repository: `fryfri --installer nom` fetches `paquets/<nom>/<nom>.fy` from GitHub `Artleboss2/fryfri`, checks its structure and runs the embedded Frython install script; the package is installed into `~/.frython/paquets/<nom>/`. Each `<nom>.fy` is generated automatically by GitHub Actions from `paquets/<nom>/source/`.
 - Syntax: `importer mesoutils`, `de mesoutils.maths importer carre`, `importer paquets.mesoutils comme mu`. Submodules are attached to parent packages (`paquets.mesoutils.maths.carre(6)`).
 - `de paquet importer sous_module` auto-loads the submodule when `__init__.fy` did not import it (Python-like).
 - Namespace packages (folders without `__init__.fy`/`__init__.py`) and compatible `.py` modules are loadable. Limits vs Python: no generic `Thread` API (parallelism goes through the native `parallelisme.*` functions), and external Python packages requiring CPython or C extensions (pip) cannot be loaded.
