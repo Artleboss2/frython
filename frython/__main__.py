@@ -35,6 +35,7 @@ Exemples:
   frython -v programme.fy         Mode verbeux (affiche le code Python)
   frython -c "afficher('Bonjour')"  Exécute une commande directe
   frython --traduire script.py    Traduit un fichier Python en Frython (.fy)
+  frython --update                Met à jour le paquet Python via pip
   frython --version               Affiche la version
 Syntaxe Frython (exemples):
   afficher("Bonjour le monde!")
@@ -79,7 +80,17 @@ Syntaxe Frython (exemples):
         metavar='FICHIER.py',
         help='Traduire un fichier Python (.py) en Frython (.fy)'
     )
+    analyseur.add_argument(
+        '--update', '-U',
+        action='store_true',
+        help='Mettre à jour le paquet Python frython via pip'
+    )
     args = analyseur.parse_args()
+    if args.update:
+        import subprocess
+        print("Mise à jour du paquet Python Frython via pip…")
+        resultat = subprocess.call([sys.executable, '-m', 'pip', 'install', '--upgrade', 'frython'])
+        sys.exit(resultat)
     sys.path.insert(0, os.getcwd())
     from frython.interpreteur import InterpreteurFrython
     from frython.transpileur import transpiler
