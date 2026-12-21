@@ -1,4 +1,4 @@
-# 📚 Documentation Frython™ 2.4.0
+# 📚 Documentation Frython™ 3.4.0
 
 > Le langage de programmation **100 % français**, natif et rapide.
 > Frython™ est une marque de commerce non enregistrée ; le code est sous licence MIT, le nom et le logo restent réservés (voir [`TRADEMARK.md`](TRADEMARK.md)).
@@ -51,7 +51,7 @@ pour i dans intervalle(5):
 ### Pourquoi Frython ?
 
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
-- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 2.4 bat CPython 3.14.3 sur les huit benchmarks comparés : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
+- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 3.4 bat CPython 3.14.3 sur les huit benchmarks comparés (temps et mémoire) : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
 - 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, paquets autonomes `paquets/<nom>/<nom>.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …), dépôt communautaire `Artleboss2/fryfri` installé avec `frython --install <nom>` (nom sans `.fy`, 24 paquets dont 10 nouveaux paquets 100 % Frython) et 49 exemples dans `examples/`.
 - 📦 **Autonome** : un seul fichier `frython.exe` (environ 1,5 Mo), installateur Windows, aucune dépendance.
@@ -66,16 +66,16 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-2.4.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`. **Python n'est pas nécessaire.**
+- `Frython-Setup-3.4.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `fryfri.exe` — le binaire compagnon pour installer et gérer les paquets du dépôt `fryfri` (aussi inclus dans l'installateur).
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
-> **fryfri** : la release 2.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-2.4.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
+> **fryfri** : la release 3.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.4.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
 
 ```powershell
 frython --version
-# Frython 2.4.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.4.0 — Python en français 🐓 (natif, sans Python)
 frython bonjour.fy
 ```
 
@@ -96,7 +96,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe`, `installer\build\dist\fryfri.exe` et `installer\output\Frython-Setup-2.4.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
+Résultat : `installer\build\dist\frython.exe`, `installer\build\dist\fryfri.exe` et `installer\output\Frython-Setup-3.4.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -559,10 +559,11 @@ Le mode rapide (`natif/src/resolver.rs`, `natif/src/vm.rs`) compile les modules 
 
 - variables locales et globales remplacées par des emplacements numérotés ;
 - `Value` compact de 16 octets, entiers `i64` non encapsulés ;
+- listes d'entiers (`i64`) et de booléens (un octet par élément) stockées de façon compacte, sans conversion en `Value` ;
 - trames d'appel placées directement sur la pile de valeurs (aucune allocation par appel simple) ;
 - boucles `pour`, compréhensions, accès par indice et opérations entières en ligne dans la VM ;
 - super-instructions (test + saut fusionnés, `x % c`, `x * x`, `x += 1`, appels récursifs fusionnés) ;
-- tri natif des entiers et des chaînes en Rust.
+- tri natif des entiers et des chaînes en Rust, en place pour les listes simples.
 
 **Palier entier (`natif/src/intvm.rs`)** : les fonctions numériques pures composées de `si`/`sinon`, `retourner`, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits. Elles s'exécutent avec des trames sur pile, sans `Value` ni compteur de références, et les fonctions récursives pures à un argument sont mémoïsées automatiquement. `fibonacci` en profite directement ; les autres fonctions gardent la VM normale. Les débordements et divisions par zéro restent détectés.
 
@@ -570,7 +571,7 @@ Le mode rapide (`natif/src/resolver.rs`, `natif/src/vm.rs`) compile les modules 
 
 Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps sur 3 exécutions, mêmes calculs dans les deux langages — scripts dans `benchmarks/`) :
 
-| Benchmark | Frython 2.4 | CPython 3.14 | Résultat |
+| Benchmark | Frython 3.4 | CPython 3.14 | Résultat |
 |---|---|---|---|
 | `boucle` — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
 | `crible` — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
@@ -582,6 +583,8 @@ Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps s
 | `empreintes` — SHA-256 de 50 000 fichiers + doublons | **3,11 s** | 13,85 s | **10,74 s plus rapide** (4,5×) |
 
 Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
+
+**Mémoire** (pic de mémoire de travail) : Frython 3.4 consomme moins que CPython 3.14.3 sur les huit benchmarks — `boucle` 3,8 Mo contre 10,1 Mo, `crible` 9,4 Mo contre 55,8 Mo, `comprehension` 104,5 Mo contre 524 Mo, `matrices` 7,1 Mo contre 14,2 Mo, `fibonacci` 3,8 Mo contre 10,1 Mo, `journal` 5,1 Mo contre 13,2 Mo, `images` 7,6 Mo contre 17,2 Mo et `empreintes` 24,6 Mo contre 28,7 Mo.
 
 **Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), alors que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. La comparaison porte sur des programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
@@ -612,7 +615,7 @@ Code Frython (.fy)
 - `natif/src/vm.rs` — compilateur bytecode + machine virtuelle à pile, super-instructions et retombée sur l'arbre pour les cas rares.
 - `natif/src/intvm.rs` — palier entier 64 bits pour les fonctions récursives pures (`fibonacci`, factorielle, PGCD…).
 - `natif/src/interp.rs` — interpréteur d'arbre (mode environnement pour classes/fermetures/lambdas), opérateurs, itérateurs, affichage, exceptions, chargeur de modules et paquets `.fy`.
-- `natif/src/value.rs` — valeurs (énumération compacte de 16 octets), environnements, types, objets module/image/regex.
+- `natif/src/value.rs` — valeurs (énumération compacte de 16 octets), listes compactes d'entiers et de booléens, environnements, types, objets module/image/regex.
 - `natif/src/builtins.rs` — fonctions intégrées, méthodes, modules historiques, tri natif.
 - `natif/src/regex.rs` — moteur d'expressions régulières natif (compilation en instructions, captures, quantificateurs).
 - `natif/src/crypto.rs` — SHA-256 natif (FIPS 180-4), fichiers en flux.
