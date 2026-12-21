@@ -142,7 +142,7 @@ def build():
       <ul class="hero-meta">
         <li>{icon('check', 14)} Licence MIT</li>
         <li>{icon('check', 14)} Windows · Linux · macOS (sources)</li>
-        <li>{icon('check', 14)} Binaire autonome 1,08 Mo</li>
+        <li>{icon('check', 14)} Binaire autonome {SIZE_EXE_COURT}</li>
       </ul>
       <div class="hero-stats">
         <div class="hero-stat"><strong>186×</strong><span>plus rapide que CPython sur fib(35)</span></div>
@@ -178,7 +178,7 @@ def build():
         ("terminal", "Automatisation &amp; scripts", "Remplacez les scripts jetables par du Frython lisible : boucles, compréhensions, fichiers, exceptions et f-strings, exécutés sans Python."),
         ("database", "Données &amp; journaux", "Regex natif, SHA-256 en flux et analyse de millions de lignes de journal sur tous les cœurs, sans bibliothèque externe."),
         ("image", "Images &amp; calcul parallèle", "Lecture PPM, niveaux de gris, flou et contours pixel par pixel, répartis sur de vrais threads natifs sans GIL."),
-        ("cpu", "Outils CLI haute performance", "Un binaire Rust d'environ 1 Mo, un démarrage en 13 ms, un REPL, des paquets .fy et des messages d'erreur en français."),
+        ("cpu", "Outils CLI haute performance", "Un binaire Rust de 1,50 Mo, un démarrage en 13 ms, un REPL, des paquets .fy et des messages d'erreur en français."),
     ]
     pillars = f"""
 <section class="section pillars" id="cas-usage">
@@ -186,7 +186,7 @@ def build():
     <div class="section-head centered reveal">
       <div class="eyebrow">Cas d'usage</div>
       <h2>Un langage pour les scripts qui comptent vraiment.</h2>
-      <p>Frython 2.3.0 se concentre sur ce qu'il fait bien : le calcul, les fichiers, les journaux, les images et l'automatisation native. Pas de promesses en l'air.</p>
+      <p>Frython 2.4.0 se concentre sur ce qu'il fait bien : le calcul, les fichiers, les journaux, les images et l'automatisation native. Pas de promesses en l'air.</p>
     </div>
     <div class="pillars-grid" data-reveal-group>
       {''.join(f'<article class="pillar reveal"><div class="pillar-icon">{icon(ic, 19)}</div><div class="pillar-body"><h3>{title}</h3><p>{desc}</p></div></article>' for ic, title, desc in pillars_data)}
@@ -199,7 +199,7 @@ def build():
         ("zap", "Vitesse native", "Machine virtuelle à super-instructions, palier entier 64 bits et mémoïsation automatique de la récursion numérique : <code>fib(35)</code> en 0,014 s, huit benchmarks devant CPython 3.14.3.", "Performance"),
         ("sparkles", "Syntaxe française, zéro friction", "Mots-clés (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>), fonctions, méthodes, modules et erreurs en français. Les alias anglais restent acceptés.", "Langage"),
         ("shield", "Mémoire déterministe, sans GIL", "Valeurs compactes de 16 octets, libération déterministe, pas de ramasse-miettes. Les threads natifs <code>std::thread::scope</code> travaillent sur tous les cœurs sans verrou global.", "Système"),
-        ("layers", "Tooling tout-en-un", "Un seul <code>frython.exe</code> de 1,08 Mo : REPL multi-lignes, <code>--mots-cles</code>, <code>--ajouter-paquet</code>, installateur Windows et association des fichiers <code>.fy</code>.", "Outils"),
+        ("layers", "Tooling tout-en-un", "Un seul <code>frython.exe</code> : REPL multi-lignes, <code>--mots-cles</code>, <code>frython --install NOM</code> (sans <code>.fy</code>), <code>--ajouter-paquet</code>, installateur Windows et association des fichiers <code>.fy</code>.", "Outils"),
         ("cpu", "Modules natifs en Rust", "Regex UTF-8, SHA-256, fichiers, images PPM et parallélisme intégrés au binaire, sans crate externe ni dépendance à l'exécution.", "Bibliothèque"),
         ("compass", "Zéro configuration", "Installez, écrivez un fichier <code>.fy</code>, exécutez. Les paquets sont de simples dossiers avec <code>__init__.fy</code> et les IA disposent de <code>llms.txt</code>.", "Démarrage"),
     ]
@@ -462,7 +462,7 @@ except ZeroDivisionError:
     body = hero + pillars + features_html + compare_section + bench_section + install_section
     html_page = layout(
         title="Frython™ — le langage de programmation français, natif et rapide",
-        desc="Frython™ est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l'exécution. Téléchargez Frython 2.3.0 ou essayez le Playground.",
+        desc="Frython™ est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l'exécution. Téléchargez Frython 2.4.0 ou essayez le Playground.",
         path="", rel="", active="", body=body,
         extra_head='<script>window.FRYTHON_HERO = ' + hero_json + ';</script>',
         jsonld=jsonld,
@@ -472,7 +472,7 @@ except ZeroDivisionError:
     # Index de recherche — accueil
     add("home", "Accueil", "Frython — langage de programmation français natif", "Présentation, démo animée, cas d'usage, avantages, comparatif de syntaxe, benchmarks et installation rapide.", "", body="Frython Rust français natif Python modules natifs benchmarks installation", tags="accueil home langage rust")
     add("home", "Accueil · Démo", "Démo animée : bonjour, fibonacci, journal", "Trois exemples de code Frython avec sortie terminal : Bonjour, Fibonacci récursif fib(35), analyse de 2 millions de lignes de journal.", "#accueil", body="démo exemple fibonacci bonjour journal terminal")
-    add("home", "Accueil · Cas d'usage", "Cas d'usage : automatisation, journaux, images, outils CLI", "Les quatre piliers d'utilisation de Frython 2.3.0 et ce qui reste hors périmètre (Web, API, IA).", "#cas-usage", body="cas usage automatisation scripts journaux données images calcul parallèle outils CLI")
+    add("home", "Accueil · Cas d'usage", "Cas d'usage : automatisation, journaux, images, outils CLI", "Les quatre piliers d'utilisation de Frython 2.4.0 et ce qui reste hors périmètre (Web, API, IA).", "#cas-usage", body="cas usage automatisation scripts journaux données images calcul parallèle outils CLI")
     add("home", "Accueil · Avantages", "Six avantages techniques", "Vitesse native, syntaxe française, mémoire déterministe sans GIL, tooling tout-en-un, modules natifs Rust, zéro configuration.", "#fonctionnalites", body="avantages fonctionnalités vitesse native syntaxe française mémoire déterministe tooling modules natifs zéro configuration")
     add("home", "Accueil · Comparatif", "Comparatif de syntaxe Frython / Python", "Analyse de journal, crible d'Ératosthène, classes et exceptions : les mêmes programmes en Frython et en Python.", "#comparatif", body="comparatif syntaxe python crible classes exceptions journal")
     add("home", "Accueil · Benchmarks", "Benchmarks transparents : temps, mémoire, démarrage", "Graphiques animés des 8 benchmarks face à CPython 3.14.3, mémoire de travail et démarrage médian.", "#benchmarks", body="benchmarks performance temps exécution mémoire démarrage cpythons fib images journal")
