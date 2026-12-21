@@ -115,7 +115,7 @@ Les scripts comparés sont [`benchmarks/journal.fy`](benchmarks/journal.fy), [`b
 |---|---|
 | `regex` (`re`, `expressions`) | `compiler`, `chercher`, `correspond`, `trouver_tous`, `remplacer`, `diviser` ; groupes `(…)`, `(?:…)`, classes `[a-z]`, `\d \w \s \b`, ancres `^ $`, quantificateurs `* + ? {m,n}` gourmands/paresseux, alternatives `\|`. Les objets regex ont les méthodes `.chercher()`, `.correspond()`, `.trouver_tous()`, `.remplacer()`, `.diviser()`, et les propriétés `.motif` (chaîne) et `.groupes` (nombre de groupes de capture). |
 | `empreintes` (`hashlib`, `sha`, `crypto`) | `sha256(texte)` → 64 caractères hexadécimaux ; `sha256_fichier(chemin)` en flux. |
-| `fichiers` (`os`, `fs`) | `parcourir`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`. |
+| `fichiers` (`os`, `fs`) | `parcourir`, `lister`, `existe`, `taille`, `nom`, `extension`, `lire_texte`, `ecrire_texte`, `creer_dossier`, `effacer`, `joindre`, `dossier_parent`, `dossier_temporaire`, `dossier_personnel`. |
 | `image` (`images`) | `charger`, `enregistrer` (PPM P3/P6), `largeur`, `hauteur`, `niveaux_gris` (`gris`), `flou` (boîte 3×3), `contours` (Sobel), `appliquer` ; méthodes `.largeur()`, `.hauteur()`, `.gris()`, `.flou()`, `.contours()`, `.enregistrer()`. |
 | `parallélisme` (`threading`, `threads`, `parallel`) | `nb_coeurs()`, `empreintes_fichiers(chemins)`, `analyser_journal(chemin, motif, groupe_ip=1, groupe_statut=4, statut_cible=404)`, `traiter_images(chemins, filtre, dossier_sortie)`. |
 | `mathématiques` (`math`), `aléatoire` (`random`), `temps` (`time`), `système` (`sys`) | Modules historiques : maths, hasard, chrono, arguments. |
@@ -142,8 +142,26 @@ Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy
 
 **Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et 13 paquets officiels), `FRYTHONPATH`, `~/.frython/paquets`.
 
+**fryfri — le dépôt de paquets Frython.** Le binaire `fryfri.exe` (livré avec Frython) installe les paquets communautaires du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) :
+
 ```powershell
-frython --ajouter-paquet .\mon_paquet     # installe un dossier avec __init__.fy ou un fichier .fy
+fryfri --installer geometrie       # télécharge, vérifie et exécute le script d'installation
+fryfri --paquets                   # liste les paquets installés
+fryfri --desinstaller geometrie    # désinstalle un paquet
+```
+
+Chaque paquet est un fichier autonome `paquets/<nom>/<nom>.fy` qui contient son script d'installation Frython et son code :
+
+```text
+paquets/
+  geometrie/
+    geometrie.fy     # script d'installation + code du paquet
+```
+
+`fryfri --installer geometrie` récupère `https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy`, vérifie sa structure, lance son script d'installation et l'installe dans `~/.frython/paquets/geometrie/`. Le dépôt `fryfri` génère automatiquement ces fichiers `.fy` avec GitHub Actions et contient déjà les 13 paquets officiels plus `exemple`. Un paquet installé peut aussi être un dossier `<nom>/<nom>.fy` ; `importer <nom>` le charge comme un paquet classique.
+
+```powershell
+frython --ajouter-paquet .\mon_paquet     # installe un dossier avec __init__.fy, <nom>.fy ou un fichier .fy
 frython --paquets                         # liste les paquets installés et les chemins
 frython --retirer-paquet mon_paquet       # désinstalle
 ```
@@ -163,8 +181,8 @@ La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
-- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
-- `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur.
+- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` et `fryfri.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
+- `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur. Le binaire `fryfri.exe` est compilé avec lui (`cargo build --release`) et inclus dans l'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
 ```powershell
@@ -176,6 +194,8 @@ frython --aide
 frython --mots-cles
 frython --update                   # mettre à jour frython.exe (Windows, SHA-256 vérifié)
 frython --ajouter-paquet .\mon_paquet
+fryfri --installer geometrie       # installer un paquet depuis le dépôt fryfri
+fryfri --version
 ```
 
 ### Depuis les sources (Rust)
@@ -184,7 +204,7 @@ frython --ajouter-paquet .\mon_paquet
 git clone https://github.com/Artleboss2/frython.git
 cd frython/natif
 cargo build --release
-# binaire : natif/target/release/frython.exe
+# binaires : natif/target/release/frython.exe et natif/target/release/fryfri.exe
 ```
 
 Construire l'installateur Windows (nécessite [Inno Setup 6.6+](https://jrsoftware.org/isinfo.php)) :
@@ -286,10 +306,10 @@ afficher(pairs)
 - **Classes** : héritage, `super()`, `__init__`, `__str__`, `__repr__`, méthodes spéciales, attributs de classe
 - **Exceptions** : `essayer` / `sauf` / `sinon` / `enfin` (alias `finalement`), `lever`, `affirmer`, noms d'erreurs français et anglais
 - **Modules natifs** : `mathématiques`/`math`, `aléatoire`/`random`, `temps`/`time`, `système`/`sys`, `regex`/`re`, `empreintes`/`hashlib`, `fichiers`/`os`, `image`, `parallélisme`/`threading`
-- **Paquets utilisateur** : modules `.fy`, modules `.py` compatibles, dossiers avec `__init__.fy`, packages namespace, sous-modules imbriqués, `comme`, `de … importer`, `from … import *`, installation via `--ajouter-paquet`
+- **Paquets utilisateur** : modules `.fy`, modules `.py` compatibles, dossiers avec `__init__.fy` ou `<nom>/<nom>.fy`, packages namespace, sous-modules imbriqués, `comme`, `de … importer`, `from … import *`, installation via `--ajouter-paquet` ou `fryfri --installer <nom>` (dépôt `Artleboss2/fryfri`)
 - **Fonctionnalités Python avancées** : générateurs (`rendement`/`yield`), blocs `avec`/`with`, coroutines `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`
 - **Fichiers** (`ouvrir`, `lire`, `lire_ligne`, `ecrire`, `fermer`, itération ligne par ligne), arguments de ligne de commande, REPL multi-lignes
-- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --update`, `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet`
+- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --update`, `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet` ; `fryfri --installer`, `fryfri --desinstaller`, `fryfri --paquets`, `fryfri --aide`, `fryfri --version`
 
 Référence complète : **[documentation.md](documentation.md)**. Prise en charge : générateurs (`rendement`), `avec`/`with`, `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`, modules `.py` compatibles et paquets namespace. Limites : les extensions C et les paquets Python qui exigent l'interpréteur CPython ne sont pas chargeables.
 
@@ -328,6 +348,7 @@ frython/
 │       ├── intvm.rs           # Palier entier rapide (fonctions récursives)
 │       ├── value.rs           # Valeurs 16 octets, environnements, itérateurs
 │       ├── interp.rs          # Interpréteur, modules et paquets .fy
+│       ├── bin/fryfri.rs      # CLI fryfri (installation des paquets .fy)
 │       ├── builtins.rs        # Fonctions intégrées, méthodes, tri natif
 │       ├── regex.rs           # Moteur d'expressions régulières natif
 │       ├── crypto.rs          # SHA-256 natif
@@ -362,7 +383,7 @@ Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucl
 Le cœur Rust n'a pas de GIL : les threads natifs utilisent tous les cœurs (`parallelisme.empreintes_fichiers`, `analyser_journal`, `traiter_images`). Il n'y a pas de ramasse-miettes : les valeurs sont libérées de façon déterministe. Le code s'exécute dans un binaire natif compilé, avec un palier entier pour la récursion numérique.
 
 **Frython supporte-t-il les paquets ?**
-Oui : modules `.fy`, dossiers avec `__init__.fy`, paquets namespace sans `__init__`, sous-modules imbriqués, alias `comme`, imports `de … importer`, `from … import *`, `FRYTHONPATH`, et installation dans `~/.frython/paquets` avec `frython --ajouter-paquet`. Les modules `.py` compatibles avec la syntaxe Frython sont aussi chargeables ; les extensions C et les paquets qui exigent CPython ne le sont pas.
+Oui : modules `.fy`, dossiers avec `__init__.fy` ou `<nom>/<nom>.fy`, paquets namespace sans `__init__`, sous-modules imbriqués, alias `comme`, imports `de … importer`, `from … import *`, `FRYTHONPATH`, installation dans `~/.frython/paquets` avec `frython --ajouter-paquet` ou depuis le dépôt communautaire avec `fryfri --installer <nom>`. Les modules `.py` compatibles avec la syntaxe Frython sont aussi chargeables ; les extensions C et les paquets qui exigent CPython ne le sont pas.
 
 **Dois-je installer Python pour utiliser `frython.exe` ?**
 Non. `frython.exe` est natif. Python n'est utile que pour l'ancien paquet 1.x dans `frython/` et pour générer les données des benchmarks.
