@@ -70,6 +70,8 @@ Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/l
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des deux fichiers.
 
+> **fryfri** : la release 2.3.0 publiée ne contient pas encore `fryfri.exe`. Le binaire `fryfri.exe` est compilé avec `frython.exe` (`cargo build --release`) et inclus dans l'installateur reconstruit depuis les sources (workflow « Construire l'installateur Windows »), qui ajoute alors `frython.exe` et `fryfri.exe` au `PATH`.
+
 ```powershell
 frython --version
 # Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
@@ -84,7 +86,7 @@ Prérequis : [Rust](https://rustup.rs) stable avec les outils de compilation Vis
 git clone https://github.com/Artleboss2/frython.git
 cd frython/natif
 cargo build --release
-# binaire : natif/target/release/frython.exe
+# binaires : natif/target/release/frython.exe et natif/target/release/fryfri.exe
 ```
 
 Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.org/isinfo.php)) :
@@ -93,7 +95,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe` et `installer\output\Frython-Setup-2.3.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
+Résultat : `installer\build\dist\frython.exe`, `installer\build\dist\fryfri.exe` et `installer\output\Frython-Setup-2.3.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -122,7 +124,7 @@ fryfri --version                 # version de fryfri
 fryfri --aide                    # aide de fryfri
 ```
 
-`fryfri --installer geometrie` télécharge `https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy`, vérifie la structure du fichier, lance le script d'installation Frython qu'il contient et installe le paquet dans `~/.frython/paquets/geometrie/`. Chaque fichier `paquets/<nom>/<nom>.fy` est généré automatiquement par le dépôt `fryfri` à partir de `paquets/<nom>/source/` et contient son script d'installation ainsi que son code.
+`fryfri --installer geometrie` télécharge `https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy`, vérifie la structure du fichier, lance le script d'installation Frython qu'il contient et installe le paquet dans `~/.frython/paquets/geometrie/`. Chaque fichier `paquets/<nom>/<nom>.fy` est généré automatiquement par le dépôt `fryfri` à partir de `paquets/<nom>/source/` et contient son script d'installation ainsi que son code. Variables d'environnement : `FRYFRI_ANIMATION=1` (force les animations), `FRYFRI_SANS_ANIMATION=1` (les désactive), `FRYFRI_DEPOT` (URL du dépôt pour les tests ou un miroir) et `FRYTHON_BINAIRE` (chemin de `frython.exe`).
 
 Sous Windows, `frython --update` interroge GitHub Releases, compare les versions, télécharge `frython.exe`, vérifie son empreinte SHA-256 avec `SHA256SUMS.txt` et remplace le binaire après un test `--version`. Les paquets de `~/.frython/paquets` sont conservés. Sur les autres systèmes, la commande l'indique clairement et invite à recompiler depuis les sources.
 
