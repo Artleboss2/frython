@@ -39,6 +39,12 @@ CLI:
   frython --retirer-paquet NOM      uninstall a package
   frython --update                  update frython.exe from GitHub Releases (Windows;
                                     checks SHA-256 via SHA256SUMS.txt, tests --version)
+  fryfri --installer NOM            download paquets/NOM/NOM.fy from Artleboss2/fryfri,
+                                    verify it and run its Frython install script into
+                                    ~/.frython/paquets/NOM/
+  fryfri --desinstaller NOM         uninstall an installed package
+  fryfri --paquets                  list installed packages
+  fryfri --version / --aide         version / help
 
 --------------------------------------------------------------------------------
 2. KEYWORDS (French primary; accepted English aliases in parentheses)
@@ -419,7 +425,7 @@ fichiers (aliases: os, fs):
   existe(chemin), taille(chemin) -> bytes, nom(chemin), extension(chemin) -> without dot
   lire_texte(chemin), ecrire_texte(chemin, texte)
   creer_dossier(chemin), effacer(chemin) (file or directory; no error if missing)
-  joindre(a, b), dossier_parent(chemin), dossier_temporaire()
+  joindre(a, b), dossier_parent(chemin), dossier_temporaire(), dossier_personnel()
 
 image (alias: images):
   charger(chemin) / enregistrer(image, chemin) for PPM P3 (text) and P6 (binary, maxval 255)
@@ -449,6 +455,13 @@ PACKAGES AND USER MODULES (Python-like):
   Search paths: script directory, current directory, bibliotheque/ in current
   directory, bibliotheque/ and paquets/ next to the executable, FRYTHONPATH,
   ~/.frython/paquets. Modules expose __name__, __file__, __paquet__ and run once.
+  fryfri repository (https://github.com/Artleboss2/fryfri): community packages are
+  single files paquets/NOM/NOM.fy containing an install script and the package code.
+  `fryfri --installer NOM` fetches that file, checks it and runs the install script,
+  which writes the package into ~/.frython/paquets/NOM/ (NOM.fy plus submodules).
+  GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/;
+  the repository already holds the 13 official packages plus exemple. Installed
+  packages use the folder form <nom>/<nom>.fy.
   The official library bibliotheque/ provides 13 packages (folders with __init__.fy):
   statistiques (moyenne, maximum, minimum, etendue, normaliser),
   geometrie (plan/solides/angles), probabilites (combinatoire/statistiques_desc),
