@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Page Téléchargements."""
 from site_core import (
-    SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, DL_SETUP, DL_EXE, DL_SUMS,
-    SHA_SETUP, SHA_EXE, SIZE_SETUP, SIZE_EXE, SIZE_SETUP_COURT, SIZE_EXE_COURT, code_block, callout, table, icon, e, layout,
+    SITE, VERSION, DATE_FR, REPO, ISSUES, RELEASES, RELEASE_TAG, DL_SETUP, DL_EXE, DL_FRIFRI, DL_SUMS,
+    SHA_SETUP, SHA_EXE, SHA_FRIFRI, SIZE_SETUP, SIZE_EXE, SIZE_FRIFRI, SIZE_SETUP_COURT, SIZE_EXE_COURT, SIZE_FRIFRI_COURT, code_block, callout, table, icon, e, layout,
     page_hero, shared_tabs, tab_panel, write,
 )
 from search_index import add
@@ -46,7 +46,7 @@ def build_download():
     portable = f"""<div class="dl-card">
   <span class="badge">Portable</span>
   <h3>Exécutable autonome <code>frython.exe</code></h3>
-  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance.</p>
+  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance. Installez les paquets du dépôt <code>fryfri</code> avec <code>frython --install NOM</code> (nom sans <code>.fy</code>).</p>
   <ul class="dl-meta-list">
     {check_li("<strong>Taille :</strong> " + SIZE_EXE)}
     {check_li("<strong>Usage :</strong> ligne de commande, CI, clé USB")}
@@ -58,7 +58,22 @@ def build_download():
   <div class="checksum mt-3"><span class="small muted">SHA-256</span><code>{SHA_EXE}</code><button class="copy-btn" type="button" data-copy="{SHA_EXE}" aria-label="Copier l'empreinte SHA-256 de frython.exe">{icon('copy', 13)} Copier</button></div>
 </div>"""
 
-    ps_hash_cmd = f"Get-FileHash .\\frython.exe -Algorithm SHA256\nGet-FileHash .\\Frython-Setup-{VERSION}.exe -Algorithm SHA256"
+    fryfri = f"""<div class="dl-card">
+  <span class="badge">Compagnon</span>
+  <h3><code>fryfri.exe</code> — paquets du dépôt fryfri</h3>
+  <p>Binaire compagnon pour lister, désinstaller et installer les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> accepte le nom seul, sans <code>.fy</code>. Déjà inclus dans l'installateur Windows.</p>
+  <ul class="dl-meta-list">
+    {check_li("<strong>Taille :</strong> " + SIZE_FRIFRI)}
+    {check_li("<strong>Usage :</strong> <code>frython --install geometrie</code>")}
+  </ul>
+  <div class="dl-actions">
+    <a class="btn btn-secondary btn-sm" href="{DL_FRIFRI}" download>{icon('download', 14)} Télécharger fryfri.exe</a>
+    <a class="btn btn-ghost btn-sm" href="{DL_SUMS}">SHA256SUMS.txt</a>
+  </div>
+  <div class="checksum mt-3"><span class="small muted">SHA-256</span><code>{SHA_FRIFRI}</code><button class="copy-btn" type="button" data-copy="{SHA_FRIFRI}" aria-label="Copier l'empreinte SHA-256 de fryfri.exe">{icon('copy', 13)} Copier</button></div>
+</div>"""
+
+    ps_hash_cmd = f"Get-FileHash .\\frython.exe -Algorithm SHA256\nGet-FileHash .\\fryfri.exe -Algorithm SHA256\nGet-FileHash .\\Frython-Setup-{VERSION}.exe -Algorithm SHA256"
     integrity = f"""<div class="dl-card">
   <span class="badge badge-muted">Intégrité</span>
   <h3>Vérifier avant d'exécuter</h3>
@@ -90,7 +105,7 @@ def build_download():
     for k in ("windows", "macos", "linux"):
         os_tabs = os_tabs.replace('data-tab-panel="%s"' % k, 'data-tab-panel="%s" data-os-tab="%s"' % (k, k))
 
-    panel_windows = f'<div class="dl-grid">{windows_left}<div class="dl-stack">{portable}{py1x}</div></div>'
+    panel_windows = f'<div class="dl-grid">{windows_left}<div class="dl-stack">{portable}{fryfri}{py1x}</div></div>'
     panel_macos = f'<div class="dl-grid">{source_card("macOS", "Rust stable + Xcode Command Line Tools", "Aucun installeur macOS n\'est fourni.")}<div class="dl-stack">{py1x}{integrity}</div></div>'
     panel_linux = f'<div class="dl-grid">{source_card("Linux", "Rust stable + chaîne de compilation C (gcc / build-essential)", "Aucun paquet APT, Snap ou Flatpak n\'est publié.")}<div class="dl-stack">{py1x}{integrity}</div></div>'
 
@@ -121,7 +136,7 @@ def build_download():
 
     # --- Tableaux des versions ------------------------------------------
     version_rows = [
-        ["<strong>Stable</strong>", f"<code>{VERSION}</code>", DATE_FR, BADGE_OK, "Installateur Windows + frython.exe + SHA256SUMS.txt"],
+        ["<strong>Stable</strong>", f"<code>{VERSION}</code>", DATE_FR, BADGE_OK, "Installateur Windows + frython.exe + fryfri.exe + SHA256SUMS.txt"],
         ["LTS", "—", "—", BADGE_LTS, "Aucune branche LTS n'est maintenue pour l'instant"],
         ["Beta / Nightly", "—", "—", BADGE_NIGHTLY, "Pas de canal nocturne ni de préversion publique"],
     ]
@@ -139,9 +154,15 @@ def build_download():
             f'<a class="btn btn-ghost btn-xs" href="{DL_EXE}" download>Télécharger</a>',
         ],
         [
+            "<code>fryfri.exe</code>",
+            f'{SIZE_FRIFRI_COURT}<br><span class="small muted">{SIZE_FRIFRI.split("(")[1].rstrip(")")}</span>',
+            f'<span class="small"><code>{SHA_FRIFRI}</code></span>',
+            f'<a class="btn btn-ghost btn-xs" href="{DL_FRIFRI}" download>Télécharger</a>',
+        ],
+        [
             "<code>SHA256SUMS.txt</code>",
             "&lt; 1 Ko",
-            "Contient les deux empreintes ci-dessus",
+            "Contient les trois empreintes ci-dessus",
             f'<a class="btn btn-ghost btn-xs" href="{DL_SUMS}">Télécharger</a>',
         ],
     ]
@@ -155,7 +176,7 @@ def build_download():
 
     body = page_hero(
         f"Télécharger Frython™ {VERSION}",
-        f"Installateur Windows vérifié par SHA-256 ou binaire autonome de {SIZE_EXE_COURT}. Python n'est pas nécessaire à l'exécution. Licence MIT.",
+        f"Installateur Windows vérifié par SHA-256, binaire autonome de {SIZE_EXE_COURT} ou fryfri.exe. Python n'est pas nécessaire à l'exécution. Licence MIT.",
         [("Accueil", ""), ("Téléchargements", None)],
         meta_html=(
             f'<span class="badge badge-success">Stable {VERSION}</span>'
@@ -238,7 +259,7 @@ def build_download():
     }
     page = layout(
         title=f"Télécharger Frython™ {VERSION} — installateur Windows et frython.exe autonome",
-        desc=f"Téléchargez Frython™ {VERSION} : installateur Windows Frython-Setup-{VERSION}.exe ({SIZE_SETUP_COURT}, sans droits administrateur) ou frython.exe autonome ({SIZE_EXE_COURT}). Empreintes SHA-256, guide de mise à jour et de désinstallation.",
+        desc=f"Téléchargez Frython™ {VERSION} : installateur Windows Frython-Setup-{VERSION}.exe ({SIZE_SETUP_COURT}, sans droits administrateur), frython.exe autonome ({SIZE_EXE_COURT}) ou fryfri.exe ({SIZE_FRIFRI_COURT}). Empreintes SHA-256, guide de mise à jour et de désinstallation.",
         path="download/", rel="../", active="download", body=body, jsonld=jsonld,
     )
     write("download/index.html", page)
