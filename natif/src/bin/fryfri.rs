@@ -1064,6 +1064,25 @@ fn lister_paquets(style: &Style) {
     println!();
 }
 
+/// Installe un ou plusieurs paquets depuis le dépôt fryfri, sans extension .fy.
+///
+/// Renvoie 0 si tous les paquets sont installés, 1 sinon.
+pub fn installer_depuis_depot(noms: &[String]) -> i32 {
+    let style = Style::detecter();
+    banniere(&style);
+    let mut erreurs = 0;
+    for nom in noms {
+        match installer_paquet(&style, nom) {
+            Ok(destination) => afficher_succes(&style, nom.trim(), &destination),
+            Err(echec) => {
+                afficher_echec(&style, &echec);
+                erreurs += 1;
+            }
+        }
+    }
+    if erreurs > 0 { 1 } else { 0 }
+}
+
 fn main() {
     let style = Style::detecter();
     let args: Vec<String> = env::args().skip(1).collect();
