@@ -875,7 +875,7 @@ pub fn run_int_comp(interp: &Interpreter, comp: &IntComp) -> Result<Value, Value
         }
         est = (total / div.max(1)).min(80_000_000) as usize;
     }
-    let mut out: Vec<Value> = Vec::with_capacity(est);
+    let mut out: Vec<i64> = Vec::with_capacity(est);
     let mut stack = [0i64; 64];
     let mut x = comp.start;
     if fast {
@@ -902,7 +902,7 @@ pub fn run_int_comp(interp: &Interpreter, comp: &IntComp) -> Result<Value, Value
                     FastBody::MulConst(k) => x.checked_mul(k).ok_or_else(|| int_comp_err(interp, "débordement entier"))?,
                     FastBody::Generic => unreachable!(),
                 };
-                out.push(Value::Int(v));
+                out.push(v);
             }
             match x.checked_add(comp.step) {
                 Some(n) => x = n,
@@ -928,7 +928,7 @@ pub fn run_int_comp(interp: &Interpreter, comp: &IntComp) -> Result<Value, Value
             }
             if keep {
                 match eval_int_prog(&comp.body, x, &mut stack) {
-                    Ok(v) => out.push(Value::Int(v)),
+                    Ok(v) => out.push(v),
                     Err(msg) => return Err(int_comp_err(interp, msg)),
                 }
             }
@@ -938,7 +938,7 @@ pub fn run_int_comp(interp: &Interpreter, comp: &IntComp) -> Result<Value, Value
             }
         }
     }
-    Ok(crate::value::list_val(out))
+    Ok(crate::value::int_list_val(out))
 }
 
 #[inline(always)]
