@@ -72,8 +72,8 @@ _sec("installation", "Installation", "Installation", f"""
 <h3>Installateur Windows (recommandé)</h3>
 <p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
 <ul>
-  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> et <code>fryfri</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
-  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation. Le binaire <code>fryfri.exe</code> est compilé avec lui et inclus dans l'installateur.</li>
+  <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
+  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation. Le binaire <code>fryfri.exe</code> est compilé avec lui et inclus dans l'installateur reconstruit depuis les sources ; la release 2.3.0 publiée ne le contient pas encore.</li>
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
@@ -156,7 +156,7 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>fryfri --paquets</code>", "Lister les paquets installés"],
     ["<code>fryfri --version</code> / <code>--aide</code>", "Version ou aide de <code>fryfri</code>"],
 ])}
-<p><code>fryfri --installer geometrie</code> récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>.</p>
+<p><code>fryfri --installer geometrie</code> récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>).</p>
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
 <p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
 {code_block('''🐓 Frython 2.3.0 — Python en français (natif)
