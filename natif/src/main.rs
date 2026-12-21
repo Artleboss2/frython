@@ -3,6 +3,9 @@
 mod ast;
 mod builtins;
 mod crypto;
+mod ext_bytes;
+mod ext_str;
+mod extensions;
 mod image;
 mod interp;
 mod intvm;
