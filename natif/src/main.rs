@@ -2,6 +2,9 @@
 
 mod ast;
 mod builtins;
+#[allow(dead_code)]
+#[path = "bin/fryfri.rs"]
+mod fryfri;
 mod crypto;
 mod ext_bytes;
 mod ext_str;
@@ -37,7 +40,8 @@ UTILISATION :
   frython -c \"afficher('Bonjour')\"  Exécute du code direct
   frython                       Lance la console interactive
   frython --mots-cles          Affiche les mots-clés et fonctions
-  frython --ajouter-paquet D   Installe un paquet (.fy ou dossier avec __init__.fy)
+  frython --install NOM        Installe un paquet depuis le dépôt fryfri (sans .fy)
+  frython --ajouter-paquet D   Installe un paquet local (.fy ou dossier avec __init__.fy)
   frython --paquets            Liste les paquets installés et les chemins de recherche
   frython --retirer-paquet N   Désinstalle un paquet
   frython --update              Met à jour frython.exe depuis GitHub Releases
@@ -609,6 +613,28 @@ fn main() {
                 std::process::exit(1);
             }
         },
+        "--install" | "--installer" | "-i" => {
+            if args.len() < 2 {
+                eprintln!("Erreur : « --install » attend au moins un nom de paquet, sans « .fy ».");
+                eprintln!("Exemple : frython --install geometrie");
+                std::process::exit(2);
+            }
+            if args[1..].iter().any(|nom| nom.trim().is_empty()) {
+                eprintln!("Erreur : « --install » attend au moins un nom de paquet, sans « .fy ».");
+                eprintln!("Exemple : frython --install geometrie");
+                std::process::exit(2);
+            }
+            if args[1..].iter().any(|nom| nom.ends_with(".fy") || nom.contains('/') || nom.contains('\\')) {
+                eprintln!("Erreur : indiquez seulement le nom du paquet, sans « .fy » ni chemin.");
+                eprintln!("Exemple : frython --install geometrie");
+                eprintln!("Pour un fichier local, utilisez : frython --ajouter-paquet chemin/vers/paquet.fy");
+                std::process::exit(2);
+            }
+            let code = fryfri::installer_depuis_depot(&args[1..]);
+            if code != 0 {
+                std::process::exit(code);
+            }
+        }
         "--ajouter-paquet" | "--installer-paquet" => {
             if args.len() < 2 {
                 eprintln!("Erreur : « --ajouter-paquet » attend un chemin (.fy ou dossier avec __init__.fy ou NOM.fy)");
