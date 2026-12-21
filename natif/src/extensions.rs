@@ -87,11 +87,11 @@ impl Interpreter {
                 _ => Ok(false),
             },
             Value::Builtin(b) => match Self::type_name_of_builtin(b) {
-                Some(tn) => self.isinstance_check(obj, &Value::TypeName(Rc::from(tn))),
+                Some(tn) => self.isinstance_check(obj, &Value::TypeName(Rc::new(tn.to_string()))),
                 None => Ok(false),
             },
             Value::TypeName(t) => {
-                let tn = t.as_ref();
+                let tn = t.as_str();
                 let got = obj.type_name();
                 if got == tn {
                     return Ok(true);
@@ -138,7 +138,7 @@ impl Interpreter {
                 _ => Ok(false),
             },
             Value::Builtin(b) => match Self::type_name_of_builtin(b) {
-                Some(tn) => self.issubclass_check(cls, &Value::TypeName(Rc::from(tn))),
+                Some(tn) => self.issubclass_check(cls, &Value::TypeName(Rc::new(tn.to_string()))),
                 None => Ok(false),
             },
             Value::TypeName(t) => {
@@ -148,8 +148,8 @@ impl Interpreter {
                     Value::Class(c) => c.name.to_string(),
                     _ => return Ok(false),
                 };
-                let sup = t.as_ref();
-                let ok = sub == sup
+                let sup = t.as_str();
+                let ok = sub.as_str() == sup
                     || (sup == "entier" && sub == "booléen")
                     || (sup == "objet")
                     || (sup == "type" && matches!(cls, Value::TypeName(_) | Value::Class(_)));
@@ -390,7 +390,7 @@ impl Interpreter {
 
     fn number_as_complex(&mut self, v: &Value) -> Result<ComplexV, Value> {
         match v {
-            Value::Complex(c) => Ok(*c),
+            Value::Complex(c) => Ok(**c),
             Value::Int(n) => Ok(ComplexV { re: *n as f64, im: 0.0 }),
             Value::Float(f) => Ok(ComplexV { re: *f, im: 0.0 }),
             Value::Bool(b) => Ok(ComplexV { re: (*b as i64) as f64, im: 0.0 }),
@@ -860,12 +860,12 @@ impl Interpreter {
                 }
                 "complexe" | "complex" => {
                     match args.len() {
-                        0 => Ok(Value::Complex(ComplexV { re: 0.0, im: 0.0 })),
+                        0 => Ok(Value::Complex(Box::new(ComplexV { re: 0.0, im: 0.0 }))),
                         1 => match &args[0] {
-                            Value::Str(s) => Ok(Value::Complex(self.complex_parse(s)?)),
+                            Value::Str(s) => Ok(Value::Complex(Box::new(self.complex_parse(s)?))),
                             other => {
                                 let c = self.number_as_complex(other)?;
-                                Ok(Value::Complex(c))
+                                Ok(Value::Complex(Box::new(c)))
                             }
                         },
                         2 => {
@@ -874,7 +874,7 @@ impl Interpreter {
                             }
                             let a = self.number_as_complex(&args[0])?;
                             let b = self.number_as_complex(&args[1])?;
-                            Ok(Value::Complex(ComplexV { re: a.re, im: b.re }))
+                            Ok(Value::Complex(Box::new(ComplexV { re: a.re, im: b.re })))
                         }
                         _ => self.err("ErreurType", "complexe accepte au plus deux arguments"),
                     }
@@ -1222,12 +1222,12 @@ impl Interpreter {
             }
             Value::Complex(c) => {
                 if name == "conjugue" || name == "conjugate" {
-                    return Some(Ok(Value::Complex(ComplexV { re: c.re, im: -c.im })));
+                    return Some(Ok(Value::Complex(Box::new(ComplexV { re: c.re, im: -c.im }))));
                 }
                 if name == "depuis_nombre" || name == "from_number" {
                     return Some((|| {
                         let Some(v) = args.get(0) else { return self.err("ErreurType", "depuis_nombre attend un nombre") };
-                        Ok(Value::Complex(self.number_as_complex(v)?))
+                        Ok(Value::Complex(Box::new(self.number_as_complex(v)?)))
                     })());
                 }
             }
@@ -1260,8 +1260,8 @@ impl Interpreter {
         None
     }
 
-    pub(crate) fn builtin_classmethod(&mut self, b: &Rc<str>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
-        let bname = b.as_ref();
+    pub(crate) fn builtin_classmethod(&mut self, b: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+        let bname = b.as_str();
         let handled = match bname {
             "str" | "chaine" => matches!(name, "maketrans" | "creer_table"),
             "bytes" | "octets" => matches!(name, "fromhex" | "depuis_hexadecimal" | "maketrans" | "creer_table"),
@@ -1331,10 +1331,10 @@ impl Interpreter {
                 "complex" | "complexe" => {
                     let Some(v) = args.get(0) else { return self.err("ErreurType", "depuis_nombre attend un nombre") };
                     let c = self.number_as_complex(v)?;
-                    Ok(Value::Complex(c))
+                    Ok(Value::Complex(Box::new(c)))
                 }
                 "type" => {
-                    let target = args.get(0).cloned().unwrap_or_else(|| Value::TypeName(Rc::from("type")));
+                    let target = args.get(0).cloned().unwrap_or_else(|| Value::TypeName(Rc::new("type".to_string())));
                     self.type_mro(&target, &[])
                 }
                 _ => unreachable!(),
@@ -1359,7 +1359,7 @@ impl Interpreter {
             Value::Instance(i) => push_class(&i.class, &mut out),
             Value::TypeName(tn) => out.push(Value::TypeName(tn)),
             Value::Builtin(b) => {
-                let chain: Vec<&str> = match b.as_ref() {
+                let chain: Vec<&str> = match b.as_str() {
                     "bool" | "booleen" => vec!["booléen", "entier", "objet"],
                     "int" | "entier" => vec!["entier", "objet"],
                     "float" | "decimal" => vec!["décimal", "objet"],
@@ -1375,7 +1375,7 @@ impl Interpreter {
                     other => vec![other, "objet"],
                 };
                 for n in chain {
-                    out.push(Value::TypeName(Rc::from(n)));
+                    out.push(Value::TypeName(Rc::new(n.to_string())));
                 }
             }
             other => return self.err("ErreurType", format!("ordre_resolution attend un type, pas « {} »", other.type_name())),
