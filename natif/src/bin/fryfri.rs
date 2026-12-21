@@ -204,14 +204,20 @@ fn banniere(style: &Style) {
 
 fn aide(style: &Style) {
     println!("  {}", style.cyan_gras("UTILISATION"));
-    println!("    fryfri --installer NOM      Télécharge et installe un paquet");
-    println!("    fryfri --desinstaller NOM   Désinstalle un paquet installé");
-    println!("    fryfri --paquets            Liste les paquets installés");
-    println!("    fryfri --version            Affiche la version");
-    println!("    fryfri --aide               Affiche cette aide");
+    println!("    fryfri --installer NOM      Télécharge et installe un paquet (alias : -i)");
+    println!("    fryfri --desinstaller NOM   Désinstalle un paquet installé (alias : -d)");
+    println!("    fryfri --paquets            Liste les paquets installés (alias : --liste)");
+    println!("    fryfri --version            Affiche la version (alias : -V)");
+    println!("    fryfri --aide               Affiche cette aide (alias : -h)");
     println!();
     println!("  {}", style.cyan_gras("DÉPÔT OFFICIEL"));
     println!("    {}/NOM/NOM.fy", URL_GITHUB);
+    println!();
+    println!("  {}", style.cyan_gras("ENVIRONNEMENT"));
+    println!("    FRYFRI_ANIMATION=1          Force les animations");
+    println!("    FRYFRI_SANS_ANIMATION=1     Désactive les animations");
+    println!("    FRYFRI_DEPOT=URL            Utilise un autre dépôt (tests ou miroir)");
+    println!("    FRYTHON_BINAIRE=CHEMIN      Utilise un autre binaire frython");
     println!();
     println!("  {}", style.cyan_gras("EXEMPLES"));
     println!("    fryfri --installer geometrie");
@@ -937,7 +943,7 @@ fn installer_paquet(style: &Style, nom_brut: &str) -> Result<PathBuf, Echec> {
                         "Le script s'est terminé mais le fichier « {} » est introuvable.",
                         principal.display()
                     ),
-                    "Vérifiez les droits d'écriture dans votre dossier personnel.".to_string(),
+                    "Vérifiez les droits d'écriture dans votre dossier personnel ou relancez l'installation.".to_string(),
                 ],
             ));
         }
@@ -1069,7 +1075,7 @@ fn main() {
     }
 
     match args[0].as_str() {
-        "--aide" | "-h" | "--help" => {
+        "--aide" | "-h" => {
             banniere(&style);
             aide(&style);
         }
