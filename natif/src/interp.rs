@@ -396,6 +396,13 @@ impl Interpreter {
                     return Ok(mv);
                 }
             }
+            // Paquet d'un seul fichier installé par fryfri : <nom>/<nom>.fy
+            let principal = dir.join(format!("{}.fy", name));
+            if principal.is_file() {
+                let mv = self.execute_module_file(full, &principal, Some(dir))?;
+                pm.env.borrow_mut().set(name, mv.clone());
+                return Ok(mv);
+            }
             if dir.is_dir() {
                 // Paquet namespace (dossier sans __init__).
                 let mv = self.namespace_module(full, &dir);
@@ -417,6 +424,11 @@ impl Interpreter {
                 if init.is_file() {
                     return self.execute_module_file(full, &init, Some(dir));
                 }
+            }
+            // Paquet installé par fryfri : dossier <nom>/<nom>.fy
+            let principal = dir.join(format!("{}.fy", parts[0]));
+            if principal.is_file() {
+                return self.execute_module_file(full, &principal, Some(dir));
             }
             if dir.is_dir() {
                 return Ok(self.namespace_module(full, &dir));
