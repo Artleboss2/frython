@@ -11,9 +11,9 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - [README.md](README.md): overview, 8-benchmark comparison Python vs Frython, installation and mission
 - [TRADEMARK.md](TRADEMARK.md) and [TRADEMARK-EVIDENCE.md](TRADEMARK-EVIDENCE.md): trademark policy (code is MIT; the name « Frython™ » and logo remain reserved) and dated evidence of use
 - [benchmarks](benchmarks/): 8 paired benchmark scripts in Frython (`.fy`) and Python (`.py`) plus `preparer_donnees.py` fixture generator
-- [examples](examples/): example Frython programs
-- [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`)
-- [bibliotheque](bibliotheque/): bundled example package `statistiques`
+- [examples](examples/README.md): 49 example Frython programs (language, native modules and official packages)
+- [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`, `test_bibliotheque.fy`)
+- [bibliotheque](bibliotheque/README.md): 13 official `.fy` packages (statistiques, geometrie, probabilites, chaines, structures, algorithmes, fractions, csv_simple, dates, validation, markdown_simple, unites, pourcentages)
 - [docs/download/](https://frython.vercel.app/download/): download page (installer, portable exe, SHA-256)
 - [docs/docs/](https://frython.vercel.app/docs/): crawlable web documentation
 - [GitHub Discussions](https://github.com/Artleboss2/frython/discussions): open questions, ideas, usage feedback and project sharing
@@ -28,6 +28,7 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - `frython --ajouter-paquet chemin` — install a `.fy` module or a package folder with `__init__.fy` into `~/.frython/paquets`
 - `frython --paquets` — list installed packages and search paths
 - `frython --retirer-paquet nom` — uninstall a package
+- `frython --update` — update `frython.exe` from GitHub Releases (Windows; downloads the binary, checks SHA-256 with `SHA256SUMS.txt`, tests `--version`)
 
 ## Native modules (Rust, no external dependency)
 
