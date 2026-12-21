@@ -130,7 +130,7 @@ impl Env {
     }
 }
 
-#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub enum Key {
     None,
     Bool(bool),
@@ -138,6 +138,7 @@ pub enum Key {
     Float(u64),
     Str(Rc<str>),
     Tuple(Vec<Key>),
+    FrozenSet(Vec<Key>),
 }
 
 /// Convertit une valeur en clé de dictionnaire / d'ensemble.
@@ -161,6 +162,14 @@ pub fn key_of(v: &Value) -> Option<Key> {
             }
             Key::Tuple(ks)
         }
+        Value::Set(d) if d.borrow().frozen => {
+            let mut ks: Vec<Key> = Vec::with_capacity(d.borrow().entries.len());
+            for (k, _) in d.borrow().entries.iter() {
+                ks.push(key_of(k)?);
+            }
+            ks.sort();
+            Key::FrozenSet(ks)
+        }
         _ => return None,
     })
 }
@@ -168,11 +177,12 @@ pub fn key_of(v: &Value) -> Option<Key> {
 pub struct DictData {
     pub entries: Vec<(Value, Value)>,
     pub index: FxMap<Key, usize>,
+    pub frozen: bool,
 }
 
 impl DictData {
     pub fn new() -> Self {
-        DictData { entries: Vec::new(), index: FxMap::default() }
+        DictData { entries: Vec::new(), index: FxMap::default(), frozen: false }
     }
 
     pub fn len(&self) -> usize {
@@ -456,6 +466,7 @@ pub enum IterState {
     Map { func: Value, inner: Rc<RefCell<IterState>> },
     Filter { func: Value, inner: Rc<RefCell<IterState>> },
     FileLines { file: Rc<RefCell<FileObj>> },
+    Bytes { bytes: Vec<u8>, idx: usize },
 }
 
 pub struct Function {
@@ -561,9 +572,39 @@ pub struct UserModule {
     pub package_dir: Option<String>,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct ComplexV {
+    pub re: f64,
+    pub im: f64,
+}
+
+pub struct MemoryViewData {
+    /// Tampon de départ (octets ou tableau d'octets).
+    pub source: MemorySource,
+    pub start: usize,
+    pub len: usize,
+    pub readonly: bool,
+    pub format: char,
+    pub released: bool,
+}
+
+#[derive(Clone)]
+pub enum MemorySource {
+    Bytes(Rc<Vec<u8>>),
+    ByteArray(Rc<RefCell<Vec<u8>>>),
+}
+
+#[derive(Clone)]
+pub struct PropertyV {
+    pub fget: Option<Value>,
+    pub fset: Option<Value>,
+    pub fdel: Option<Value>,
+}
+
 #[derive(Clone)]
 pub enum Value {
     None,
+    Ellipsis,
     Bool(bool),
     Int(i64),
     Float(f64),
@@ -590,6 +631,13 @@ pub enum Value {
     Image(Rc<crate::image::ImageV>),
     Regex(Rc<crate::regex::Regex>),
     TypeName(Rc<str>),
+    Bytes(Rc<Vec<u8>>),
+    ByteArray(Rc<RefCell<Vec<u8>>>),
+    Complex(ComplexV),
+    MemoryView(Rc<RefCell<MemoryViewData>>),
+    Property(Rc<PropertyV>),
+    StaticMethod(Rc<Value>),
+    ClassMethod(Rc<Value>),
 }
 
 impl Value {
@@ -600,6 +648,7 @@ impl Value {
     pub fn type_name(&self) -> &'static str {
         match self {
             Value::None => "rien",
+            Value::Ellipsis => "ellipse",
             Value::Bool(_) => "booléen",
             Value::Int(_) => "entier",
             Value::Float(_) => "décimal",
@@ -607,6 +656,7 @@ impl Value {
             Value::List(_) => "liste",
             Value::Tuple(_) => "tuple",
             Value::Dict(_) => "dictionnaire",
+            Value::Set(d) if d.borrow().frozen => "ensemble_fige",
             Value::Set(_) => "ensemble",
             Value::Range(..) => "intervalle",
             Value::Generator(g) => if g.borrow().is_async { "coroutine" } else { "générateur" },
@@ -623,6 +673,13 @@ impl Value {
             Value::Image(_) => "image",
             Value::Regex(_) => "expression",
             Value::TypeName(_) => "type",
+            Value::Bytes(_) => "octets",
+            Value::ByteArray(_) => "tableau_octets",
+            Value::Complex(_) => "complexe",
+            Value::MemoryView(_) => "vue_memoire",
+            Value::Property(_) => "propriete",
+            Value::StaticMethod(_) => "methode_statique",
+            Value::ClassMethod(_) => "methode_classe",
         }
     }
 }
@@ -637,6 +694,12 @@ pub fn tuple_val(items: Vec<Value>) -> Value {
 
 pub fn dict_rc() -> Rc<RefCell<DictData>> {
     Rc::new(RefCell::new(DictData::new()))
+}
+
+pub fn dict_rc_frozen() -> Rc<RefCell<DictData>> {
+    let d = Rc::new(RefCell::new(DictData::new()));
+    d.borrow_mut().frozen = true;
+    d
 }
 
 /// Noms canoniques des erreurs (français) et alias anglais pour compatibilité.
