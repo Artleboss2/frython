@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Contenu complet de la page Documentation (/docs/)."""
-from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS, SIZE_SETUP_COURT, SIZE_EXE_COURT, EMAIL_CONTACT, EMAIL_SUPPORT, EMAIL_SECURITY
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, DISCUSSIONS, SPONSORS, VERSION, DL_SETUP, DL_EXE, DL_SUMS, SIZE_SETUP_COURT, SIZE_EXE_COURT, SIZE_FRIFRI_COURT, EMAIL_CONTACT, EMAIL_SUPPORT, EMAIL_SECURITY
 
 SIDEBAR = [
     ("Démarrage", [
@@ -53,16 +53,16 @@ bonjour("le monde")
 pour i dans intervalle(5):
     si i % 2 == 0:
         afficher(f"{i} est pair")''', "frython", "bonjour.fy")}
-<p>La version documentée ici est <strong>Frython {VERSION}</strong> (canal stable, publiée le 20 décembre 2026). Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>, <code>import</code>…) restent acceptés, mais le français est la syntaxe principale.</p>
+<p>La version documentée ici est <strong>Frython {VERSION}</strong> (canal stable, publiée le 21 décembre 2026). Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>, <code>import</code>…) restent acceptés, mais le français est la syntaxe principale.</p>
 <h3>Pourquoi Frython ?</h3>
 <ul>
   <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
-  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 2.3 devance CPython 3.14.3 d'au moins une seconde.</li>
+  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 2.4 devance CPython 3.14.3 d'au moins une seconde.</li>
   <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
-  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, paquets autonomes <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels, le dépôt communautaire <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a> installé avec <code>fryfri --installer &lt;nom&gt;</code> et 49 exemples <code>.fy</code> sont fournis.</li>
+  <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, paquets autonomes <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels, le dépôt communautaire <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a> (24 paquets dont 10 nouveaux paquets 100 % Frython) installé avec <code>frython --install &lt;nom&gt;</code> — nom sans <code>.fy</code> — et 49 exemples <code>.fy</code> sont fournis.</li>
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
-{callout("info", "<p>Frython 2.3.0 complète le langage : générateurs (<code>rendement</code>), blocs <code>avec</code>, coroutines <code>asynchrone</code>/<code>attendre</code>, <code>eval</code>/<code>exec</code>, méthode <code>.format()</code>, imports de modules <code>.py</code> compatibles et packages namespace, en plus des optimisations du palier entier et des modules natifs.</p>")}
+{callout("info", "<p>Frython 2.4.0 simplifie l'installation des paquets : <code>frython --install NOM</code> accepte désormais le nom seul, <strong>sans <code>.fy</code></strong> (ex. <code>frython --install geometrie</code>). Un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour une installation locale. Dix nouveaux paquets 100 % Frython (aucun appel Python) rejoignent le dépôt <code>fryfri</code> : <code>analyseur_html</code>, <code>barre_progression</code>, <code>chemins</code>, <code>configuration</code>, <code>couleurs_terminal</code>, <code>donnees_json</code>, <code>tableau_texte</code>, <code>texte_emballage</code>, <code>texte_yaml</code> et <code>videos</code>. La release publie aussi <code>fryfri.exe</code>.</p>")}
 <h3>Ce que Frython n'est pas (encore)</h3>
 <p>Frython n'est pas un paquet Python : les paquets Python externes qui exigent CPython (pip, extensions C) ne sont pas chargeables. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
 """)
@@ -73,15 +73,17 @@ _sec("installation", "Installation", "Installation", f"""
 <p>Téléchargez depuis la <a href="{REPO}/releases/tag/v{VERSION}" target="_blank" rel="noopener">version {VERSION} sur GitHub</a> :</p>
 <ul>
   <li><code>Frython-Setup-{VERSION}.exe</code> — {SIZE_SETUP_COURT}. Installateur Windows personnalisé (Inno Setup 6) : installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</li>
-  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation. Le binaire <code>fryfri.exe</code> est compilé avec lui et inclus dans l'installateur reconstruit depuis les sources ; la release 2.3.0 publiée ne le contient pas encore.</li>
+  <li><code>frython.exe</code> — {SIZE_EXE_COURT}. Exécutable natif autonome, sans installation.</li>
+  <li><code>fryfri.exe</code> — {SIZE_FRIFRI_COURT}. Binaire compagnon pour installer et gérer les paquets du dépôt <code>fryfri</code> (aussi inclus dans l'installateur).</li>
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
-# Frython 2.3.0 — Python en français 🐓 (natif, sans Python)
+# Frython 2.4.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
-frython --update''', "powershell", "PowerShell")}
+frython --update
+frython --install geometrie       # paquet du dépôt fryfri, nom sans .fy''', "powershell", "PowerShell")}
 {callout("tip", '<p>Les tailles, empreintes SHA-256 et commandes de vérification sont détaillées sur la page <a href="../download/">Téléchargements</a>.</p>')}
 <h3>Depuis les sources (Rust)</h3>
 <p>Prérequis : Rust stable et une chaîne de compilation C (Build Tools C++ sous Windows). Le projet n'utilise aucune dépendance externe.</p>
@@ -148,18 +150,19 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>frython --mots-cles</code>", "Lister les mots-clés, fonctions intégrées et modules"],
     ["<code>frython --aide</code>", "Afficher l'aide"],
     ["<code>frython --update</code>", "Mettre à jour <code>frython.exe</code> depuis GitHub Releases (vérification SHA-256, Windows)"],
-    ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un module <code>.fy</code> ou un dossier avec <code>__init__.fy</code>"],
+    ["<code>frython --install NOM</code>", "Installer un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> (ex. <code>geometrie</code>). Un argument <code>.fy</code> ou un chemin est refusé ; alias : <code>--installer</code>, <code>-i</code>"],
+    ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un paquet local : module <code>.fy</code> ou dossier avec <code>__init__.fy</code>"],
     ["<code>frython --paquets</code>", "Lister les paquets installés et les chemins de recherche"],
     ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
-    ["<code>fryfri --installer NOM</code>", "Télécharger <code>paquets/NOM/NOM.fy</code> sur Artleboss2/fryfri, vérifier le fichier et lancer son script d'installation Frython"],
+    ["<code>fryfri --installer NOM</code>", "Alias de <code>frython --install NOM</code> : télécharger <code>paquets/NOM/NOM.fy</code> sur Artleboss2/fryfri, vérifier le fichier et lancer son script d'installation Frython"],
     ["<code>fryfri --desinstaller NOM</code>", "Désinstaller un paquet installé"],
     ["<code>fryfri --paquets</code>", "Lister les paquets installés"],
     ["<code>fryfri --version</code> / <code>--aide</code>", "Version ou aide de <code>fryfri</code>"],
 ])}
-<p><code>fryfri --installer geometrie</code> récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>).</p>
+<p><code>frython --install geometrie</code> récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Le nom se donne <strong>sans <code>.fy</code></strong> : un argument terminé par <code>.fy</code> ou contenant un chemin est refusé avec un message explicite qui renvoie vers <code>frython --ajouter-paquet</code>. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés ; <code>frython --install</code> accepte plusieurs noms à la suite. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>).</p>
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
 <p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
-{code_block('''🐓 Frython 2.3.0 — Python en français (natif)
+{code_block('''🐓 Frython 2.4.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -209,7 +212,7 @@ prix = 1234.5
 afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
 liste = [10, 20, 30, 40, 50]
 afficher(liste[1:4], liste[::-1], liste[-1])
-d = {"langage": "Frython", "version": "2.3.0"}
+d = {"langage": "Frython", "version": "2.4.0"}
 afficher(d["langage"], longueur(d))''', "frython", "types.fy")}
 """)
 
@@ -467,13 +470,16 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))''', "frython", "imports
   <li>Chaque module expose <code>__name__</code>, <code>__file__</code> et, pour un paquet, <code>__paquet__</code>.</li>
   <li><strong>Chemins de recherche</strong> : dossier du script, dossier courant, <code>bibliotheque/</code> du dossier courant, <code>bibliotheque/</code> et <code>paquets/</code> à côté de l'exécutable, <code>FRYTHONPATH</code> (séparateur <code>;</code> sous Windows, <code>:</code> ailleurs), <code>~/.frython/paquets</code>.</li>
 </ul>
-<p><strong>fryfri — le dépôt de paquets Frython.</strong> <code>fryfri --installer geometrie</code> télécharge <code>paquets/geometrie/geometrie.fy</code> depuis <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a>, vérifie le fichier, lance son script d'installation Frython et l'installe dans <code>~/.frython/paquets/geometrie/</code>. Chaque fichier <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code> est généré automatiquement par GitHub Actions à partir de <code>paquets/&lt;nom&gt;/source/</code> et contient son script d'installation ainsi que son code. Le dépôt contient les 13 paquets officiels et <code>exemple</code>.</p>
-{code_block('''fryfri --installer geometrie       # télécharge, vérifie et exécute le script d'installation
-fryfri --paquets                   # liste les paquets installés
+<p><strong>fryfri — le dépôt de paquets Frython.</strong> <code>frython --install geometrie</code> — nom <strong>sans <code>.fy</code></strong> — télécharge <code>paquets/geometrie/geometrie.fy</code> depuis <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a>, vérifie le fichier, lance son script d'installation Frython et l'installe dans <code>~/.frython/paquets/geometrie/</code>. Un argument terminé par <code>.fy</code> ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez <code>frython --ajouter-paquet</code>. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés. Chaque fichier <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code> est généré automatiquement par GitHub Actions à partir de <code>paquets/&lt;nom&gt;/source/</code> et contient son script d'installation ainsi que son code. Le dépôt contient 24 paquets : les 13 paquets officiels, <code>exemple</code> et 10 nouveaux paquets 100 % Frython (aucun appel Python) : <code>analyseur_html</code>, <code>barre_progression</code>, <code>chemins</code>, <code>configuration</code>, <code>couleurs_terminal</code>, <code>donnees_json</code>, <code>tableau_texte</code>, <code>texte_emballage</code>, <code>texte_yaml</code> et <code>videos</code>.</p>
+{code_block('''frython --install geometrie        # paquet du dépôt fryfri, nom sans .fy
+frython --install geometrie dates  # plusieurs paquets en une commande
+frython --installer geometrie      # alias accepté
+frython --ajouter-paquet .\\mon_paquet   # paquet local : dossier avec __init__.fy, <nom>.fy ou fichier .fy
+frython --paquets                  # liste les paquets installés et les chemins
+frython --retirer-paquet mon_paquet  # désinstalle proprement''', "powershell", "PowerShell")}
+{code_block('''fryfri --paquets                   # liste les paquets installés
 fryfri --desinstaller geometrie    # désinstalle un paquet''', "powershell", "PowerShell")}
-{code_block('''frython --ajouter-paquet .\\mon_paquet     # dossier avec __init__.fy, <nom>.fy ou fichier .fy
-frython --paquets                         # liste les paquets installés et les chemins
-frython --retirer-paquet mon_paquet       # désinstalle proprement''', "powershell", "PowerShell")}
+<p><strong>Dix nouveaux paquets 100 % Frython dans le dépôt fryfri</strong> (sans aucun appel Python) : <code>donnees_json</code> (analyse et génération JSON), <code>texte_yaml</code> (YAML simple), <code>chemins</code> (manipulation de chemins), <code>configuration</code> (INI), <code>couleurs_terminal</code> (ANSI), <code>barre_progression</code> (barres, durées et débits), <code>tableau_texte</code> (tableaux alignés), <code>analyseur_html</code> (HTML simple), <code>videos</code> (adresses vidéo et manifestes M3U8, inspiré de yt-dlp) et <code>texte_emballage</code> (emballage de texte).</p>
 <p>La bibliothèque officielle <code>bibliotheque/</code> fournit 13 paquets prêts à l'emploi : <code>statistiques</code>, <code>geometrie</code>, <code>probabilites</code>, <code>chaines</code>, <code>structures</code>, <code>algorithmes</code>, <code>fractions</code>, <code>csv_simple</code>, <code>dates</code>, <code>validation</code>, <code>markdown_simple</code>, <code>unites</code> et <code>pourcentages</code>. Chaque paquet est un dossier avec <code>__init__.fy</code>, souvent complété par des sous-modules.</p>
 {code_block('''importer statistiques
 importer geometrie
@@ -541,7 +547,7 @@ _sec("limites", "Limites et compatibilité", "Limites & compatibilité", f"""
 # 19 -------------------------------------------------------------------------
 _sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
 <p>Mesures réalisées sur la même machine Windows (4 cœurs) face à <strong>CPython 3.14.3</strong>, avec le même algorithme dans les deux langages. Temps d'exécution : meilleur de 3 exécutions. Scripts dans <a href="{REPO}/tree/main/benchmarks" target="_blank" rel="noopener"><code>benchmarks/</code></a>.</p>
-{table(["Benchmark", "Frython 2.3", "CPython 3.14.3", "Écart"], [
+{table(["Benchmark", "Frython 2.4", "CPython 3.14.3", "Écart"], [
     ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>0,47 s</strong>", "4,05 s", "3,57 s plus rapide (8,6×)"],
     ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>0,64 s</strong>", "4,12 s", "3,48 s plus rapide (6,4×)"],
     ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>0,46 s</strong>", "5,25 s", "4,79 s plus rapide (11,3×)"],
