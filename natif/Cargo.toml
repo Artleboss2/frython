@@ -9,6 +9,10 @@ license = "MIT"
 name = "frython"
 path = "src/main.rs"
 
+[[bin]]
+name = "fryfri"
+path = "src/bin/fryfri.rs"
+
 [profile.release]
 opt-level = 3
 lto = true
