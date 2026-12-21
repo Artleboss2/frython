@@ -2,12 +2,12 @@
 
 <img src="assets/frython.png" alt="Logo Frython™ : coq à la baguette — langage de programmation français" width="170">
 
-# 🐓 Frython™ 2.4 — le langage de programmation 100 % français
+# 🐓 Frython™ 3.4 — le langage de programmation 100 % français
 
 ### *Python en français, natif, sans Python à l'exécution — et plus rapide que CPython sur les scripts courants comme sur les gros travaux*
 
 [![Rust](https://img.shields.io/badge/Rust-natif-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Version](https://img.shields.io/badge/Version-2.4.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
+[![Version](https://img.shields.io/badge/Version-3.4.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
@@ -48,7 +48,7 @@ Pendant trop longtemps, les francophones ont été **oubliés dans l'industrie d
 
 Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3.14.3**, meilleur temps sur 3 exécutions. Les données des trois gros travaux sont générées dans le dossier temporaire par `python benchmarks/preparer_donnees.py`. Scripts dans [`benchmarks/`](benchmarks/).
 
-| Script comparé | 🐓 Frython 2.4 | 🐍 CPython 3.14 | Écart |
+| Script comparé | 🐓 Frython 3.4 | 🐍 CPython 3.14 | Écart |
 |---|---|---|---|
 | **`boucle`** — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
 | **`crible`** — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
@@ -63,10 +63,12 @@ Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3
 
 **Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), tandis que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
+**Mémoire** : sur le pic de mémoire de travail mesuré, Frython 3.4 consomme moins que CPython 3.14.3 sur les huit benchmarks — par exemple `comprehension` **104,5 Mo** contre 524 Mo, `crible` **9,4 Mo** contre 55,8 Mo, `journal` **5,1 Mo** contre 13,2 Mo et `empreintes` **24,6 Mo** contre 28,7 Mo. Les listes d'entiers (`i64`) et de booléens sont stockées de façon compacte, les valeurs font 16 octets et le tri s'effectue en place.
+
 **Pourquoi Frython est rapide et adapté aux gros travaux :**
 
 - **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile, sans compteur de références et avec mémoïsation automatique des fonctions récursives pures à un argument. `fib(35)` s'exécute en **0,014 s** contre 2,61 s pour le script Python naïf (**186×**).
-- **Machine virtuelle à super-instructions** : variables en emplacements numérotés, valeurs compactes de 16 octets, tests et sauts fusionnés, `x % c`, `x * x`, `x += 1`, tri natif des entiers et des chaînes.
+- **Machine virtuelle à super-instructions** : variables en emplacements numérotés, valeurs compactes de 16 octets, listes d'entiers et de booléens compactes, tests et sauts fusionnés, `x % c`, `x * x`, `x += 1`, tri natif en place des entiers et des chaînes.
 - **Pas de GIL** : les modules `parallélisme` / `threading` utilisent `std::thread::scope` de Rust. Les threads travaillent vraiment en parallèle sur tous les cœurs, sans verrou global.
 - **Pas de ramasse-miettes** : pas de pauses GC ni de millions d'objets Python à collecter. Les valeurs sont libérées de façon déterministe.
 - **Exécution native directe** : `frython.exe` est un binaire Rust autonome ; aucune couche Python n'est présente à l'exécution.
@@ -142,7 +144,7 @@ Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy
 
 **Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et 13 paquets officiels), `FRYTHONPATH`, `~/.frython/paquets` (paquets installés par `frython --install NOM`).
 
-**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 2.4.0) propose les mêmes opérations :
+**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 3.4.0) propose les mêmes opérations :
 
 ```powershell
 frython --install geometrie        # installe le paquet geometrie (nom sans .fy)
@@ -184,16 +186,16 @@ La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
-- `Frython-Setup-2.4.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
+- `Frython-Setup-3.4.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
 - `frython.exe` — l'exécutable natif autonome (environ 1,5 Mo), si vous ne voulez pas d'installateur.
 - `fryfri.exe` — le binaire compagnon pour gérer les paquets du dépôt `fryfri` (également inclus dans l'installateur).
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
-> **fryfri** : la release 2.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-2.4.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
+> **fryfri** : la release 3.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.4.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
 
 ```powershell
 frython --version
-# Frython 2.4.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.4.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -256,7 +258,7 @@ frython
 ```
 
 ```text
-🐓 Frython 2.4.0 — Python en français (natif)
+🐓 Frython 3.4.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
