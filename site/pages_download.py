@@ -29,7 +29,7 @@ def build_download():
     windows_left = f"""<div class="dl-card is-recommended">
   <span class="badge badge-success">Recommandé pour Windows</span>
   <h2>Installateur Windows</h2>
-  <p><code>Frython-Setup-{VERSION}.exe</code> — interface sombre personnalisée (Inno Setup 6). Installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et paquet d'exemple <code>statistiques</code>.</p>
+  <p><code>Frython-Setup-{VERSION}.exe</code> — interface sombre personnalisée (Inno Setup 6). Installation pour l'utilisateur courant, sans droits administrateur. Ajoute <code>frython</code> au <code>PATH</code>, associe les fichiers <code>.fy</code> et copie exemples, documentation et les 13 paquets officiels de <code>bibliotheque/</code>.</p>
   <ul class="dl-meta-list">
     {check_li("<strong>Taille :</strong> " + SIZE_SETUP)}
     {check_li("<strong>Systèmes :</strong> Windows 10 / 11 (64 bits)")}
@@ -196,6 +196,7 @@ def build_download():
       <div class="dl-card">
         <h3>{icon('refresh', 16)} Mettre à jour</h3>
         <ol>
+          <li><strong>Mise à jour automatique (Windows) :</strong> <code>frython --update</code> interroge GitHub Releases, compare les versions, vérifie le SHA-256 et remplace <code>frython.exe</code>. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</li>
           <li><strong>Installateur Windows :</strong> téléchargez le nouvel <code>Frython-Setup-{VERSION}.exe</code> et exécutez-le ; il remplace les fichiers et met à jour le <code>PATH</code>.</li>
           <li><strong>Portable :</strong> remplacez simplement <code>frython.exe</code> par la nouvelle version.</li>
           <li><strong>Sources :</strong> <code>git pull</code> puis <code>cd natif &amp;&amp; cargo build --release</code>.</li>
@@ -246,4 +247,4 @@ def build_download():
     add("download", "Téléchargements · Windows", "Installateur Windows et exécutable portable", f"Frython-Setup-{VERSION}.exe sans droits administrateur et frython.exe autonome avec empreintes SHA-256.", "download/#versions", body="windows installateur setup exe portable frython.exe sha256")
     add("download", "Téléchargements · Gestionnaires", "Gestionnaires de paquets : curl, Homebrew, Winget, Scoop, APT, Docker", "Disponibilité réelle des canaux de distribution : curl direct disponible, Homebrew/Winget/Scoop/APT/Docker pas encore publiés.", "download/#gestionnaires", body="curl homebrew winget scoop apt docker paquets gestionnaires")
     add("download", "Téléchargements · Versions", f"Versions et intégrité : stable {VERSION}, SHA-256, PGP", "Tableau des canaux stable, LTS et nightly ; fichiers, tailles, empreintes SHA-256 et statut des signatures PGP.", "download/#versions", body="versions stables lts nightly sha256 sha-256 pgp intégrité")
-    add("download", "Téléchargements · Désinstallation", "Mettre à jour ou désinstaller Frython", "Guide de mise à jour de l'installateur, du portable et des sources ; désinstallation propre de Frython et des paquets .fy.", "download/#desinstallation", body="mettre à jour mise à jour désinstaller uninstall dépannage")
+    add("download", "Téléchargements · Désinstallation", "Mettre à jour ou désinstaller Frython", "Guide de mise à jour automatique avec frython --update, de l'installateur, du portable et des sources ; désinstallation propre de Frython et des paquets .fy.", "download/#desinstallation", body="mettre à jour mise à jour --update update désinstaller uninstall dépannage")
