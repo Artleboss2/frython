@@ -55,9 +55,13 @@ if (-not $SkipExe) {
 
     $built = Join-Path $NatifDir "target\release\frython.exe"
     if (-not (Test-Path $built)) { throw "frython.exe introuvable après la compilation." }
+    $builtFryfri = Join-Path $NatifDir "target\release\fryfri.exe"
+    if (-not (Test-Path $builtFryfri)) { throw "fryfri.exe introuvable après la compilation." }
     if (-not (Test-Path $DistDir)) { New-Item -ItemType Directory -Path $DistDir -Force | Out-Null }
     Copy-Item -Path $built -Destination (Join-Path $DistDir "frython.exe") -Force
+    Copy-Item -Path $builtFryfri -Destination (Join-Path $DistDir "fryfri.exe") -Force
     Write-Host "OK : $(Join-Path $DistDir 'frython.exe')" -ForegroundColor Green
+    Write-Host "OK : $(Join-Path $DistDir 'fryfri.exe')" -ForegroundColor Green
 }
 
 if ($SkipInstaller) {
@@ -69,6 +73,9 @@ Write-Host "--- Étape 2/2 : construction de Frython-Setup-$Version.exe avec Inn
 
 if (-not (Test-Path (Join-Path $DistDir "frython.exe"))) {
     throw "frython.exe not found in $DistDir. Build it first."
+}
+if (-not (Test-Path (Join-Path $DistDir "fryfri.exe"))) {
+    throw "fryfri.exe not found in $DistDir. Build it first."
 }
 
 $Iscc = $null
