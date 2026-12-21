@@ -14,7 +14,7 @@ exec("table = [x * x pour x dans intervalle(6)]")
 afficher("table =", table)
 
 afficher("\n=== format et formater ===")
-afficher("{} {} {}".format("Frython", "version", "2.3.0"))
+afficher("{} {} {}".format("Frython", "version", "2.4.0"))
 afficher("{0}-{1}-{0}".formater("a", "b"))
 afficher("{nom} a {age} ans".format(nom="Alice", age=30))
 afficher("{:.3f}".format(3.141592653589793))
