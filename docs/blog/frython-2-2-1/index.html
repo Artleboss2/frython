@@ -48,10 +48,10 @@
     </nav>
     <div class="nav-actions">
       <details class="version-menu">
-        <summary aria-label="Choisir la version">v2.3.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <summary aria-label="Choisir la version">v2.4.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="menu-panel">
-          <a href="../../download/"><span>v2.3.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
-          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.3.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="../../download/"><span>v2.4.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v2.4.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
       </details>
@@ -104,8 +104,8 @@
 <p>Le chargement des sous-modules suit par ailleurs le comportement de Python : <code>de paquet importer sous_module</code> charge <code>paquet/sous_module.fy</code> même si <code>__init__.fy</code> ne l'importe pas explicitement. Les sous-modules restent attachés au paquet parent.</p>
 <h2 id="mise-a-jour">Mettre à jour et vérifier l&#x27;intégrité</h2>
 <p>Remplacez simplement votre binaire ou relancez l'installateur Windows :</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>Taille</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-2.3.0.exe</code></td><td>3,13 Mo</td><td><span class="small"><code>85731dadac5a5aa36faab537ce10049e99cffb9ab6b09941b5a3773ac779a01a</code></span></td></tr><tr><td><code>frython.exe</code></td><td>1,08 Mo</td><td><span class="small"><code>bd0c1f92d1b6f569de2fadaaaef8defb93e2ec86484b4497740d24b83ed18fe3</code></span></td></tr></tbody></table></div>
-<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v2.3.0" target="_blank" rel="noopener">page de la version 2.3.0</a> et sur la page <a href="../../download/">Téléchargements</a>, avec le fichier <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>Taille</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-2.4.0.exe</code></td><td>3,36 Mo</td><td><span class="small"><code>ae51044e2a92064256aae5b0bc4b7e5b49277da57863bfa57173aa97d22a0035</code></span></td></tr><tr><td><code>frython.exe</code></td><td>1,50 Mo</td><td><span class="small"><code>caf1250876e455dca59f608fdc78b3acafdebc20162b482546d06adbb88a0fda</code></span></td></tr></tbody></table></div>
+<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v2.4.0" target="_blank" rel="noopener">page de la version 2.4.0</a> et sur la page <a href="../../download/">Téléchargements</a>, avec le fichier <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
 <div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">Get-FileHash</span> .\frython.exe <span class="tok-num">-Algorithm</span> SHA256
 <span class="tok-fn">frython</span> <span class="tok-num">--version</span>
 <span class="tok-com"># Frython 2.2.1 — Python en français 🐓 (natif, sans Python)</span></code></pre></div>
@@ -134,7 +134,7 @@
         <div class="footer-badges">
           <span class="badge">MIT</span>
           <span class="badge">Rust natif</span>
-          <span class="badge">v2.3.0</span>
+          <span class="badge">v2.4.0</span>
         </div>
         <div class="footer-status"><span class="dot dot-pulse"></span> Vercel · en ligne</div>
         <div class="footer-sponsor">
@@ -196,7 +196,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../../";</script>
-<script src="../../assets/js/search-index.js?v=2.3.0" defer></script>
+<script src="../../assets/js/search-index.js?v=2.4.0" defer></script>
 <script src="../../assets/js/site.js?v=f08453b1" defer></script>
 </body>
 </html>
