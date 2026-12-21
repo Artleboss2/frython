@@ -17,8 +17,10 @@ mod vm;
 use ast::Stmt;
 use interp::Interpreter;
 use parser::{parse_source, Parser};
+use std::cmp::Ordering;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use value::Value;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -35,6 +37,7 @@ UTILISATION :
   frython --ajouter-paquet D   Installe un paquet (.fy ou dossier avec __init__.fy)
   frython --paquets            Liste les paquets installés et les chemins de recherche
   frython --retirer-paquet N   Désinstalle un paquet
+  frython --update              Met à jour frython.exe depuis GitHub Releases
   frython --version             Affiche la version
   frython --aide                Affiche cette aide
 
@@ -341,7 +344,236 @@ fn execute_repl_source(interp: &mut Interpreter, source: &str) {
     }
 }
 
+/// Extrait le tag de version de la réponse JSON de l'API GitHub.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn extraire_tag_release(json: &str) -> Option<String> {
+    let cle = "\"tag_name\"";
+    let pos = json.find(cle)?;
+    let reste = &json[pos + cle.len()..];
+    let debut = reste.find('"')? + 1;
+    let apres = &reste[debut..];
+    let fin = apres.find('"')?;
+    Some(apres[..fin].to_string())
+}
+
+/// Compare deux versions numériques `majeur.mineur.patch`.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn comparer_versions(a: &str, b: &str) -> Ordering {
+    let decouper = |v: &str| -> Vec<u64> {
+        v.trim().trim_start_matches(['v', 'V'])
+            .split(|c: char| c == '.' || c == '-' || c == '+')
+            .map(|p| p.parse::<u64>().unwrap_or(0))
+            .collect()
+    };
+    let va = decouper(a);
+    let vb = decouper(b);
+    for i in 0..va.len().max(vb.len()) {
+        let x = va.get(i).copied().unwrap_or(0);
+        let y = vb.get(i).copied().unwrap_or(0);
+        if x != y {
+            return x.cmp(&y);
+        }
+    }
+    Ordering::Equal
+}
+
+/// Lit l'empreinte SHA-256 d'un fichier dans un contenu de type `sha256sum`.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn extraire_empreinte(sommes: &str, nom_fichier: &str) -> Option<String> {
+    for ligne in sommes.lines() {
+        let mut parties = ligne.split_whitespace();
+        let hash = parties.next()?;
+        let fichier = parties.next().unwrap_or("").trim_start_matches('*');
+        if fichier == nom_fichier
+            && hash.len() == 64
+            && hash.chars().all(|c| c.is_ascii_hexdigit())
+        {
+            return Some(hash.to_ascii_lowercase());
+        }
+    }
+    None
+}
+
+fn lancer_curl(args: &[&str]) -> Result<std::process::Output, String> {
+    let mut derniere = String::from("curl introuvable");
+    for programme in ["curl", "curl.exe"] {
+        match Command::new(programme).args(args).output() {
+            Ok(sortie) => return Ok(sortie),
+            Err(e) => derniere = e.to_string(),
+        }
+    }
+    Err(format!("impossible de lancer curl : {}", derniere))
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn telecharger_fichier(url: &str, destination: &Path, taille_min: u64) -> Result<(), String> {
+    let dest = destination.to_str().ok_or("chemin de destination invalide")?;
+    let sortie = lancer_curl(&[
+        "-fsSL",
+        "--retry",
+        "2",
+        "--connect-timeout",
+        "15",
+        "--max-time",
+        "300",
+        "-H",
+        "User-Agent: frython-updater",
+        "-o",
+        dest,
+        url,
+    ])?;
+    if !sortie.status.success() {
+        let err = String::from_utf8_lossy(&sortie.stderr);
+        return Err(format!("téléchargement échoué : {}", err.trim()));
+    }
+    let taille = std::fs::metadata(destination).map(|m| m.len()).unwrap_or(0);
+    if taille < taille_min {
+        return Err("le fichier téléchargé est vide ou incomplet".to_string());
+    }
+    Ok(())
+}
+
+/// Installe un nouveau binaire à la place de `exe`, avec restauration en cas d'échec.
+fn installer_binaire(exe: &Path, nouveau: &Path) -> Result<(), String> {
+    let ancien = PathBuf::from(format!("{}.old", exe.display()));
+    let temporaire_local = PathBuf::from(format!("{}.new", exe.display()));
+    let _ = std::fs::remove_file(&temporaire_local);
+    if ancien.is_file() {
+        let _ = std::fs::remove_file(&ancien);
+    }
+    let dossier_parent = exe
+        .parent()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
+    std::fs::copy(nouveau, &temporaire_local).map_err(|e| {
+        format!(
+            "impossible d'écrire dans {} : {} (droits insuffisants ?)",
+            dossier_parent, e
+        )
+    })?;
+    std::fs::rename(exe, &ancien).map_err(|e| {
+        format!(
+            "impossible de remplacer {} : {} (fermez les autres instances de Frython puis réessayez)",
+            exe.display(),
+            e
+        )
+    })?;
+    if let Err(e) = std::fs::rename(&temporaire_local, exe) {
+        let _ = std::fs::rename(&ancien, exe);
+        let _ = std::fs::remove_file(&temporaire_local);
+        return Err(format!("impossible d'installer le nouveau binaire : {}", e));
+    }
+    Ok(())
+}
+
+/// Supprime le reste d'une mise à jour précédente (`frython.exe.old`).
+fn nettoyer_ancien_binaire() {
+    if let Ok(exe) = std::env::current_exe() {
+        let ancien = PathBuf::from(format!("{}.old", exe.display()));
+        if ancien.is_file() {
+            let _ = std::fs::remove_file(&ancien);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn mettre_a_jour() -> Result<(), String> {
+    Err("les binaires précompilés ne sont publiés que pour Windows ; mettez à jour depuis les sources : git pull, puis cargo build --release dans natif/".to_string())
+}
+
+#[cfg(windows)]
+fn mettre_a_jour() -> Result<(), String> {
+    println!("Recherche de la dernière version de Frython…");
+    let sortie = lancer_curl(&[
+        "-fsSL",
+        "--connect-timeout",
+        "15",
+        "--max-time",
+        "60",
+        "-H",
+        "User-Agent: frython-updater",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "https://api.github.com/repos/Artleboss2/frython/releases/latest",
+    ])?;
+    if !sortie.status.success() {
+        let err = String::from_utf8_lossy(&sortie.stderr);
+        return Err(format!("impossible de joindre GitHub : {}", err.trim()));
+    }
+    let json = String::from_utf8_lossy(&sortie.stdout);
+    let tag = extraire_tag_release(&json)
+        .ok_or_else(|| "réponse GitHub inattendue (version introuvable)".to_string())?;
+    let derniere = tag.trim().trim_start_matches(['v', 'V']).to_string();
+    if comparer_versions(&derniere, VERSION) != Ordering::Greater {
+        println!(
+            "Frython {} est déjà à jour (dernière version publiée : {}).",
+            VERSION, derniere
+        );
+        return Ok(());
+    }
+    println!(
+        "Version {} disponible (actuelle : {}). Téléchargement de frython.exe…",
+        derniere, VERSION
+    );
+    let exe = std::env::current_exe()
+        .map_err(|e| format!("impossible de trouver le binaire courant : {}", e))?;
+    let dossier = std::env::temp_dir().join(format!("frython-update-{}", std::process::id()));
+    if dossier.exists() {
+        let _ = std::fs::remove_dir_all(&dossier);
+    }
+    std::fs::create_dir_all(&dossier)
+        .map_err(|e| format!("impossible de créer le dossier temporaire : {}", e))?;
+    let nouveau = dossier.join("frython.exe");
+    let sommes = dossier.join("SHA256SUMS.txt");
+    let resultat = (|| -> Result<(), String> {
+        telecharger_fichier(
+            "https://github.com/Artleboss2/frython/releases/latest/download/frython.exe",
+            &nouveau,
+            100_000,
+        )?;
+        telecharger_fichier(
+            "https://github.com/Artleboss2/frython/releases/latest/download/SHA256SUMS.txt",
+            &sommes,
+            32,
+        )?;
+        let contenu = std::fs::read_to_string(&sommes)
+            .map_err(|e| format!("lecture de SHA256SUMS.txt impossible : {}", e))?;
+        let attendu = extraire_empreinte(&contenu, "frython.exe")
+            .ok_or_else(|| "empreinte SHA-256 de frython.exe absente de SHA256SUMS.txt".to_string())?;
+        let obtenu = crypto::sha256_file_hex(&nouveau)
+            .map_err(|e| format!("calcul SHA-256 impossible : {}", e))?;
+        if obtenu != attendu {
+            return Err(format!(
+                "empreinte SHA-256 incorrecte (attendu {}, obtenu {}) — mise à jour annulée",
+                attendu, obtenu
+            ));
+        }
+        println!("Empreinte SHA-256 vérifiée : {}", obtenu);
+        let verif = Command::new(&nouveau)
+            .arg("--version")
+            .output()
+            .map_err(|e| format!("le binaire téléchargé ne démarre pas : {}", e))?;
+        let texte = String::from_utf8_lossy(&verif.stdout);
+        if !verif.status.success() || !texte.contains(&format!("Frython {}", derniere)) {
+            return Err(format!(
+                "le binaire téléchargé ne correspond pas à la version {} (sortie : {})",
+                derniere,
+                texte.trim()
+            ));
+        }
+        installer_binaire(&exe, &nouveau)
+    })();
+    let _ = std::fs::remove_dir_all(&dossier);
+    resultat?;
+    println!(
+        "✅ Frython mis à jour vers {}. Relancez « frython » pour utiliser la nouvelle version.",
+        derniere
+    );
+    Ok(())
+}
+
 fn main() {
+    nettoyer_ancien_binaire();
     let raw_args: Vec<String> = std::env::args().collect();
     let args = &raw_args[1..];
     let mut interp = Interpreter::new();
@@ -357,6 +589,13 @@ fn main() {
         }
         "--aide" | "-h" | "--help" => print_help(),
         "--mots-cles" | "--mots-clés" => print_keywords(),
+        "--update" | "--mettre-a-jour" | "-U" => match mettre_a_jour() {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("Erreur : {}", e);
+                std::process::exit(1);
+            }
+        },
         "--ajouter-paquet" | "--installer-paquet" => {
             if args.len() < 2 {
                 eprintln!("Erreur : « --ajouter-paquet » attend un chemin (.fy ou dossier avec __init__.fy)");
@@ -425,4 +664,63 @@ fn main() {
     }
     // Silence unused import warning for Parser (utilisé par les modules).
     let _ = std::mem::size_of::<Parser>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compare_les_versions_numeriques() {
+        assert_eq!(comparer_versions("2.3.0", "2.3.0"), Ordering::Equal);
+        assert_eq!(comparer_versions("2.4.0", "2.3.0"), Ordering::Greater);
+        assert_eq!(comparer_versions("2.3.0", "2.10.0"), Ordering::Less);
+        assert_eq!(comparer_versions("v2.3.1", "2.3.0"), Ordering::Greater);
+    }
+
+    #[test]
+    fn extrait_le_tag_github() {
+        let json = r#"{"url":"x","tag_name":"v2.4.1","name":"Frython 2.4.1"}"#;
+        assert_eq!(extraire_tag_release(json).as_deref(), Some("v2.4.1"));
+        assert_eq!(extraire_tag_release("{}"), None);
+    }
+
+    #[test]
+    fn installe_le_nouveau_binaire_et_garde_l_ancien() {
+        let dossier = std::env::temp_dir().join(format!("frython-test-update-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dossier);
+        std::fs::create_dir_all(&dossier).unwrap();
+        let exe = dossier.join("frython.exe");
+        let nouveau = dossier.join("nouveau.exe");
+        std::fs::write(&exe, b"ancien").unwrap();
+        std::fs::write(&nouveau, b"nouveau").unwrap();
+        installer_binaire(&exe, &nouveau).unwrap();
+        assert_eq!(std::fs::read(&exe).unwrap(), b"nouveau");
+        let ancien = PathBuf::from(format!("{}.old", exe.display()));
+        assert_eq!(std::fs::read(&ancien).unwrap(), b"ancien");
+        let _ = std::fs::remove_dir_all(&dossier);
+    }
+
+    #[test]
+    fn echec_si_le_nouveau_binaire_est_absent() {
+        let dossier = std::env::temp_dir().join(format!("frython-test-echec-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dossier);
+        std::fs::create_dir_all(&dossier).unwrap();
+        let exe = dossier.join("frython.exe");
+        let nouveau = dossier.join("absent.exe");
+        std::fs::write(&exe, b"ancien").unwrap();
+        assert!(installer_binaire(&exe, &nouveau).is_err());
+        assert_eq!(std::fs::read(&exe).unwrap(), b"ancien");
+        let _ = std::fs::remove_dir_all(&dossier);
+    }
+
+    #[test]
+    fn lit_une_empreinte_sha256() {
+        let h1 = "a".repeat(64);
+        let h2 = "b".repeat(64);
+        let sommes = format!("{} *Frython-Setup-2.3.0.exe\n{} *frython.exe\n", h1, h2);
+        assert_eq!(extraire_empreinte(&sommes, "frython.exe").as_deref(), Some(h2.as_str()));
+        assert_eq!(extraire_empreinte(&sommes, "absent.exe"), None);
+        assert_eq!(extraire_empreinte(&format!("court *frython.exe\n"), "frython.exe"), None);
+    }
 }
