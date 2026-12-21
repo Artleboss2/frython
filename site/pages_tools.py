@@ -81,7 +81,7 @@ def build_docs():
     )
     write("docs/index.html", page)
 
-    add("docs", "Documentation", "Référence Frython 2.3.0", "Langage, bibliothèque standard, modules natifs Rust, paquets .fy, CLI, erreurs et architecture.", "docs/", body="documentation référence langage frython 2.3.0", tags="docs documentation référence")
+    add("docs", "Documentation", f"Référence Frython {VERSION}", "Langage, bibliothèque standard, modules natifs Rust, paquets .fy, CLI, erreurs et architecture.", "docs/", body=f"documentation référence langage frython {VERSION}", tags="docs documentation référence")
     for s in SECTIONS:
         add("docs", "Documentation › " + s["toc"], s["title"], excerpt(s["html"], 155), "docs/#" + s["id"], body=strip_html(s["html"]), tags="docs " + s["toc"])
 
