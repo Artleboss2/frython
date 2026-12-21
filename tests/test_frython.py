@@ -264,6 +264,44 @@ message = p.saluer()
         self.assertEqual(env['paires'], [(1, 'a'), (2, 'b'), (3, 'c')])
 
 
+class TestsModulesHistoriques(unittest.TestCase):
+    """Modules français de l'ancien paquet Python."""
+
+    def test_math_mathematiques(self):
+        env = executer("importer mathématiques\nresultat = mathématiques.racine_carree(9)")
+        self.assertEqual(env['resultat'], 3.0)
+
+    def test_math_attribut_traduit(self):
+        self.assertEqual(transpiler("mathématiques.racine_carree(9)"), "math.sqrt(9)")
+
+    def test_import_direct_depuis_math(self):
+        self.assertEqual(
+            transpiler("de mathématiques importer racine_carree, racine comme rc"),
+            "from math import sqrt as racine_carree, sqrt as rc",
+        )
+        env = executer("de mathématiques importer racine_carree\nresultat = racine_carree(16)")
+        self.assertEqual(env['resultat'], 4.0)
+
+    def test_import_direct_autres_modules(self):
+        env = executer(
+            "de aléatoire importer entier\nde temps importer chrono\nde système importer arguments\n"
+            "resultat = (entier(2, 2), type(chrono()).__name__, type(arguments).__name__)"
+        )
+        self.assertEqual(env['resultat'], (2, 'float', 'list'))
+
+    def test_random_accent(self):
+        env = executer("importer aléatoire\naléatoire.graine(1)\nresultat = aléatoire.entier(2, 2)")
+        self.assertEqual(env['resultat'], 2)
+
+    def test_temps_et_systeme(self):
+        env = executer("importer temps\nimporter système\nresultat = (type(temps.temps()).__name__, type(système.arguments).__name__)")
+        self.assertEqual(env['resultat'], ('float', 'list'))
+
+    def test_erreur_attribut_non_deformee(self):
+        from frython.interpreteur import traduire_erreur
+        self.assertEqual(traduire_erreur("AttributeError"), "ErreurAttribut")
+
+
 class TestsInterpreteur(unittest.TestCase):
     """Tests de l'interpréteur complet."""
 
