@@ -138,9 +138,9 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 
 Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy` ou un sous-dossier avec `__init__.fy`. Les attributs des sous-modules sont attachés au paquet parent (`paquets.mesoutils.maths.carre(6)`). `de pkg importer sous_module` charge automatiquement le sous-module s'il n'est pas déjà importé par `__init__.fy`, comme en Python.
 
-**Limites par rapport à Python** : pas de packages namespace sans `__init__.fy`, pas d'API `Thread` générique (le multithread passe par les fonctions natives `parallelisme.*`), et les paquets Python externes (pip) ne sont pas chargeables.
+**Limites par rapport à Python** : pas d'API `Thread` générique (le multithread passe par les fonctions natives `parallelisme.*`), et les paquets Python externes exigeant CPython ou des extensions C (pip) ne sont pas chargeables. Les modules `.py` compatibles et les packages namespace sont pris en charge depuis la 2.3.0.
 
-**Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et le paquet d'exemple `statistiques`), `FRYTHONPATH`, `~/.frython/paquets`.
+**Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et 13 paquets officiels), `FRYTHONPATH`, `~/.frython/paquets`.
 
 ```powershell
 frython --ajouter-paquet .\mon_paquet     # installe un dossier avec __init__.fy ou un fichier .fy
@@ -153,6 +153,8 @@ importer statistiques
 afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
 ```
 
+La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`, `geometrie`, `probabilites`, `chaines`, `structures`, `algorithmes`, `fractions`, `csv_simple`, `dates`, `validation`, `markdown_simple`, `unites` et `pourcentages`. Voir [`bibliotheque/README.md`](bibliotheque/README.md), [`examples/README.md`](examples/README.md) (49 exemples) et les tests `tests_natif/test_bibliotheque.fy`.
+
 ---
 
 ## ⚡ Installation
@@ -161,7 +163,7 @@ afficher(statistiques.moyenne([2, 4, 6]), statistiques.normaliser([0, 5, 10]))
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
-- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et paquet `statistiques`.
+- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
 - `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur.
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
@@ -172,6 +174,7 @@ frython --version
 frython bonjour.fy
 frython --aide
 frython --mots-cles
+frython --update                   # mettre à jour frython.exe (Windows, SHA-256 vérifié)
 frython --ajouter-paquet .\mon_paquet
 ```
 
@@ -286,7 +289,7 @@ afficher(pairs)
 - **Paquets utilisateur** : modules `.fy`, modules `.py` compatibles, dossiers avec `__init__.fy`, packages namespace, sous-modules imbriqués, `comme`, `de … importer`, `from … import *`, installation via `--ajouter-paquet`
 - **Fonctionnalités Python avancées** : générateurs (`rendement`/`yield`), blocs `avec`/`with`, coroutines `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`
 - **Fichiers** (`ouvrir`, `lire`, `lire_ligne`, `ecrire`, `fermer`, itération ligne par ligne), arguments de ligne de commande, REPL multi-lignes
-- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet`
+- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --update`, `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet`
 
 Référence complète : **[documentation.md](documentation.md)**. Prise en charge : générateurs (`rendement`), `avec`/`with`, `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`, modules `.py` compatibles et paquets namespace. Limites : les extensions C et les paquets Python qui exigent l'interpréteur CPython ne sont pas chargeables.
 
@@ -330,12 +333,12 @@ frython/
 │       ├── crypto.rs          # SHA-256 natif
 │       ├── image.rs           # Images PPM + filtres pixel par pixel
 │       └── stdlib.rs          # Modules natifs + traitement parallèle
-├── tests_natif/               # Tests (.fy) : langage, mode rapide, modules + paquets
+├── tests_natif/               # Tests (.fy) : langage, mode rapide, modules, paquets, bibliothèque
 ├── benchmarks/                # 8 benchmarks comparés .fy / .py + preparer_donnees.py
-├── bibliotheque/              # Paquet d'exemple livré : statistiques
+├── bibliotheque/              # 13 paquets officiels .fy (statistiques, geometrie, dates, …)
 ├── docs/                      # Site SEO : index, télécharger, documentation, robots, sitemap
 ├── installer/                 # Inno Setup personnalisé + assets + build_windows.ps1
-├── examples/                  # Exemples de programmes .fy
+├── examples/                  # 49 exemples de programmes .fy
 ├── frython/                   # Ancien paquet Python (compatibilité 1.x)
 ├── assets/                    # Logo (frython.png, frython.ico)
 ├── documentation.md           # Documentation complète
@@ -382,6 +385,7 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 
 - **Questions, idées et partage de projets** : rendez-vous dans les [GitHub Discussions](https://github.com/Artleboss2/frython/discussions). Les [issues](https://github.com/Artleboss2/frython/issues) restent réservées aux bugs reproductibles et aux demandes de fonctionnalités.
 - **Soutien financier** : le programme [GitHub Sponsors](https://github.com/sponsors/Artleboss2) est ouvert. Les dons sont facultatifs ; donner une étoile, tester Frython ou contribuer reste tout aussi utile.
+- **Contact** : `contact@frython.dev` (général et demandes légales), `support@frython.dev` (support technique) et `security@frython.dev` (sécurité). Les échanges publics restent sur GitHub.
 
 ---
 
@@ -389,7 +393,7 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 
 1. Forkez le dépôt.
 2. Créez une branche : `git checkout -b fonctionnalite/ma-fonctionnalite`.
-3. Lancez les tests : `natif/target/release/frython.exe tests_natif/test_langage.fy`, `natif/target/release/frython.exe tests_natif/test_rapide.fy` et `natif/target/release/frython.exe tests_natif/test_modules.fy`.
+3. Lancez les tests : `natif/target/release/frython.exe tests_natif/test_langage.fy`, `natif/target/release/frython.exe tests_natif/test_rapide.fy`, `natif/target/release/frython.exe tests_natif/test_modules.fy` et `natif/target/release/frython.exe tests_natif/test_bibliotheque.fy`.
 4. Générez les données et lancez les benchmarks : `python benchmarks/preparer_donnees.py`, puis `benchmarks/*.fy` et `benchmarks/*.py`.
 5. Lancez les tests Python historiques : `python -m unittest tests/test_frython.py -v`.
 6. Committez, poussez et ouvrez une Pull Request. Pour une question ouverte, passez plutôt par les Discussions GitHub.
