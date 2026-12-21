@@ -136,7 +136,7 @@ pub enum Key {
     Bool(bool),
     Int(i64),
     Float(u64),
-    Str(Rc<str>),
+    Str(Rc<String>),
     Tuple(Vec<Key>),
     FrozenSet(Vec<Key>),
 }
@@ -311,17 +311,48 @@ impl BoolVec {
     }
 }
 
-/// Contenu d'une liste : valeurs générales ou booléens compacts.
+/// Contenu d'une liste : valeurs générales, booléens compacts ou entiers compacts.
 pub enum ListData {
     Values(Vec<Value>),
     Bools(BoolVec),
+    Ints(Vec<i64>),
 }
 
 impl ListData {
+    /// Range des valeurs dans le stockage le plus compact possible.
+    pub fn from_values(items: Vec<Value>) -> ListData {
+        if !items.is_empty() {
+            if items.iter().all(|v| matches!(v, Value::Bool(_))) {
+                let bytes = items.iter().map(|v| matches!(v, Value::Bool(true)) as u8).collect();
+                return ListData::Bools(BoolVec { bytes });
+            }
+            if items.iter().all(|v| matches!(v, Value::Int(_))) {
+                let nums = items
+                    .iter()
+                    .map(|v| match v {
+                        Value::Int(n) => *n,
+                        _ => 0,
+                    })
+                    .collect();
+                return ListData::Ints(nums);
+            }
+        }
+        ListData::Values(items)
+    }
+
+    pub fn clone_data(&self) -> ListData {
+        match self {
+            ListData::Values(v) => ListData::Values(v.clone()),
+            ListData::Bools(b) => ListData::Bools(BoolVec { bytes: b.bytes.clone() }),
+            ListData::Ints(v) => ListData::Ints(v.clone()),
+        }
+    }
+
     pub fn len(&self) -> usize {
         match self {
             ListData::Values(v) => v.len(),
             ListData::Bools(b) => b.len(),
+            ListData::Ints(v) => v.len(),
         }
     }
 
@@ -329,11 +360,16 @@ impl ListData {
         self.len() == 0
     }
 
+    fn values_from_ints(v: &[i64]) -> Vec<Value> {
+        v.iter().map(|n| Value::Int(*n)).collect()
+    }
+
     #[inline]
     pub fn get(&self, i: usize) -> Value {
         match self {
             ListData::Values(v) => v[i].clone(),
             ListData::Bools(b) => Value::Bool(b.get(i)),
+            ListData::Ints(v) => Value::Int(v[i]),
         }
     }
 
@@ -348,6 +384,14 @@ impl ListData {
                     *self = ListData::Values(vals);
                 }
             },
+            ListData::Ints(v) => match value {
+                Value::Int(n) => v[i] = n,
+                other => {
+                    let mut vals = Self::values_from_ints(v);
+                    vals[i] = other;
+                    *self = ListData::Values(vals);
+                }
+            },
         }
     }
 
@@ -355,16 +399,41 @@ impl ListData {
         match self {
             ListData::Values(v) => v.clone(),
             ListData::Bools(b) => b.to_values(),
+            ListData::Ints(v) => Self::values_from_ints(v),
         }
     }
 
     pub fn push(&mut self, value: Value) {
         match self {
-            ListData::Values(v) => v.push(value),
+            ListData::Values(v) => {
+                if v.len() == 64 && matches!(value, Value::Int(_)) && v.iter().all(|x| matches!(x, Value::Int(_))) {
+                    let mut nums: Vec<i64> = v
+                        .iter()
+                        .map(|x| match x {
+                            Value::Int(n) => *n,
+                            _ => 0,
+                        })
+                        .collect();
+                    if let Value::Int(n) = value {
+                        nums.push(n);
+                    }
+                    *self = ListData::Ints(nums);
+                } else {
+                    v.push(value);
+                }
+            }
             ListData::Bools(b) => match value {
                 Value::Bool(x) => b.push(x),
                 other => {
                     let mut vals = b.to_values();
+                    vals.push(other);
+                    *self = ListData::Values(vals);
+                }
+            },
+            ListData::Ints(v) => match value {
+                Value::Int(n) => v.push(n),
+                other => {
+                    let mut vals = Self::values_from_ints(v);
                     vals.push(other);
                     *self = ListData::Values(vals);
                 }
@@ -385,6 +454,14 @@ impl ListData {
                     *self = ListData::Values(vals);
                 }
             },
+            ListData::Ints(v) => match value {
+                Value::Int(n) => v.insert(i, n),
+                other => {
+                    let mut vals = Self::values_from_ints(v);
+                    vals.insert(i, other);
+                    *self = ListData::Values(vals);
+                }
+            },
         }
     }
 
@@ -392,6 +469,7 @@ impl ListData {
         match self {
             ListData::Values(v) => v.remove(i),
             ListData::Bools(b) => Value::Bool(b.bytes.remove(i) != 0),
+            ListData::Ints(v) => Value::Int(v.remove(i)),
         }
     }
 
@@ -399,6 +477,7 @@ impl ListData {
         match self {
             ListData::Values(v) => v.clear(),
             ListData::Bools(b) => b.clear(),
+            ListData::Ints(v) => v.clear(),
         }
     }
 
@@ -406,12 +485,34 @@ impl ListData {
         match self {
             ListData::Values(v) => v.reverse(),
             ListData::Bools(b) => b.reverse(),
+            ListData::Ints(v) => v.reverse(),
         }
     }
 
     pub fn extend(&mut self, items: Vec<Value>) {
         match self {
-            ListData::Values(v) => v.extend(items),
+            ListData::Values(v) => {
+                if v.len() >= 64
+                    && !items.is_empty()
+                    && v.iter().all(|x| matches!(x, Value::Int(_)))
+                    && items.iter().all(|x| matches!(x, Value::Int(_)))
+                {
+                    let mut nums: Vec<i64> = v
+                        .iter()
+                        .map(|x| match x {
+                            Value::Int(n) => *n,
+                            _ => 0,
+                        })
+                        .collect();
+                    nums.extend(items.iter().map(|x| match x {
+                        Value::Int(n) => *n,
+                        _ => 0,
+                    }));
+                    *self = ListData::Ints(nums);
+                } else {
+                    v.extend(items);
+                }
+            }
             ListData::Bools(b) => {
                 if items.iter().all(|v| matches!(v, Value::Bool(_))) {
                     for it in items {
@@ -425,17 +526,88 @@ impl ListData {
                     *self = ListData::Values(vals);
                 }
             }
+            ListData::Ints(v) => {
+                if items.iter().all(|x| matches!(x, Value::Int(_))) {
+                    v.reserve(items.len());
+                    for it in items {
+                        if let Value::Int(n) = it {
+                            v.push(n);
+                        }
+                    }
+                } else {
+                    let mut vals = Self::values_from_ints(v);
+                    vals.extend(items);
+                    *self = ListData::Values(vals);
+                }
+            }
         }
     }
 
     pub fn replace(&mut self, items: Vec<Value>) {
-        *self = ListData::Values(items);
+        *self = ListData::from_values(items);
     }
 
-    /// Répète la liste `count` fois, en gardant un stockage compact si elle ne contient que des booléens.
+    pub fn concat(&self, other: &ListData) -> ListData {
+        if let (ListData::Ints(a), ListData::Ints(b)) = (self, other) {
+            let mut v = Vec::with_capacity(a.len() + b.len());
+            v.extend_from_slice(a);
+            v.extend_from_slice(b);
+            return ListData::Ints(v);
+        }
+        let mut v = self.to_vec();
+        v.extend(other.to_vec());
+        ListData::from_values(v)
+    }
+
+    /// Trie en place les listes d'entiers, de chaînes ou de booléens. Retourne false
+    /// si un autre type nécessite le tri générique avec comparaison interprétée.
+    pub fn sort_in_place(&mut self, reverse: bool) -> bool {
+        match self {
+            ListData::Ints(v) => {
+                v.sort_unstable();
+                if reverse {
+                    v.reverse();
+                }
+                true
+            }
+            ListData::Bools(b) => {
+                b.bytes.sort_unstable();
+                if reverse {
+                    b.bytes.reverse();
+                }
+                true
+            }
+            ListData::Values(v) => {
+                if v.iter().all(|x| matches!(x, Value::Int(_))) {
+                    v.sort_unstable_by(|a, b| match (a, b) {
+                        (Value::Int(x), Value::Int(y)) => x.cmp(y),
+                        _ => std::cmp::Ordering::Equal,
+                    });
+                    if reverse {
+                        v.reverse();
+                    }
+                    true
+                } else if v.iter().all(|x| matches!(x, Value::Str(_))) {
+                    v.sort_unstable_by(|a, b| match (a, b) {
+                        (Value::Str(x), Value::Str(y)) => x.cmp(y),
+                        _ => std::cmp::Ordering::Equal,
+                    });
+                    if reverse {
+                        v.reverse();
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+    }
+
+    /// Répète la liste `count` fois, en gardant un stockage compact pour les booléens et les entiers.
     pub fn repeat(&self, count: usize) -> ListData {
         match self {
             ListData::Bools(b) => ListData::Bools(BoolVec { bytes: b.bytes.repeat(count) }),
+            ListData::Ints(items) => ListData::Ints(items.repeat(count)),
             ListData::Values(items) => {
                 if items.iter().all(|v| matches!(v, Value::Bool(_))) {
                     let mut bytes = Vec::with_capacity(items.len() * count);
@@ -608,7 +780,7 @@ pub enum Value {
     Bool(bool),
     Int(i64),
     Float(f64),
-    Str(Rc<str>),
+    Str(Rc<String>),
     List(Rc<RefCell<ListData>>),
     Tuple(Rc<Vec<Value>>),
     Dict(Rc<RefCell<DictData>>),
@@ -617,23 +789,23 @@ pub enum Value {
     Generator(Rc<RefCell<GeneratorState>>),
     Iter(Rc<RefCell<IterState>>),
     Func(Rc<Function>),
-    Builtin(Rc<str>),
+    Builtin(Rc<String>),
     Bound(Rc<BoundFn>),
     Method(Rc<MethodFn>),
     Class(Rc<Class>),
     Instance(Rc<Instance>),
     Super(Rc<SuperProxy>),
-    Module(Rc<str>),
+    Module(Rc<String>),
     Exc(Rc<Exception>),
     Slice(Rc<SliceV>),
     File(Rc<RefCell<FileObj>>),
     UserModule(Rc<UserModule>),
     Image(Rc<crate::image::ImageV>),
     Regex(Rc<crate::regex::Regex>),
-    TypeName(Rc<str>),
+    TypeName(Rc<String>),
     Bytes(Rc<Vec<u8>>),
     ByteArray(Rc<RefCell<Vec<u8>>>),
-    Complex(ComplexV),
+    Complex(Box<ComplexV>),
     MemoryView(Rc<RefCell<MemoryViewData>>),
     Property(Rc<PropertyV>),
     StaticMethod(Rc<Value>),
@@ -642,7 +814,7 @@ pub enum Value {
 
 impl Value {
     pub fn str(s: impl Into<String>) -> Value {
-        Value::Str(Rc::from(s.into()))
+        Value::Str(Rc::new(s.into()))
     }
 
     pub fn type_name(&self) -> &'static str {
@@ -684,8 +856,18 @@ impl Value {
     }
 }
 
+const _: () = assert!(std::mem::size_of::<Value>() == 16);
+
 pub fn list_val(items: Vec<Value>) -> Value {
-    Value::List(Rc::new(RefCell::new(ListData::Values(items))))
+    Value::List(Rc::new(RefCell::new(ListData::from_values(items))))
+}
+
+pub fn int_list_val(items: Vec<i64>) -> Value {
+    Value::List(Rc::new(RefCell::new(ListData::Ints(items))))
+}
+
+pub fn list_from_data(data: ListData) -> Value {
+    Value::List(Rc::new(RefCell::new(data)))
 }
 
 pub fn tuple_val(items: Vec<Value>) -> Value {
