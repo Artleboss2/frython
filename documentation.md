@@ -211,13 +211,15 @@ Les chaînes acceptent les séquences d'échappement (`\n`, `\t`, `\\`, `\"`, `\
 
 ### Opérateurs
 
-- Arithmétiques : `+`, `-`, `*`, `/`, `//`, `%`, `**`
+- Arithmétiques : `+`, `-`, `*`, `/`, `//`, `%`, `**`, `@` (produit matriciel sur listes/tuples)
 - Comparaison : `==`, `!=`, `<`, `<=`, `>`, `>=`, `dans` (`in`), `non dans` (`not in`)
 - Logiques : `et` (`and`), `ou` (`or`), `non` (`not`) — court-circuit et retournent un opérande comme Python
 - Binaires : `&`, `|`, `^`, `~`, `<<`, `>>`
-- Affectation augmentée : `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=`, `&=`, `|=`, `^=`, `<<=`, `>>=`
+- Affectation augmentée : `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `@=`
+- Affectation dans une expression (walrus) : `(n := 5)`
 - Ternaire : `a si condition sinon b`
 - Indexation et tranches : `l[0]`, `l[-1]`, `l[1:5]`, `l[::-1]`
+- Ellipse : `...` ; annotations de paramètres et de retour : `déf f(x: entier) -> entier:` (les annotations sont acceptées et ignorées à l'exécution, comme en Python sans `from __future__ import annotations`). L'opérateur `::` n'existe pas en Python et n'est pas accepté.
 
 ### Conditions et boucles
 
@@ -340,8 +342,10 @@ afficher(contenu)
 | `global`, `nonlocal` | idem | portée des variables |
 | `et`, `ou`, `non` | `and`, `or`, `not` | opérateurs logiques |
 | `Vrai`, `Faux`, `Rien` | `True`, `False`, `None` | valeurs spéciales |
+| `correspondre` (ou `match`) | `match` | filtrage par motifs (`cas`/`case`, joker `_`) |
+| `cas` (ou `case`) | `case` | branche d'un bloc `correspondre` |
 
-**Alias anglais acceptés** : `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `pass`, `def`, `return`, `class`, `self`, `True`, `False`, `None`, `and`, `or`, `not`, `is`, `import`, `from`, `as`, `try`, `except`, `finally`, `raise`, `assert`, `del`, `with`, `yield`, `async`, `await`. Les blocs `avec`/`with`, les générateurs (`rendement`/`yield`), les coroutines (`asynchrone`/`attendre`) et les fonctions intégrées `eval`/`exec` sont pris en charge. Les coroutines s'exécutent séquentiellement avec `attendre`, sans boucle d'événements intégrée.
+**Alias anglais acceptés** : `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `pass`, `def`, `return`, `class`, `self`, `True`, `False`, `None`, `and`, `or`, `not`, `is`, `import`, `from`, `as`, `try`, `except`, `finally`, `raise`, `assert`, `del`, `with`, `yield`, `async`, `await`, `match`, `case`. Les blocs `avec`/`with`, les générateurs (`rendement`/`yield`), les coroutines (`asynchrone`/`attendre`), `match`/`correspondre` et les fonctions intégrées `eval`/`exec` sont pris en charge. Les coroutines s'exécutent séquentiellement avec `attendre`, sans boucle d'événements intégrée. `match` et `case` sont des mots-clés souples : `match = 3` reste une affectation valide. Le mot-clé `type` de Python 3.12 (`type Alias = int`) n'est pas pris en charge ; `type` reste la fonction intégrée.
 
 ---
 
@@ -367,10 +371,23 @@ afficher(contenu)
 | `suivant`, `iter`, `iterer` | `next`, `iter` | itérateurs |
 | `ouvrir`, `aide`, `sortir`, `quitter` | `open`, `help`, `exit` | fichiers et système |
 | `divmod`, `caractere`, `ordinal` | `divmod`, `chr`, `ord` | divers |
-| `repr`, `puissance` | `repr`, `pow` | représentation, puissance |
-| `super`, `estinstance` | `super`, `isinstance` | `estinstance(x, Classe)` ou `estinstance(x, type(x))` |
+| `representation`, `puissance` | `repr`, `pow` | représentation, puissance |
+| `super`, `estinstance`, `est_instance` | `super`, `isinstance` | `estinstance(x, Classe)` ou `estinstance(x, type(x))` |
+| `absolu`, `binaire`, `octal`, `hexadecimal` | `abs`, `bin`, `oct`, `hex` | conversions et valeur absolue |
+| `octets`, `tableau_octets`, `complexe`, `vue_memoire` | `bytes`, `bytearray`, `complex`, `memoryview` | nouveaux types natifs |
+| `ensemble_fige`, `tranche`, `objet`, `propriete` | `frozenset`, `slice`, `object`, `property` | types et descripteurs |
+| `methode_statique`, `methode_classe` | `staticmethod`, `classmethod` | décorateurs de méthodes |
+| `appelable`, `repertoire`, `hacher`, `identifiant` | `callable`, `dir`, `hash`, `id` | introspection |
+| `a_attribut`, `obtenir_attribut`, `definir_attribut`, `supprimer_attribut` | `hasattr`, `getattr`, `setattr`, `delattr` | attributs dynamiques |
+| `variables_globales`, `variables_locales`, `variables` | `globals`, `locals`, `vars` | espaces de noms |
+| `est_sous_classe`, `sous_classe` | `issubclass` | relation de classe |
+| `division_modulo`, `en_ascii` | `divmod`, `ascii` | divers |
+| `iterer_async`, `prochain_async`, `prochain` | `aiter`, `anext`, `next` | itérateurs |
+| `compiler`, `point_arret`, `evaluer`, `executer` | `compile`, `breakpoint`, `eval`, `exec` | compilation et débogage |
 
 `trier(liste, inverse=Vrai, key=...)` accepte le mot-clé `inverse` (alias `reverse`).
+
+La correspondance complète des 379 éléments de la liste de référence (mots-clés, opérateurs, fonctions et méthodes) est dans [docs/fonctions-francais.md](docs/fonctions-francais.md), vérifiée par `python outils/verifier_fonctions_francais.py`.
 
 ---
 
@@ -382,7 +399,17 @@ afficher(contenu)
 
 **Dictionnaires** : `obtenir` (`get`), `cles` (`keys`), `valeurs` (`values`), `elements` (`items`), `mettre_a_jour` (`update`), `extraire` (`pop`, alias `retirer`), `vider` (`clear`), `copier` (`copy`), `definir_defaut` (`setdefault`, alias `defini`).
 
-**Ensembles** : `ajouter` (`add`), `retirer` (`remove`), `union`, `intersection`, `difference`, `vider` (`clear`), `copier` (`copy`).
+**Ensembles** : `ajouter` / `ajouter_ensemble` (`add`), `retirer` (`remove`), `ecarter` (`discard`), `union`, `intersection`, `difference`, `difference_symetrique` (`symmetric_difference`), `difference_sur_place`, `intersection_sur_place`, `difference_symetrique_sur_place`, `est_disjoint` (`isdisjoint`), `est_sous_ensemble` (`issubset`), `est_sur_ensemble` (`issuperset`), `extraire_aleatoire` (`pop`), `mettre_a_jour` (`update`), `vider` (`clear`), `copier` (`copy`). **Frozensets** (`ensemble_fige`) : `copier`, `difference`, `intersection`, `union`, `difference_symetrique`, `est_disjoint`, `est_sous_ensemble`, `est_sur_ensemble`.
+
+**Chaînes (compléments)** : `replier_casse` (`casefold`), `inverser_casse` (`swapcase`), `expandre_tabs` (`expandtabs`), `formater_map` (`format_map`), `est_ascii`, `est_decimal`, `est_identifiant`, `est_imprimable`, `est_titre`, `partitionner` (`partition`), `rpartitionner` (`rpartition`), `supprimer_prefixe`, `supprimer_suffixe`, `trouver_dernier` (`rfind`), `indice_dernier` (`rindex`), `diviser_droite` (`rsplit`), `diviser_lignes` (`splitlines`), `creer_table` (`maketrans`), `traduire` (`translate`), `encoder` (`encode`, retourne des `octets`).
+
+**Octets et tableaux d'octets** : `decoder` (`decode`), `hexadecimal`/`fromhex` via `depuis_hexadecimal`, `creer_table`, `traduire`, `compter`, `trouver`, `trouver_dernier`, `indice`, `indice_dernier`, `commencer_par`, `finir_par`, `diviser`, `diviser_droite`, `diviser_lignes`, `joindre`, `remplacer`, `supprimer_prefixe`, `supprimer_suffixe`, `supprimer_espaces`, `supprimer_espaces_gauche`, `supprimer_espaces_droite`, `aligner_gauche`, `aligner_droite`, `centrer`, `remplir_zeros`, `majuscule`, `minuscule`, `capitaliser`, `titrer`, `inverser_casse`, `expandre_tabs`, `est_ascii`, `est_alpha`, `est_alphanum`, `est_digit`, `est_minuscule`, `est_majuscule`, `est_espace`, `est_titre`, `partitionner`, `rpartitionner`. En plus pour `tableau_octets` : `ajouter` (`append`), `vider`, `copier`, `etendre`, `inserer`, `extraire` (`pop`), `retirer`, `redimensionner` (`resize`), `inverser`.
+
+**Vues mémoire** : `reinterpreter` (`cast`), `compter` (`count`), `indice` (`index`), `hexadecimal` (`hex`), `liberer` (`release`), `en_octets` (`tobytes`), `vers_liste` (`tolist`), `en_lecture_seule` (`toreadonly`).
+
+**Nombres, booléens, complexes** : `rapport_entier` (`as_integer_ratio`), `compter_bits` (`bit_count`), `longueur_bits` (`bit_length`), `conjugue` (`conjugate`), `depuis_octets` (`from_bytes`), `vers_octets` (`to_bytes`), `est_entier` (`is_integer`), `hexadecimal` (`hex`), `decimal.depuis_hexadecimal` (`float.fromhex`), `depuis_nombre` (`from_number`). Les méthodes de classe s'appellent sur le type : `entier.depuis_octets(...)`, `booleen.depuis_octets(...)`, `decimal.depuis_hexadecimal(...)`.
+
+**Tuples, intervalles, tranches, dictionnaires, propriétés, type** : `tuple`/`intervalle` : `compter`, `indice` ; `tranche(None, None, -1).indices(3)` → `(2, -1, -1)` ; `dictionnaire` : `depuis_cles` (`fromkeys`, méthode de classe), `extraire_dernier` (`popitem`), `obtenir_ou_creer` (`setdefault`) ; `propriete` : `accesseur` (`getter`), `modificateur` (`setter`), `suppresseur` (`deleter`) ; `type.ordre_resolution(...)` (`mro`).
 
 **Fichiers** : `lire` (`read`), `lire_ligne` (`readline`), `lire_lignes` (`lignes`, `lines`), `ecrire` (`write`), `fermer` (`close`). Modes de `ouvrir` : `"r"` (lecture), `"w"` (écriture), `"a"` (ajout). Un fichier ouvert en lecture est **itérable ligne par ligne** : `pour ligne dans f: ...` (lecture rapide par position en octets). Le bloc `avec`/`with` est pris en charge (il appelle `__enter__`/`__exit__` ou `__entrer__`/`__sortir__`, et ferme automatiquement les fichiers) ; vous pouvez aussi écrire `f = ouvrir(...)`, puis `f.fermer()`.
 
@@ -506,6 +533,9 @@ grille = [(x, y) pour x dans intervalle(3) pour y dans intervalle(3)]
 - `avec`/`with`, `asynchrone`/`attendre` (coroutines exécutées séquentiellement), `eval`/`exec` et `.format()`/`.formater()` sont pris en charge.
 - L'opérateur `non dans` (`not in`) est accepté.
 - `certains` (alias `any`) est vrai si au moins un élément est vrai ; `aucun` est vrai si aucun élément n'est vrai (négation de `certains`).
+- `correspondre`/`match` : motifs littéraux, capture de nom, tuples/listes, alternatives `|`, joker `_`, garde `si` ; les liaisons sont visibles dans la branche et dans la garde. Les corps de `cas` s'exécutent avec `casser`/`continuer`/`retourner`.
+- `(n := expression)` affecte `n` et renvoie sa valeur ; `objet.x` peut utiliser une `propriete` avec `accesseur`/`modificateur`.
+- Les annotations `déf f(x: entier) -> entier:` sont acceptées et ignorées à l'exécution.
 
 ---
 
