@@ -25,7 +25,7 @@ pub fn resolve_builtin(name: &str) -> Option<&'static str> {
 }
 
 pub fn module_attr(interp: &mut Interpreter, module: &str, name: &str) -> Option<Result<Value, Value>> {
-    let b = |s: &str| Ok::<Value, Value>(Value::Builtin(Rc::from(s)));
+    let b = |s: &str| Ok::<Value, Value>(Value::Builtin(Rc::new(s.to_string())));
     match module {
         "regex" => Some(match name {
             "compiler" | "compile" | "compiler_motif" => b("regex::compiler"),
@@ -122,10 +122,10 @@ fn img_arg<'a>(interp: &Interpreter, args: &'a [Value], i: usize, what: &str) ->
 }
 
 fn string_list(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<String>, Value> {
-    Ok(string_values(interp, v, what)?.into_iter().map(|s| s.to_string()).collect())
+    Ok(string_values(interp, v, what)?.into_iter().map(|s| s.as_str().to_string()).collect())
 }
 
-fn string_values(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<Rc<str>>, Value> {
+fn string_values(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<Rc<String>>, Value> {
     let items = interp.collect(v).map_err(|_| interp.make_exc("ErreurType", format!("{} : une liste de chaînes est attendue", what)))?;
     let mut out = Vec::with_capacity(items.len());
     for it in items {
@@ -350,7 +350,7 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                 None => return interp.err("ErreurType", "parallelisme.empreintes_fichiers : argument manquant"),
             };
             let paths = string_values(interp, &seq, "parallelisme.empreintes_fichiers")?;
-            let path_refs: Vec<&str> = paths.iter().map(|s| s.as_ref()).collect();
+            let path_refs: Vec<&str> = paths.iter().map(|s| s.as_str()).collect();
             let ncpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
             let env_threads = std::env::var("FRYTHON_THREADS").ok().and_then(|v| v.parse::<usize>().ok());
             let nthreads = env_threads.unwrap_or((ncpu * 4).clamp(4, 16)).min(path_refs.len()).max(1);
