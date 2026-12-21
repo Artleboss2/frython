@@ -846,7 +846,9 @@ METHODES_ENSEMBLE = {
 MODULES_TRADUITS = {
     'mathématiques': 'math',
     'aleatoire': 'random',
+    'aléatoire': 'random',
     'systeme': 'sys',
+    'système': 'sys',
     'systeme_exploitation': 'os',
     'temps': 'time',
     'datetime': 'datetime',
@@ -1042,6 +1044,86 @@ MODULES_TRADUITS = {
 
 PYTHON_VERS_MOTS_CLES = {v: k for k, v in MOTS_CLES_VERS_PYTHON.items()}
 
+# Fonctions des modules historiques : équivalents Python standard.
+MODULES_ALIASES = {
+    'mathématiques': 'math',
+    'mathematiques': 'math',
+    'math': 'math',
+    'aléatoire': 'random',
+    'aleatoire': 'random',
+    'random': 'random',
+    'temps': 'time',
+    'time': 'time',
+    'système': 'sys',
+    'systeme': 'sys',
+    'sys': 'sys',
+}
+
+MODULES_FONCTIONS = {
+    'math': {
+        'racine_carree': 'sqrt',
+        'racine': 'sqrt',
+        'cosinus': 'cos',
+        'sinus': 'sin',
+        'tangente': 'tan',
+        'arc_cosinus': 'acos',
+        'arc_sinus': 'asin',
+        'arc_tangente': 'atan',
+        'logarithme': 'log',
+        'exponentielle': 'exp',
+        'plancher': 'floor',
+        'plafond': 'ceil',
+        'puissance': 'pow',
+        'valeur_absolue': 'fabs',
+        'absolu': 'fabs',
+        'cos': 'cos',
+        'sin': 'sin',
+        'tan': 'tan',
+        'acos': 'acos',
+        'asin': 'asin',
+        'atan': 'atan',
+        'atan2': 'atan2',
+        'log': 'log',
+        'log10': 'log10',
+        'exp': 'exp',
+        'floor': 'floor',
+        'ceil': 'ceil',
+        'pow': 'pow',
+        'hypot': 'hypot',
+        'fabs': 'fabs',
+    },
+    'random': {
+        'graine': 'seed',
+        'entier': 'randint',
+        'choisir': 'choice',
+        'choix': 'choice',
+        'melanger': 'shuffle',
+        'aleatoire': 'random',
+        'uniforme': 'uniform',
+        'echantillon': 'sample',
+        'seed': 'seed',
+        'randint': 'randint',
+        'choice': 'choice',
+        'shuffle': 'shuffle',
+        'random': 'random',
+        'uniform': 'uniform',
+    },
+    'time': {
+        'temps': 'time',
+        'dormir': 'sleep',
+        'chrono': 'perf_counter',
+        'time': 'time',
+        'sleep': 'sleep',
+    },
+    'sys': {
+        'arguments': 'argv',
+        'sortir': 'exit',
+        'sortie': 'exit',
+        'argv': 'argv',
+        'exit': 'exit',
+    },
+}
+
 
 class Transpileur:
 
@@ -1137,7 +1219,46 @@ class Transpileur:
                 i += 1
         return ''.join(resultat)
 
+    def _traduire_imports_depuis(self, code: str) -> str:
+        """Traduit les noms importés depuis les modules historiques (de mathématiques importer racine_carree)."""
+        motif = re.match(r'^(\s*)(de|depuis)\s+([^\s]+)\s+importer\s+(.+)$', code)
+        if not motif:
+            return code
+        indentation, mot, module, noms = motif.groups()
+        module_py = MODULES_ALIASES.get(module, MODULES_TRADUITS.get(module, module))
+        fonctions = MODULES_FONCTIONS.get(module_py, {})
+        if not fonctions:
+            return code
+        traduits = []
+        for morceau in noms.split(','):
+            morceau = morceau.strip()
+            if not morceau:
+                continue
+            parties = re.split(r'\s+comme\s+', morceau, maxsplit=1)
+            nom = parties[0].strip()
+            alias = parties[1].strip() if len(parties) > 1 else None
+            nom_py = fonctions.get(nom, nom)
+            if alias:
+                traduits.append(nom_py + ' comme ' + alias)
+            elif nom_py != nom:
+                traduits.append(nom_py + ' comme ' + nom)
+            else:
+                traduits.append(nom_py)
+        if not traduits:
+            return code
+        return indentation + mot + ' ' + module_py + ' importer ' + ', '.join(traduits)
+
     def _remplacer_mots_cles(self, code: str) -> str:
+        code = self._traduire_imports_depuis(code)
+        # Fonctions de modules (mathématiques.racine_carree -> math.sqrt) avant
+        # le remplacement des noms de modules et des méthodes.
+        for alias, module_py in MODULES_ALIASES.items():
+            for fr, py in MODULES_FONCTIONS.get(module_py, {}).items():
+                code = re.sub(
+                    r'\b' + re.escape(alias) + r'\s*\.\s*' + re.escape(fr) + r'\b',
+                    module_py + '.' + py,
+                    code,
+                )
         methodes_fusionnees = {}
         methodes_fusionnees.update(METHODES_ENSEMBLE)
         methodes_fusionnees.update(METHODES_DICT)
