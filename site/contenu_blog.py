@@ -307,6 +307,11 @@ ARTICLES.append(A(
 
 CHANGELOG = [
     {
+        "date": "21 décembre 2026", "tag": "v2.4.0", "title": "Frython 2.4 — frython --install NOM et 10 nouveaux paquets Frython",
+        "text": "La commande frython --install NOM attend désormais seulement le nom du paquet, sans extension .fy : frython --install geometrie remplace l'ancien usage avec nom.fy. Un argument en .fy ou un chemin est refusé avec un message clair ; --ajouter-paquet reste réservé aux fichiers et dossiers locaux, et les alias --installer et fryfri --installer NOM restent acceptés. Dix nouveaux paquets 100 % Frython (aucun appel Python) rejoignent le dépôt fryfri : donnees_json, texte_yaml, chemins, couleurs_terminal, barre_progression, tableau_texte, analyseur_html, videos (inspiré de yt-dlp), texte_emballage et configuration. L'installateur Windows et la release incluent frython.exe, fryfri.exe, Frython-Setup-2.4.0.exe et SHA256SUMS.txt.",
+        "href": REPO + "/releases/tag/v2.4.0",
+    },
+    {
         "date": "20 décembre 2026", "tag": "v2.3.0", "title": "Frython 2.3 — fonctionnalités Python complètes et optimisations",
         "text": "Générateurs (rendement/yield), blocs avec/with, coroutines asynchrone/attendre, eval/exec, méthode .format()/formater(), imports de modules .py compatibles et packages namespace, from ... import *. Optimisations : compréhension entière rapide, SHA-256 mmap, file de travail dynamique et threads par défaut. Installateur Windows Frython-Setup-2.3.0.exe.",
         "href": REPO + "/releases/tag/v2.3.0",
