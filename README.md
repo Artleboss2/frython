@@ -150,6 +150,8 @@ fryfri --paquets                   # liste les paquets installés
 fryfri --desinstaller geometrie    # désinstalle un paquet
 ```
 
+Variables d'environnement : `FRYFRI_ANIMATION=1` force les animations, `FRYFRI_SANS_ANIMATION=1` les désactive, `FRYFRI_DEPOT` remplace l'URL du dépôt (tests ou miroir) et `FRYTHON_BINAIRE` impose le chemin de `frython.exe`.
+
 Chaque paquet est un fichier autonome `paquets/<nom>/<nom>.fy` qui contient son script d'installation Frython et son code :
 
 ```text
@@ -181,9 +183,11 @@ La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
 
-- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` et `fryfri.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
-- `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur. Le binaire `fryfri.exe` est compilé avec lui (`cargo build --release`) et inclus dans l'installateur.
+- `Frython-Setup-2.3.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
+- `frython.exe` — l'exécutable natif autonome (environ 1 Mo), si vous ne voulez pas d'installateur. Le binaire `fryfri.exe` est compilé avec lui (`cargo build --release`) et inclus dans l'installateur reconstruit depuis les sources.
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
+
+> **fryfri** : la release 2.3.0 publiée ne contient pas encore `fryfri.exe`. Il est produit par `cargo build --release` et par l'installateur reconstruit depuis les sources (workflow « Construire l'installateur Windows »), qui ajoute alors `fryfri.exe` au `PATH`.
 
 ```powershell
 frython --version
