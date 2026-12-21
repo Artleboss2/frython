@@ -37,6 +37,8 @@ CLI:
   frython --ajouter-paquet CHEMIN   install a .fy module or folder with __init__.fy
   frython --paquets                 list installed packages and search paths
   frython --retirer-paquet NOM      uninstall a package
+  frython --update                  update frython.exe from GitHub Releases (Windows;
+                                    checks SHA-256 via SHA256SUMS.txt, tests --version)
 
 --------------------------------------------------------------------------------
 2. KEYWORDS (French primary; accepted English aliases in parentheses)
@@ -337,8 +339,15 @@ PACKAGES AND USER MODULES (Python-like):
   Search paths: script directory, current directory, bibliotheque/ in current
   directory, bibliotheque/ and paquets/ next to the executable, FRYTHONPATH,
   ~/.frython/paquets. Modules expose __name__, __file__, __paquet__ and run once.
-  A bundled example package `statistiques` is in bibliotheque/statistiques/:
-  moyenne(valeurs), maximum, minimum, etendue, normaliser.
+  The official library bibliotheque/ provides 13 packages (folders with __init__.fy):
+  statistiques (moyenne, maximum, minimum, etendue, normaliser),
+  geometrie (plan/solides/angles), probabilites (combinatoire/statistiques_desc),
+  chaines (analyse/transformation), structures (Pile, File, ListeChainee),
+  algorithmes (tris/recherche/nombres), fractions (operations), csv_simple,
+  dates (calendrier/formatage), validation (regles), markdown_simple,
+  unites (conversions/vitesse), pourcentages (proportions/finance).
+  See bibliotheque/README.md; examples in examples/ (examples/README.md);
+  tests in tests_natif/test_bibliotheque.fy.
   Compatible `.py` modules (French or English syntax) and namespace packages
   (folders without __init__.fy/__init__.py) are loadable.
   Limits vs Python: no generic Thread API (parallelism uses the native
