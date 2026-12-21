@@ -2,7 +2,7 @@
 ; Construit avec Inno Setup 6.6+ (ISCC.exe). Interface sombre moderne personnalisée.
 
 #ifndef AppVersion
-  #define AppVersion "2.3.0"
+  #define AppVersion "2.4.0"
 #endif
 
 #define AppName "Frython"
@@ -198,6 +198,7 @@ begin
     '• Modules natifs : regex, empreintes, fichiers, images, parallélisme' + #13#10 +
     '• Paquets : importez vos modules .fy et dossiers avec __init__.fy' + #13#10 +
     '• fryfri : installez des paquets .fy depuis le dépôt Artleboss2/fryfri' + #13#10 +
+    '• frython --install NOM : installez un paquet du dépôt fryfri, sans .fy' + #13#10 +
     '• Aucun droit administrateur requis, installation pour votre compte';
 
   { --- Page d'options personnalisée --- }
