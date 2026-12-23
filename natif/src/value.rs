@@ -130,13 +130,16 @@ impl Env {
     }
 }
 
+/// Texte partagé compact : un pointeur mince vers des octets immuables.
+pub type StrRc = Rc<Box<str>>;
+
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub enum Key {
     None,
     Bool(bool),
     Int(i64),
     Float(u64),
-    Str(Rc<String>),
+    Str(StrRc),
     Tuple(Vec<Key>),
     FrozenSet(Vec<Key>),
 }
@@ -318,15 +321,19 @@ pub enum ListData {
     Ints(Vec<i64>),
 }
 
+/// Seuil unique de compactage des listes d'entiers en `Vec<i64>`.
+pub const SEUIL_COMPACTAGE: usize = 64;
+
 impl ListData {
-    /// Range des valeurs dans le stockage le plus compact possible.
-    pub fn from_values(items: Vec<Value>) -> ListData {
+    /// Seul point de décision du stockage d'une liste : booléens seuls → `BoolVec`,
+    /// entiers seuls à partir de `SEUIL_COMPACTAGE` → `Vec<i64>`, sinon `Vec<Value>`.
+    pub fn compact(items: Vec<Value>) -> ListData {
         if !items.is_empty() {
             if items.iter().all(|v| matches!(v, Value::Bool(_))) {
                 let bytes = items.iter().map(|v| matches!(v, Value::Bool(true)) as u8).collect();
                 return ListData::Bools(BoolVec { bytes });
             }
-            if items.iter().all(|v| matches!(v, Value::Int(_))) {
+            if items.len() >= SEUIL_COMPACTAGE && items.iter().all(|v| matches!(v, Value::Int(_))) {
                 let nums = items
                     .iter()
                     .map(|v| match v {
@@ -364,6 +371,37 @@ impl ListData {
         v.iter().map(|n| Value::Int(*n)).collect()
     }
 
+    /// Consomme la liste pour obtenir ses valeurs sous forme générale.
+    fn into_values(self) -> Vec<Value> {
+        match self {
+            ListData::Values(v) => v,
+            ListData::Bools(b) => b.to_values(),
+            ListData::Ints(v) => Self::values_from_ints(&v),
+        }
+    }
+
+    /// Convertit la liste en `Values` si besoin et renvoie l'accès modifiable.
+    fn to_values_mut(&mut self) -> &mut Vec<Value> {
+        if !matches!(self, ListData::Values(_)) {
+            let old = std::mem::replace(self, ListData::Values(Vec::new()));
+            *self = ListData::Values(old.into_values());
+        }
+        match self {
+            ListData::Values(v) => v,
+            _ => unreachable!(),
+        }
+    }
+
+    /// Confie à `compact()` le choix du stockage après une mutation de `Values`.
+    fn try_compact(&mut self) {
+        if matches!(self, ListData::Values(_)) {
+            let old = std::mem::replace(self, ListData::Values(Vec::new()));
+            if let ListData::Values(items) = old {
+                *self = ListData::compact(items);
+            }
+        }
+    }
+
     #[inline]
     pub fn get(&self, i: usize) -> Value {
         match self {
@@ -375,24 +413,22 @@ impl ListData {
 
     pub fn set(&mut self, i: usize, value: Value) {
         match self {
-            ListData::Values(v) => v[i] = value,
-            ListData::Bools(b) => match value {
-                Value::Bool(x) => b.set(i, x),
-                other => {
-                    let mut vals = b.to_values();
-                    vals[i] = other;
-                    *self = ListData::Values(vals);
+            ListData::Bools(b) => {
+                if let Value::Bool(x) = &value {
+                    b.set(i, *x);
+                    return;
                 }
-            },
-            ListData::Ints(v) => match value {
-                Value::Int(n) => v[i] = n,
-                other => {
-                    let mut vals = Self::values_from_ints(v);
-                    vals[i] = other;
-                    *self = ListData::Values(vals);
+            }
+            ListData::Ints(v) => {
+                if let Value::Int(n) = &value {
+                    v[i] = *n;
+                    return;
                 }
-            },
+            }
+            ListData::Values(_) => {}
         }
+        self.to_values_mut()[i] = value;
+        self.try_compact();
     }
 
     pub fn to_vec(&self) -> Vec<Value> {
@@ -405,72 +441,56 @@ impl ListData {
 
     pub fn push(&mut self, value: Value) {
         match self {
-            ListData::Values(v) => {
-                if v.len() == 64 && matches!(value, Value::Int(_)) && v.iter().all(|x| matches!(x, Value::Int(_))) {
-                    let mut nums: Vec<i64> = v
-                        .iter()
-                        .map(|x| match x {
-                            Value::Int(n) => *n,
-                            _ => 0,
-                        })
-                        .collect();
-                    if let Value::Int(n) = value {
-                        nums.push(n);
-                    }
-                    *self = ListData::Ints(nums);
-                } else {
-                    v.push(value);
+            ListData::Bools(b) => {
+                if let Value::Bool(x) = &value {
+                    b.push(*x);
+                    return;
                 }
             }
-            ListData::Bools(b) => match value {
-                Value::Bool(x) => b.push(x),
-                other => {
-                    let mut vals = b.to_values();
-                    vals.push(other);
-                    *self = ListData::Values(vals);
+            ListData::Ints(v) => {
+                if let Value::Int(n) = &value {
+                    v.push(*n);
+                    return;
                 }
-            },
-            ListData::Ints(v) => match value {
-                Value::Int(n) => v.push(n),
-                other => {
-                    let mut vals = Self::values_from_ints(v);
-                    vals.push(other);
-                    *self = ListData::Values(vals);
-                }
-            },
+            }
+            ListData::Values(_) => {}
         }
+        self.to_values_mut().push(value);
+        self.try_compact();
     }
 
     pub fn insert(&mut self, i: usize, value: Value) {
         match self {
-            ListData::Values(v) => v.insert(i, value),
-            ListData::Bools(b) => match value {
-                Value::Bool(x) => {
-                    b.bytes.insert(i, x as u8);
+            ListData::Bools(b) => {
+                if let Value::Bool(x) = &value {
+                    b.bytes.insert(i, *x as u8);
+                    return;
                 }
-                other => {
-                    let mut vals = b.to_values();
-                    vals.insert(i, other);
-                    *self = ListData::Values(vals);
+            }
+            ListData::Ints(v) => {
+                if let Value::Int(n) = &value {
+                    v.insert(i, *n);
+                    return;
                 }
-            },
-            ListData::Ints(v) => match value {
-                Value::Int(n) => v.insert(i, n),
-                other => {
-                    let mut vals = Self::values_from_ints(v);
-                    vals.insert(i, other);
-                    *self = ListData::Values(vals);
-                }
-            },
+            }
+            ListData::Values(_) => {}
         }
+        self.to_values_mut().insert(i, value);
+        self.try_compact();
     }
 
     pub fn remove(&mut self, i: usize) -> Value {
         match self {
-            ListData::Values(v) => v.remove(i),
-            ListData::Bools(b) => Value::Bool(b.bytes.remove(i) != 0),
-            ListData::Ints(v) => Value::Int(v.remove(i)),
+            ListData::Bools(b) => return Value::Bool(b.bytes.remove(i) != 0),
+            ListData::Ints(v) => return Value::Int(v.remove(i)),
+            ListData::Values(_) => {}
         }
+        let removed = match self {
+            ListData::Values(v) => v.remove(i),
+            _ => unreachable!(),
+        };
+        self.try_compact();
+        removed
     }
 
     pub fn clear(&mut self) {
@@ -490,29 +510,10 @@ impl ListData {
     }
 
     pub fn extend(&mut self, items: Vec<Value>) {
+        if items.is_empty() {
+            return;
+        }
         match self {
-            ListData::Values(v) => {
-                if v.len() >= 64
-                    && !items.is_empty()
-                    && v.iter().all(|x| matches!(x, Value::Int(_)))
-                    && items.iter().all(|x| matches!(x, Value::Int(_)))
-                {
-                    let mut nums: Vec<i64> = v
-                        .iter()
-                        .map(|x| match x {
-                            Value::Int(n) => *n,
-                            _ => 0,
-                        })
-                        .collect();
-                    nums.extend(items.iter().map(|x| match x {
-                        Value::Int(n) => *n,
-                        _ => 0,
-                    }));
-                    *self = ListData::Ints(nums);
-                } else {
-                    v.extend(items);
-                }
-            }
             ListData::Bools(b) => {
                 if items.iter().all(|v| matches!(v, Value::Bool(_))) {
                     for it in items {
@@ -520,10 +521,7 @@ impl ListData {
                             b.push(x);
                         }
                     }
-                } else {
-                    let mut vals = b.to_values();
-                    vals.extend(items);
-                    *self = ListData::Values(vals);
+                    return;
                 }
             }
             ListData::Ints(v) => {
@@ -534,17 +532,17 @@ impl ListData {
                             v.push(n);
                         }
                     }
-                } else {
-                    let mut vals = Self::values_from_ints(v);
-                    vals.extend(items);
-                    *self = ListData::Values(vals);
+                    return;
                 }
             }
+            ListData::Values(_) => {}
         }
+        self.to_values_mut().extend(items);
+        self.try_compact();
     }
 
     pub fn replace(&mut self, items: Vec<Value>) {
-        *self = ListData::from_values(items);
+        *self = ListData::compact(items);
     }
 
     pub fn concat(&self, other: &ListData) -> ListData {
@@ -556,7 +554,7 @@ impl ListData {
         }
         let mut v = self.to_vec();
         v.extend(other.to_vec());
-        ListData::from_values(v)
+        ListData::compact(v)
     }
 
     /// Trie en place les listes d'entiers, de chaînes ou de booléens. Retourne false
@@ -603,24 +601,17 @@ impl ListData {
         }
     }
 
-    /// Répète la liste `count` fois, en gardant un stockage compact pour les booléens et les entiers.
+    /// Répète la liste `count` fois, en gardant un stockage compact.
     pub fn repeat(&self, count: usize) -> ListData {
         match self {
             ListData::Bools(b) => ListData::Bools(BoolVec { bytes: b.bytes.repeat(count) }),
             ListData::Ints(items) => ListData::Ints(items.repeat(count)),
             ListData::Values(items) => {
-                if items.iter().all(|v| matches!(v, Value::Bool(_))) {
-                    let mut bytes = Vec::with_capacity(items.len() * count);
-                    for _ in 0..count {
-                        bytes.extend(items.iter().map(|v| matches!(v, Value::Bool(true)) as u8));
-                    }
-                    return ListData::Bools(BoolVec { bytes });
-                }
                 let mut out = Vec::with_capacity(items.len() * count);
                 for _ in 0..count {
                     out.extend(items.iter().cloned());
                 }
-                ListData::Values(out)
+                ListData::compact(out)
             }
         }
     }
@@ -780,7 +771,7 @@ pub enum Value {
     Bool(bool),
     Int(i64),
     Float(f64),
-    Str(Rc<String>),
+    Str(StrRc),
     List(Rc<RefCell<ListData>>),
     Tuple(Rc<Vec<Value>>),
     Dict(Rc<RefCell<DictData>>),
@@ -789,20 +780,20 @@ pub enum Value {
     Generator(Rc<RefCell<GeneratorState>>),
     Iter(Rc<RefCell<IterState>>),
     Func(Rc<Function>),
-    Builtin(Rc<String>),
+    Builtin(StrRc),
     Bound(Rc<BoundFn>),
     Method(Rc<MethodFn>),
     Class(Rc<Class>),
     Instance(Rc<Instance>),
     Super(Rc<SuperProxy>),
-    Module(Rc<String>),
+    Module(StrRc),
     Exc(Rc<Exception>),
     Slice(Rc<SliceV>),
     File(Rc<RefCell<FileObj>>),
     UserModule(Rc<UserModule>),
     Image(Rc<crate::image::ImageV>),
     Regex(Rc<crate::regex::Regex>),
-    TypeName(Rc<String>),
+    TypeName(StrRc),
     Bytes(Rc<Vec<u8>>),
     ByteArray(Rc<RefCell<Vec<u8>>>),
     Complex(Box<ComplexV>),
@@ -814,7 +805,7 @@ pub enum Value {
 
 impl Value {
     pub fn str(s: impl Into<String>) -> Value {
-        Value::Str(Rc::new(s.into()))
+        Value::Str(Rc::new(s.into().into_boxed_str()))
     }
 
     pub fn type_name(&self) -> &'static str {
@@ -859,7 +850,7 @@ impl Value {
 const _: () = assert!(std::mem::size_of::<Value>() == 16);
 
 pub fn list_val(items: Vec<Value>) -> Value {
-    Value::List(Rc::new(RefCell::new(ListData::from_values(items))))
+    Value::List(Rc::new(RefCell::new(ListData::compact(items))))
 }
 
 pub fn int_list_val(items: Vec<i64>) -> Value {
@@ -912,4 +903,167 @@ pub fn canonical_error(name: &str) -> Option<&'static str> {
         "ErreurZeroDivision" => "ErreurDivisionZero",
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn texte(v: &Value) -> Option<String> {
+        match v {
+            Value::Str(s) => Some(s.to_string()),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn compact_respecte_le_seuil_unique() {
+        let petits: Vec<Value> = (0..SEUIL_COMPACTAGE as i64 - 1).map(Value::Int).collect();
+        assert!(matches!(ListData::compact(petits), ListData::Values(_)));
+        let seuil: Vec<Value> = (0..SEUIL_COMPACTAGE as i64).map(Value::Int).collect();
+        assert!(matches!(ListData::compact(seuil), ListData::Ints(v) if v.len() == SEUIL_COMPACTAGE));
+        let bools = vec![Value::Bool(true), Value::Bool(false)];
+        assert!(matches!(ListData::compact(bools), ListData::Bools(_)));
+        assert!(matches!(ListData::compact(Vec::new()), ListData::Values(_)));
+    }
+
+    #[test]
+    fn liste_d_entiers_devient_mixte() {
+        let mut l = ListData::Ints(vec![1, 2, 3]);
+        l.set(1, Value::str("deux"));
+        assert!(matches!(l, ListData::Values(_)));
+        assert!(matches!(l.get(0), Value::Int(1)));
+        assert_eq!(texte(&l.get(1)).as_deref(), Some("deux"));
+        l.push(Value::Int(4));
+        l.insert(0, Value::Bool(true));
+        match &l {
+            ListData::Values(v) => {
+                assert_eq!(v.len(), 5);
+                assert!(matches!(v[0], Value::Bool(true)));
+                assert!(matches!(v[4], Value::Int(4)));
+            }
+            _ => panic!("la liste mixte doit rester en Values"),
+        }
+    }
+
+    #[test]
+    fn promotion_au_64e_element() {
+        let seuil = SEUIL_COMPACTAGE as i64;
+        let mut l = ListData::Values((0..seuil - 1).map(Value::Int).collect());
+        l.push(Value::Int(seuil - 1));
+        match &l {
+            ListData::Ints(v) => {
+                assert_eq!(v.len(), SEUIL_COMPACTAGE);
+                assert_eq!(v[SEUIL_COMPACTAGE - 1], seuil - 1);
+            }
+            _ => panic!("la liste d'entiers doit être promue au seuil"),
+        }
+        let mut l2 = ListData::Values((0..seuil - 4).map(Value::Int).collect());
+        l2.extend((seuil - 4..seuil).map(Value::Int).collect());
+        assert!(matches!(l2, ListData::Ints(v) if v.len() == SEUIL_COMPACTAGE));
+        let mut l3 = ListData::Values((0..seuil + 6).map(Value::Int).collect());
+        l3.set(0, Value::str("x"));
+        assert!(matches!(l3, ListData::Values(_)));
+        l3.set(0, Value::Int(7));
+        assert!(matches!(l3, ListData::Ints(_)));
+        let mut l4 = ListData::Values((0..seuil - 1).map(Value::Int).collect());
+        l4.insert(0, Value::Int(0));
+        assert!(matches!(l4, ListData::Ints(v) if v.len() == SEUIL_COMPACTAGE));
+        let mut l5 = ListData::Values((0..seuil - 1).map(Value::Int).collect());
+        l5.push(Value::str("fin"));
+        assert!(matches!(l5, ListData::Values(v) if v.len() == SEUIL_COMPACTAGE));
+    }
+
+    #[test]
+    fn bools_toujours_compacts_et_retour_en_values() {
+        let mut l = ListData::Values(Vec::new());
+        l.push(Value::Bool(true));
+        assert!(matches!(l, ListData::Bools(_)));
+        l.push(Value::Bool(false));
+        assert!(matches!(l, ListData::Bools(ref b) if b.bytes == [1, 0]));
+        l.set(0, Value::Int(1));
+        assert!(matches!(l, ListData::Values(_)));
+        l.set(0, Value::Bool(true));
+        assert!(matches!(l, ListData::Bools(ref b) if b.bytes == [1, 0]));
+        l.extend(vec![Value::Bool(true)]);
+        assert!(matches!(l, ListData::Bools(ref b) if b.bytes == [1, 0, 1]));
+        l.set(1, Value::Int(7));
+        assert!(matches!(l, ListData::Values(v) if v.len() == 3));
+        let mut mixte = ListData::Values(vec![Value::Int(1), Value::Bool(true)]);
+        mixte.remove(0);
+        assert!(matches!(mixte, ListData::Bools(ref b) if b.bytes == [1]));
+        let mut petits = ListData::Values(Vec::new());
+        petits.extend(vec![Value::Bool(true), Value::Bool(false)]);
+        assert!(matches!(petits, ListData::Bools(ref b) if b.bytes == [1, 0]));
+    }
+
+    #[test]
+    fn remove_repeat_et_concat_passent_par_compact() {
+        let seuil = SEUIL_COMPACTAGE as i64;
+        let mut l = ListData::Ints((0..seuil).collect());
+        assert!(matches!(l.remove(0), Value::Int(0)));
+        assert!(matches!(l, ListData::Ints(ref v) if v.len() == SEUIL_COMPACTAGE - 1));
+        let mut mixte = ListData::Values((0..seuil + 2).map(Value::Int).collect());
+        mixte.push(Value::str("fin"));
+        assert!(matches!(mixte, ListData::Values(_)));
+        assert_eq!(texte(&mixte.remove(SEUIL_COMPACTAGE + 2)).as_deref(), Some("fin"));
+        assert!(matches!(mixte, ListData::Ints(ref v) if v.len() == SEUIL_COMPACTAGE + 2));
+        let petits = ListData::compact((0..seuil - 1).map(Value::Int).collect());
+        assert!(matches!(petits, ListData::Values(_)));
+        assert!(matches!(petits.repeat(2), ListData::Ints(ref v) if v.len() == (SEUIL_COMPACTAGE - 1) * 2));
+        let bools = ListData::compact(vec![Value::Bool(true), Value::Bool(false)]);
+        assert!(matches!(bools.repeat(2), ListData::Bools(ref b) if b.bytes == [1, 0, 1, 0]));
+        let a = ListData::compact((0..seuil - 10).map(Value::Int).collect());
+        let b = ListData::compact((0..20).map(Value::Int).collect());
+        assert!(matches!(a.concat(&b), ListData::Ints(ref v) if v.len() == SEUIL_COMPACTAGE + 10));
+        let c = ListData::compact(vec![Value::str("a")]);
+        let d = ListData::compact(vec![Value::Bool(true)]);
+        assert!(matches!(c.concat(&d), ListData::Values(v) if v.len() == 2));
+        let e = ListData::Bools(BoolVec { bytes: vec![1] });
+        let f = ListData::Bools(BoolVec { bytes: vec![0] });
+        assert!(matches!(e.concat(&f), ListData::Bools(ref b) if b.bytes == [1, 0]));
+    }
+
+    #[test]
+    fn copie_independante() {
+        let mut src = ListData::Ints(vec![3, 1, 2]);
+        let copie = src.clone_data();
+        src.set(0, Value::Int(99));
+        assert!(matches!(src.get(0), Value::Int(99)));
+        assert!(matches!(copie.get(0), Value::Int(3)));
+        let mut src_bools = ListData::compact(vec![Value::Bool(true), Value::Bool(false)]);
+        let copie_bools = src_bools.clone_data();
+        src_bools.set(0, Value::Bool(false));
+        assert!(matches!(src_bools.get(0), Value::Bool(false)));
+        assert!(matches!(copie_bools.get(0), Value::Bool(true)));
+        let mut src_vals = ListData::Values(vec![Value::str("a"), Value::str("b")]);
+        let copie_vals = src_vals.clone_data();
+        src_vals.set(0, Value::str("z"));
+        assert_eq!(texte(&src_vals.get(0)).as_deref(), Some("z"));
+        assert_eq!(texte(&copie_vals.get(0)).as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn tri_en_place() {
+        let mut ints = ListData::Ints(vec![3, 1, 2]);
+        assert!(ints.sort_in_place(false));
+        assert!(matches!(ints, ListData::Ints(ref v) if v.as_slice() == [1, 2, 3]));
+        assert!(ints.sort_in_place(true));
+        assert!(matches!(ints, ListData::Ints(ref v) if v.as_slice() == [3, 2, 1]));
+        let mut bools = ListData::compact(vec![Value::Bool(true), Value::Bool(false), Value::Bool(true)]);
+        assert!(bools.sort_in_place(false));
+        assert!(matches!(bools, ListData::Bools(ref b) if b.bytes == [0, 1, 1]));
+        let mut strs = ListData::Values(vec![Value::str("bravo"), Value::str("alpha"), Value::str("charlie")]);
+        assert!(strs.sort_in_place(false));
+        assert_eq!(texte(&strs.get(0)).as_deref(), Some("alpha"));
+        assert_eq!(texte(&strs.get(2)).as_deref(), Some("charlie"));
+        let mut mixte = ListData::Values(vec![Value::Int(1), Value::str("a")]);
+        assert!(!mixte.sort_in_place(false));
+    }
+
+    #[test]
+    fn value_fait_seize_octets_et_texte_un_pointeur_mince() {
+        assert_eq!(std::mem::size_of::<Value>(), 16);
+        assert_eq!(std::mem::size_of::<StrRc>(), 8);
+    }
 }
