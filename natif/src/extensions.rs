@@ -87,11 +87,11 @@ impl Interpreter {
                 _ => Ok(false),
             },
             Value::Builtin(b) => match Self::type_name_of_builtin(b) {
-                Some(tn) => self.isinstance_check(obj, &Value::TypeName(Rc::new(tn.to_string()))),
+                Some(tn) => self.isinstance_check(obj, &Value::TypeName(Rc::new(tn.into()))),
                 None => Ok(false),
             },
             Value::TypeName(t) => {
-                let tn = t.as_str();
+                let tn: &str = t;
                 let got = obj.type_name();
                 if got == tn {
                     return Ok(true);
@@ -138,7 +138,7 @@ impl Interpreter {
                 _ => Ok(false),
             },
             Value::Builtin(b) => match Self::type_name_of_builtin(b) {
-                Some(tn) => self.issubclass_check(cls, &Value::TypeName(Rc::new(tn.to_string()))),
+                Some(tn) => self.issubclass_check(cls, &Value::TypeName(Rc::new(tn.into()))),
                 None => Ok(false),
             },
             Value::TypeName(t) => {
@@ -148,7 +148,7 @@ impl Interpreter {
                     Value::Class(c) => c.name.to_string(),
                     _ => return Ok(false),
                 };
-                let sup = t.as_str();
+                let sup: &str = t;
                 let ok = sub.as_str() == sup
                     || (sup == "entier" && sub == "booléen")
                     || (sup == "objet")
@@ -1260,8 +1260,8 @@ impl Interpreter {
         None
     }
 
-    pub(crate) fn builtin_classmethod(&mut self, b: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
-        let bname = b.as_str();
+    pub(crate) fn builtin_classmethod(&mut self, b: &str, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+        let bname = b;
         let handled = match bname {
             "str" | "chaine" => matches!(name, "maketrans" | "creer_table"),
             "bytes" | "octets" => matches!(name, "fromhex" | "depuis_hexadecimal" | "maketrans" | "creer_table"),
@@ -1334,7 +1334,7 @@ impl Interpreter {
                     Ok(Value::Complex(Box::new(c)))
                 }
                 "type" => {
-                    let target = args.get(0).cloned().unwrap_or_else(|| Value::TypeName(Rc::new("type".to_string())));
+                    let target = args.get(0).cloned().unwrap_or_else(|| Value::TypeName(Rc::new("type".into())));
                     self.type_mro(&target, &[])
                 }
                 _ => unreachable!(),
@@ -1359,7 +1359,7 @@ impl Interpreter {
             Value::Instance(i) => push_class(&i.class, &mut out),
             Value::TypeName(tn) => out.push(Value::TypeName(tn)),
             Value::Builtin(b) => {
-                let chain: Vec<&str> = match b.as_str() {
+                let chain: Vec<&str> = match &**b {
                     "bool" | "booleen" => vec!["booléen", "entier", "objet"],
                     "int" | "entier" => vec!["entier", "objet"],
                     "float" | "decimal" => vec!["décimal", "objet"],
@@ -1375,7 +1375,7 @@ impl Interpreter {
                     other => vec![other, "objet"],
                 };
                 for n in chain {
-                    out.push(Value::TypeName(Rc::new(n.to_string())));
+                    out.push(Value::TypeName(Rc::new(n.into())));
                 }
             }
             other => return self.err("ErreurType", format!("ordre_resolution attend un type, pas « {} »", other.type_name())),
