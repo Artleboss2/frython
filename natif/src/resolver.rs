@@ -251,7 +251,7 @@ impl Resolver {
             if !global_map.contains_key(*name) {
                 let idx = global_init.len();
                 global_map.insert((*name).to_string(), idx);
-                global_init.push(Value::Builtin(Rc::new((*name).to_string())));
+                global_init.push(Value::Builtin(Rc::new((*name).into())));
             }
         }
         Resolver { global_map, global_init, locals_count: 0 }
