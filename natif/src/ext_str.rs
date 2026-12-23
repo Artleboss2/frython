@@ -70,7 +70,7 @@ impl Interpreter {
         self.str_maketrans(args)
     }
 
-    pub(crate) fn call_str_ext(&mut self, s: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+    pub(crate) fn call_str_ext(&mut self, s: &str, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
         let text = s.to_string();
         let handled = matches!(
             name,
@@ -181,7 +181,7 @@ impl Interpreter {
                         return self.err("ErreurValeur", "le séparateur ne peut pas être vide");
                     }
                     let reverse = name.starts_with('r');
-                    let found = if reverse { text.rfind(sep.as_ref()) } else { text.find(sep.as_ref()) };
+                    let found = if reverse { text.rfind(&***sep) } else { text.find(&***sep) };
                     let (a, b, c) = match found {
                         Some(pos) => (text[..pos].to_string(), sep.to_string(), text[pos + sep.len()..].to_string()),
                         None => {
@@ -200,9 +200,9 @@ impl Interpreter {
                     };
                     let is_prefix = name == "removeprefix" || name == "supprimer_prefixe";
                     let out = if is_prefix {
-                        text.strip_prefix(fix.as_ref()).unwrap_or(&text).to_string()
+                        text.strip_prefix(&***fix).unwrap_or(&text).to_string()
                     } else {
-                        text.strip_suffix(fix.as_ref()).unwrap_or(&text).to_string()
+                        text.strip_suffix(&***fix).unwrap_or(&text).to_string()
                     };
                     Ok(Value::str(out))
                 }
@@ -215,7 +215,7 @@ impl Interpreter {
                         Err(e) => return Err(e),
                     };
                     let sub: String = chars[start..end].iter().collect();
-                    let found = sub.rfind(needle.as_ref()).map(|p| {
+                    let found = sub.rfind(&***needle).map(|p| {
                         let prefix: String = sub[..p].chars().collect();
                         start + prefix.chars().count()
                     });
