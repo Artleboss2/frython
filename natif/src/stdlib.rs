@@ -121,16 +121,12 @@ fn img_arg<'a>(interp: &Interpreter, args: &'a [Value], i: usize, what: &str) ->
     }
 }
 
-fn string_list(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<String>, Value> {
-    Ok(string_values(interp, v, what)?.into_iter().map(|s| s.to_string()).collect())
-}
-
-fn string_values(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<StrRc>, Value> {
+fn string_values(interp: &mut Interpreter, v: &Value, what: &str) -> Result<Vec<String>, Value> {
     let items = interp.collect(v).map_err(|_| interp.make_exc("ErreurType", format!("{} : une liste de chaînes est attendue", what)))?;
     let mut out = Vec::with_capacity(items.len());
     for it in items {
         match it {
-            Value::Str(s) => out.push(s),
+            Value::Str(s) => out.push(s.to_string()),
             other => return interp.err("ErreurType", format!("{} : chaîne attendue, pas « {} »", what, other.type_name())),
         }
     }
@@ -350,7 +346,7 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                 None => return interp.err("ErreurType", "parallelisme.empreintes_fichiers : argument manquant"),
             };
             let paths = string_values(interp, &seq, "parallelisme.empreintes_fichiers")?;
-            let path_refs: Vec<&str> = paths.iter().map(|s| &***s).collect();
+            let path_refs: Vec<&str> = paths.iter().map(|s| s.as_str()).collect();
             let ncpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
             let env_threads = std::env::var("FRYTHON_THREADS").ok().and_then(|v| v.parse::<usize>().ok());
             let nthreads = env_threads.unwrap_or((ncpu * 4).clamp(4, 16)).min(path_refs.len()).max(1);
@@ -388,7 +384,7 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                         Ok(Ok(v)) => {
                             let mut b = d.borrow_mut();
                             for (idx, hash) in v {
-                                b.insert(Value::Str(paths[idx].clone()), Value::str(hash));
+                                b.insert(Value::str(paths[idx].clone()), Value::str(hash));
                             }
                         }
                         Ok(Err(e)) => {
@@ -624,7 +620,7 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
                 Some(v) => v.clone(),
                 None => return interp.err("ErreurType", "parallelisme.traiter_images : argument manquant"),
             };
-            let paths = string_list(interp, &seq, "parallelisme.traiter_images")?;
+            let paths = string_values(interp, &seq, "parallelisme.traiter_images")?;
             let filter = s_arg(interp, args, 1, "parallelisme.traiter_images")?;
             let outdir = s_arg(interp, args, 2, "parallelisme.traiter_images")?;
             if let Err(e) = std::fs::create_dir_all(&outdir) {
