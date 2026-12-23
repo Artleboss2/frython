@@ -95,14 +95,14 @@ impl Interpreter {
         {
             let mut b = builtin_env.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).to_string())));
+                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).into())));
             }
         }
         let globals = Env::new(None);
         {
             let mut g = globals.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                g.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).to_string())));
+                g.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).into())));
             }
         }
         let seed = SystemTime::now()
@@ -209,7 +209,7 @@ impl Interpreter {
                 let mut e = env.borrow_mut();
                 for (k, v) in entries {
                     if let Value::Str(s) = k {
-                        e.vars.insert(Rc::from(s.as_str()), v);
+                        e.vars.insert(Rc::from(&**s), v);
                     }
                 }
             } else if let Some(other) = arg {
@@ -274,7 +274,7 @@ impl Interpreter {
     /// Charge un module natif ou un module/paquet Frython.
     pub fn load_module_value(&mut self, name: &str) -> Result<Value, Value> {
         if let Ok(canon) = self.resolve_module(name) {
-            return Ok(Value::Module(Rc::new(canon.to_string())));
+            return Ok(Value::Module(Rc::new(canon.into())));
         }
         self.load_user_module(name)
     }
@@ -3017,7 +3017,7 @@ impl Interpreter {
     pub fn contains(&mut self, container: &Value, item: &Value) -> Result<bool, Value> {
         match container {
             Value::Str(s) => match item {
-                Value::Str(sub) => Ok(s.contains(sub.as_ref())),
+                Value::Str(sub) => Ok(s.contains(&***sub)),
                 _ => self.err("ErreurType", "« dans » sur une chaîne attend une chaîne"),
             },
             Value::List(l) => {
