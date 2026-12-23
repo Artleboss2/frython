@@ -65,7 +65,7 @@ impl Interpreter {
         if let Some(res) = crate::stdlib::module_attr(self, module, name) {
             return res;
         }
-        let b = |s: &str| Ok(Value::Builtin(Rc::new(s.to_string())));
+        let b = |s: &str| Ok(Value::Builtin(Rc::new(s.into())));
         match module {
             "math" => match name {
                 "pi" | "PI" => Ok(Value::Float(std::f64::consts::PI)),
@@ -519,7 +519,7 @@ impl Interpreter {
             })),
             "type" => {
                 let Some(v) = args.get(0) else { return self.err("ErreurType", "type attend un argument") };
-                Ok(Value::TypeName(Rc::new(v.type_name().to_string())))
+                Ok(Value::TypeName(Rc::new(v.type_name().into())))
             }
             "enumerer" | "enumerate" => {
                 let Some(seq) = args.get(0) else { return self.err("ErreurType", "enumerer attend un argument") };
@@ -799,7 +799,7 @@ impl Interpreter {
                         }
                         found
                     },
-                    (v, Value::TypeName(t)) => v.type_name() == t.as_ref(),
+                    (v, Value::TypeName(t)) => v.type_name() == &***t,
                     _ => false,
                 };
                 Ok(Value::Bool(ok))
@@ -1037,7 +1037,7 @@ impl Interpreter {
         Ok(out)
     }
 
-    fn str_method(&mut self, s: &Rc<String>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
+    fn str_method(&mut self, s: &str, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
         let text = s.to_string();
         match name {
             "format" | "formater" => Ok(Value::str(self.format_template(&text, args, kwargs)?)),
