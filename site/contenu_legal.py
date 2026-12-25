@@ -53,7 +53,7 @@ PAGES.append(L(
     None,
     [
         S("editeur", "1. Éditeur du site", f"""
-<p>Le site officiel Frython, accessible à l'adresse <a href="https://frython.vercel.app/">frython.vercel.app</a> (miroir : <a href="https://artleboss2.github.io/frython/">artleboss2.github.io/frython/</a>), est édité dans le cadre du projet open source <strong>Frython</strong>.</p>
+<p>Le site officiel Frython, accessible à l'adresse <a href="https://frython.dev/">frython.dev</a> (miroir : <a href="https://artleboss2.github.io/frython/">artleboss2.github.io/frython/</a>), est édité dans le cadre du projet open source <strong>Frython</strong>.</p>
 <ul>
   <li><strong>Éditeur :</strong> Arthur Godart (pseudonyme GitHub : <a href="https://github.com/Artleboss2" target="_blank" rel="noopener">Artleboss2</a>), développeur et mainteneur du projet, agissant à titre personnel.</li>
   <li><strong>Forme juridique :</strong> aucune société, association ou fondation n'a été constituée à ce jour pour porter le projet. Frython est un projet open source individuel, publié sous licence MIT.</li>
@@ -62,7 +62,7 @@ PAGES.append(L(
   <li><strong>Responsable de la protection des renseignements personnels :</strong> Arthur Godart, en sa qualité de personne ayant la plus haute autorité dans le projet, conformément à l'article 3.1 de la Loi sur la protection des renseignements personnels dans le secteur privé (LPRPSP, RLRQ c. P-39.1).</li>
   <li><strong>Contact officiel :</strong> <a href="mailto:contact@frython.dev">contact@frython.dev</a> (questions générales, demandes légales et protection des renseignements personnels). Support technique : <a href="mailto:support@frython.dev">support@frython.dev</a>. Sécurité : <a href="mailto:security@frython.dev">security@frython.dev</a>. Les échanges publics restent possibles via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub du dépôt Artleboss2/frython</a> ; n'envoyez aucune information confidentielle dans une issue publique.</li>
 </ul>
-<p>Le nom de domaine <code>frython.dev</code> appartient au projet Frython et sert aux adresses e-mail officielles du projet. Le site est actuellement publié à l'adresse <a href="https://frython.vercel.app/">frython.vercel.app</a> ; toute adresse présentée comme officielle sur un autre domaine doit être vérifiée auprès du dépôt GitHub.</p>
+<p>Le nom de domaine <code>frython.dev</code> appartient au projet Frython. Il sert au site officiel et aux adresses e-mail officielles du projet ; toute adresse présentée comme officielle sur un autre domaine doit être vérifiée auprès du dépôt GitHub.</p>
 """),
         S("hebergement", "2. Hébergement", """
 <p>Le site est un ensemble de pages statiques hébergé principalement par <strong>Vercel, Inc.</strong> et en miroir par <strong>GitHub Pages</strong>, un service de GitHub, Inc. :</p>
