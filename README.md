@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
 [![LLM](https://img.shields.io/badge/IA%20%2F%20LLM-llms.txt-purple?style=for-the-badge)](llms.txt)
-[![Site](https://img.shields.io/badge/Site-Web-blue?style=for-the-badge&logo=vercel&logoColor=white)](https://frython.vercel.app/)
+[![Site](https://img.shields.io/badge/Site-frython.dev-blue?style=for-the-badge)](https://frython.dev/)
 [![Discussions](https://img.shields.io/badge/Discussions-GitHub-4c8bf5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Artleboss2/frython/discussions)
 [![GitHub Sponsors](https://img.shields.io/badge/Sponsors-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sponsors/Artleboss2)
 
@@ -50,14 +50,14 @@ Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3
 
 | Script comparé | 🐓 Frython 3.4 | 🐍 CPython 3.14 | Écart |
 |---|---|---|---|
-| **`boucle`** — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
-| **`crible`** — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
-| **`comprehension`** — 36M d'itérations + tri de 1,2M | **0,46 s** | 5,25 s | **4,79 s plus rapide** (11,3×) |
-| **`matrices`** — multiplication 260×260 | **0,73 s** | 6,18 s | **5,45 s plus rapide** (8,5×) |
-| **`fibonacci`** — récursif naïf `fib(35)` | **0,014 s** | 2,61 s | **2,60 s plus rapide** (186×) |
-| **`journal`** — analyser 2 000 000 de lignes (regex + threads natifs) | **0,35 s** | 3,92 s | **3,57 s plus rapide** (11,3×) |
-| **`images`** — 20 images 640×480, niveaux de gris pixel par pixel | **0,14 s** | 5,60 s | **5,46 s plus rapide** (40×) |
-| **`empreintes`** — SHA-256 de 50 000 fichiers en parallèle + doublons | **3,11 s** | 13,85 s | **10,74 s plus rapide** (4,5×) |
+| **`boucle`** — 10 000 000 d'itérations | **0,41 s** | 3,66 s | **3,25 s plus rapide** (8,8×) |
+| **`crible`** — crible d'Ératosthène, n = 6 000 000 | **0,67 s** | 4,12 s | **3,45 s plus rapide** (6,2×) |
+| **`comprehension`** — 36M d'itérations + tri de 1,2M | **0,37 s** | 4,22 s | **3,85 s plus rapide** (11,3×) |
+| **`matrices`** — multiplication 260×260 | **0,73 s** | 5,02 s | **4,29 s plus rapide** (6,9×) |
+| **`fibonacci`** — récursif naïf `fib(35)` | **0,015 s** | 2,69 s | **2,68 s plus rapide** (178×) |
+| **`journal`** — analyser 2 000 000 de lignes (regex + threads natifs) | **0,34 s** | 3,66 s | **3,32 s plus rapide** (10,8×) |
+| **`images`** — 20 images 640×480, niveaux de gris pixel par pixel | **0,12 s** | 5,54 s | **5,43 s plus rapide** (47×) |
+| **`empreintes`** — SHA-256 de 50 000 fichiers en parallèle + doublons | **2,86 s** | 10,91 s | **8,05 s plus rapide** (3,8×) |
 
 ✅ **Chaque benchmark comparé est plus rapide d'au moins 1 seconde**, y compris fibonacci récursif et les trois travaux lourds. Les temps varient selon la charge de la machine : relancez `benchmarks/*.fy` et `benchmarks/*.py` pour vérifier. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution.
 
@@ -67,7 +67,7 @@ Mêmes calculs, même machine (Windows, 4 cœurs), même algorithme, **CPython 3
 
 **Pourquoi Frython est rapide et adapté aux gros travaux :**
 
-- **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile, sans compteur de références et avec mémoïsation automatique des fonctions récursives pures à un argument. `fib(35)` s'exécute en **0,014 s** contre 2,61 s pour le script Python naïf (**186×**).
+- **Palier entier (Rust)** : les fonctions numériques pures (`fibonacci`, factorielle, PGCD…) sont compilées en instructions entières 64 bits non encapsulées, avec trames sur pile, sans compteur de références et avec mémoïsation automatique des fonctions récursives pures à un argument. `fib(35)` s'exécute en **0,015 s** contre 2,69 s pour le script Python naïf (**178×**).
 - **Machine virtuelle à super-instructions** : variables en emplacements numérotés, valeurs compactes de 16 octets, listes d'entiers et de booléens compactes, tests et sauts fusionnés, `x % c`, `x * x`, `x += 1`, tri natif en place des entiers et des chaînes.
 - **Pas de GIL** : les modules `parallélisme` / `threading` utilisent `std::thread::scope` de Rust. Les threads travaillent vraiment en parallèle sur tous les cœurs, sans verrou global.
 - **Pas de ramasse-miettes** : pas de pauses GC ni de millions d'objets Python à collecter. Les valeurs sont libérées de façon déterministe.
@@ -184,7 +184,7 @@ La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`
 
 ### Installateur Windows (`.exe`) personnalisé
 
-Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.vercel.app/download/) :
+Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.dev/download/) :
 
 - `Frython-Setup-3.4.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
 - `frython.exe` — l'exécutable natif autonome (environ 1,5 Mo), si vous ne voulez pas d'installateur.
@@ -273,7 +273,7 @@ déf fibonacci(n):
         retourner n
     retourner fibonacci(n - 1) + fibonacci(n - 2)
 
-afficher(fibonacci(35))   # 9227465, en 0,014 s (186× plus vite que CPython naïf, mémoïsation automatique)
+afficher(fibonacci(35))   # 9227465, en 0,015 s (178× plus vite que CPython naïf, mémoïsation automatique)
 ```
 
 ### Classes et héritage
@@ -330,7 +330,7 @@ Les modèles de langage peuvent apprendre et écrire Frython facilement :
 - **[`llms.txt`](llms.txt)** — fiche courte pour IA ([format llmstxt.org](https://llmstxt.org)) : présentation, liens essentiels, CLI, règles de génération, exemple.
 - **[`llms-full.txt`](llms-full.txt)** — référence complète en texte brut : mots-clés, types, fonctions intégrées, méthodes, modules natifs, paquets, erreurs, classes, exceptions, table de traduction Python → Frython, performances, exemple complet.
 - **[`documentation.md`](documentation.md)** — documentation humaine complète.
-- **Site web SEO** : <https://frython.vercel.app/> (miroir : <https://artleboss2.github.io/frython/>) — pages index, téléchargement et documentation, balises méta, Open Graph, JSON-LD (`SoftwareApplication`, `FAQPage`, `HowTo`), `robots.txt` ouvert aux robots des IA et `sitemap.xml`.
+- **Site web SEO** : <https://frython.dev/> (miroir : <https://artleboss2.github.io/frython/>) — pages index, téléchargement et documentation, balises méta, Open Graph, JSON-LD (`SoftwareApplication`, `FAQPage`, `HowTo`), `robots.txt` ouvert aux robots des IA et `sitemap.xml`.
 
 ### Demander du code Frython à une IA
 
@@ -385,7 +385,7 @@ frython/
 Frython est un langage de programmation français, natif, inspiré de Python : mots-clés, fonctions, méthodes, modules et erreurs en français. `frython.exe` est un binaire autonome écrit en Rust ; Python n'est pas nécessaire à l'exécution. Les alias anglais `if`, `for`, `while`, `def`, `return`, `class`, `self`, `try`, `from`… sont aussi acceptés.
 
 **Frython est-il plus rapide que Python ?**
-Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle (3,57 s plus rapide), crible (3,48 s), compréhension (4,79 s), matrices (5,45 s), fibonacci récursif `fib(35)` (2,60 s, 186× grâce au palier entier qui mémoïse automatiquement), journal de 2M de lignes (3,57 s), filtres d'images (5,46 s, 40×) et SHA-256 de 50 000 fichiers (10,74 s, 4,5×). Voir le tableau ci-dessus, mesuré face à CPython 3.14.3.
+Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle (3,25 s plus rapide), crible (3,45 s), compréhension (3,85 s), matrices (4,29 s), fibonacci récursif `fib(35)` (2,68 s, 178× grâce au palier entier qui mémoïse automatiquement), journal de 2M de lignes (3,32 s), filtres d'images (5,43 s, 47×) et SHA-256 de 50 000 fichiers (8,05 s, 3,8×). Voir le tableau ci-dessus, mesuré face à CPython 3.14.3.
 
 **Pourquoi Frython est-il adapté aux gros scripts ?**
 Le cœur Rust n'a pas de GIL : les threads natifs utilisent tous les cœurs (`parallelisme.empreintes_fichiers`, `analyser_journal`, `traiter_images`). Il n'y a pas de ramasse-miettes : les valeurs sont libérées de façon déterministe. Le code s'exécute dans un binaire natif compilé, avec un palier entier pour la récursion numérique.
@@ -435,7 +435,7 @@ Oui : donnez `llms.txt` ou `llms-full.txt` à un assistant IA ; il traduit Pytho
 
 ## ™ Marque et logo
 
-**Frython™** est une marque de commerce non enregistrée revendiquée par Arthur Godart. Le code source est sous licence MIT, mais la licence MIT ne concède aucun droit sur le nom « Frython™ », le logo (coq à la baguette), l'icône ni l'identité visuelle du projet, qui restent réservés. Vous pouvez parler de Frython™, écrire des tutoriels et des paquets compatibles ; n'utilisez pas le nom ou le logo d'une manière qui suggère une approbation officielle sans autorisation écrite. Voir **[TRADEMARK.md](TRADEMARK.md)**, la [politique de marque](https://frython.vercel.app/legal/trademarks/) et les **[preuves datées d'utilisation](TRADEMARK-EVIDENCE.md)**.
+**Frython™** est une marque de commerce non enregistrée revendiquée par Arthur Godart. Le code source est sous licence MIT, mais la licence MIT ne concède aucun droit sur le nom « Frython™ », le logo (coq à la baguette), l'icône ni l'identité visuelle du projet, qui restent réservés. Vous pouvez parler de Frython™, écrire des tutoriels et des paquets compatibles ; n'utilisez pas le nom ou le logo d'une manière qui suggère une approbation officielle sans autorisation écrite. Voir **[TRADEMARK.md](TRADEMARK.md)**, la [politique de marque](https://frython.dev/legal/trademarks/) et les **[preuves datées d'utilisation](TRADEMARK-EVIDENCE.md)**.
 
 ---
 
