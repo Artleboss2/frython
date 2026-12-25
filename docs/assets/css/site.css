@@ -1624,6 +1624,32 @@ hr {
   height: 13px;
 }
 
+.try-btn {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 190, 138, 0.25);
+  background: rgba(212, 190, 138, 0.06);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.try-btn:hover {
+  border-color: var(--primary);
+  background: rgba(212, 190, 138, 0.12);
+}
+
+.try-btn + .copy-btn {
+  margin-left: 0;
+}
+
 .code-block pre {
   margin: 0;
   padding: 17px 18px;
