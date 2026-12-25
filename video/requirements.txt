@@ -1,0 +1,7 @@
+# Dépendances Python de la vidéo promo Frython™
+# Prérequis système : ffmpeg et ffprobe dans le PATH (https://ffmpeg.org)
+edge-tts>=7.4.0
+moviepy>=2.1.0
+numpy>=2.0
+Pillow>=11.0
+scipy>=1.14
