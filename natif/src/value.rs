@@ -136,7 +136,6 @@ pub type StrRc = Rc<Box<str>>;
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub enum Key {
     None,
-    Bool(bool),
     Int(i64),
     Float(u64),
     Str(StrRc),
@@ -211,16 +210,6 @@ impl DictData {
             self.entries.push((key, value));
         }
         true
-    }
-
-    pub fn insert_key(&mut self, k: Key, key_val: Value, value: Value) {
-        if let Some(&i) = self.index.get(&k) {
-            self.entries[i].1 = value;
-        } else {
-            let i = self.entries.len();
-            self.index.insert(k, i);
-            self.entries.push((key_val, value));
-        }
     }
 
     pub fn get_or_insert_empty(&mut self, key: Value) -> bool {
@@ -730,7 +719,6 @@ pub struct FileObj {
 
 pub struct UserModule {
     pub name: String,
-    pub path: String,
     pub env: EnvRef,
     pub package_dir: Option<String>,
 }
