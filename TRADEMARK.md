@@ -25,11 +25,11 @@ Les éléments suivants constituent les signes distinctifs du projet Frython™ 
 
 - le nom **« Frython »** et sa forme avec le symbole **« Frython™ »** ;
 - le **logo officiel** : le coq à la baguette, dans toutes ses déclinaisons (logo complet, emblème seul, icône, favicon, image de partage social) ;
-- le **mot-symbole** et les combinaisons graphiques publiées dans `assets/`, `docs/assets/img/` et sur le site officiel <https://frython.vercel.app/> ;
+- le **mot-symbole** et les combinaisons graphiques publiées dans `assets/`, `docs/assets/img/` et sur le site officiel <https://frython.dev/> ;
 - l'icône de l'application Windows et les visuels de l'installateur ;
 - la présentation et la charte graphique du site officiel (« Bleu Nuit & Champagne ») lorsqu'elles servent à identifier l'origine du projet.
 
-Les fichiers de logo officiels peuvent être téléchargés depuis le dépôt et la page [Politique de marque](https://frython.vercel.app/legal/trademarks/).
+Les fichiers de logo officiels peuvent être téléchargés depuis le dépôt et la page [Politique de marque](https://frython.dev/legal/trademarks/).
 
 ---
 
@@ -71,7 +71,7 @@ Une autorisation accordée pour un usage précis ne vaut pas pour d'autres usage
 ## 5. Signaler un usage abusif ou demander une autorisation
 
 - **Demande d'autorisation** : ouvrez une *issue* sur le dépôt GitHub avec l'objet « Marque — demande d'autorisation » : <https://github.com/Artleboss2/frython/issues>.
-- **Signalement d'un usage susceptible de créer une confusion** : utilisez les *issues* GitHub ou la procédure de retrait pour droit d'auteur décrite sur le site : <https://frython.vercel.app/legal/dmca/>.
+- **Signalement d'un usage susceptible de créer une confusion** : utilisez les *issues* GitHub ou la procédure de retrait pour droit d'auteur décrite sur le site : <https://frython.dev/legal/dmca/>.
 - Pour les contenus hébergés par des tiers, vous pouvez aussi signaler l'usage à la plateforme concernée.
 
 ---
