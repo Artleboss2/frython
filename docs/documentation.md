@@ -5,7 +5,7 @@
 > Mots-clés, fonctions intégrées, méthodes, modules natifs, paquets et erreurs en français.
 > Binaire autonome écrit en Rust — **Python n'est pas nécessaire à l'exécution**.
 
-📄 Version courte pour IA : [`llms.txt`](llms.txt) · 📘 Version complète pour IA : [`llms-full.txt`](llms-full.txt) · 🌐 Site : <https://frython.vercel.app/> · ⬇️ Téléchargements : <https://github.com/Artleboss2/frython/releases/latest>
+📄 Version courte pour IA : [`llms.txt`](llms.txt) · 📘 Version complète pour IA : [`llms-full.txt`](llms-full.txt) · 🌐 Site : <https://frython.dev/> · ⬇️ Téléchargements : <https://github.com/Artleboss2/frython/releases/latest>
 
 ---
 
@@ -573,14 +573,14 @@ Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps s
 
 | Benchmark | Frython 3.4 | CPython 3.14 | Résultat |
 |---|---|---|---|
-| `boucle` — 10 000 000 d'itérations | **0,47 s** | 4,05 s | **3,57 s plus rapide** (8,6×) |
-| `crible` — crible d'Ératosthène, n = 6 000 000 | **0,64 s** | 4,12 s | **3,48 s plus rapide** (6,4×) |
-| `comprehension` — 36M d'itérations + tri de 1,2M | **0,46 s** | 5,25 s | **4,79 s plus rapide** (11,3×) |
-| `matrices` — multiplication 260×260 | **0,73 s** | 6,18 s | **5,45 s plus rapide** (8,5×) |
-| `fibonacci` — récursif naïf `fib(35)` | **0,014 s** | 2,61 s | **2,60 s plus rapide** (186×) |
-| `journal` — 2 000 000 de lignes, regex + threads | **0,35 s** | 3,92 s | **3,57 s plus rapide** (11,3×) |
-| `images` — 20 images 640×480 en niveaux de gris | **0,14 s** | 5,60 s | **5,46 s plus rapide** (40×) |
-| `empreintes` — SHA-256 de 50 000 fichiers + doublons | **3,11 s** | 13,85 s | **10,74 s plus rapide** (4,5×) |
+| `boucle` — 10 000 000 d'itérations | **0,41 s** | 3,66 s | **3,25 s plus rapide** (8,8×) |
+| `crible` — crible d'Ératosthène, n = 6 000 000 | **0,67 s** | 4,12 s | **3,45 s plus rapide** (6,2×) |
+| `comprehension` — 36M d'itérations + tri de 1,2M | **0,37 s** | 4,22 s | **3,85 s plus rapide** (11,3×) |
+| `matrices` — multiplication 260×260 | **0,73 s** | 5,02 s | **4,29 s plus rapide** (6,9×) |
+| `fibonacci` — récursif naïf `fib(35)` | **0,015 s** | 2,69 s | **2,68 s plus rapide** (178×) |
+| `journal` — 2 000 000 de lignes, regex + threads | **0,34 s** | 3,66 s | **3,32 s plus rapide** (10,8×) |
+| `images` — 20 images 640×480 en niveaux de gris | **0,12 s** | 5,54 s | **5,43 s plus rapide** (47×) |
+| `empreintes` — SHA-256 de 50 000 fichiers + doublons | **2,86 s** | 10,91 s | **8,05 s plus rapide** (3,8×) |
 
 Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
 
@@ -692,7 +692,14 @@ natif/target/release/frython.exe benchmarks/journal.fy
 python benchmarks/journal.py
 natif/target/release/frython.exe tests_natif/test_modules.fy
 natif/target/release/frython.exe tests_natif/test_bibliotheque.fy
+
+# Tests Python (60 tests), 49 exemples et cohérence du site et des empreintes
+python -m unittest discover -s tests -p "test_*.py"
+python outils/tester_exemples.py
+python outils/verifier_coherence.py
 ```
+
+`python benchmarks/mesurer.py` relance les huit paires Frython / CPython et met à jour les tableaux du README, de la documentation, du site et de `llms-full.txt`. Le garde-fou GitHub Actions (`.github/workflows/ci.yml`) exécute à chaque poussée les tests Rust, les 60 tests Python, les six suites `.fy`, les 49 exemples et la vérification de cohérence du site.
 
 ---
 
@@ -702,7 +709,7 @@ natif/target/release/frython.exe tests_natif/test_bibliotheque.fy
 Non. Frython 2.x est un langage natif écrit en Rust. `frython.exe` est un binaire autonome ; Python n'est pas nécessaire. L'ancien paquet `pip install frython` (1.x) reste disponible pour la rétrocompatibilité.
 
 **Frython est-il plus rapide que Python ?**
-Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif `fib(35)` (186×, palier entier avec mémoïsation automatique), analyse de 2M de lignes de journal, filtres d'images (40×) et SHA-256 de 50 000 fichiers en parallèle (4,5×). Voir le tableau de la section 12.
+Oui, sur les huit benchmarks comparés, avec au moins 1 seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif `fib(35)` (178×, palier entier avec mémoïsation automatique), analyse de 2M de lignes de journal, filtres d'images (47×) et SHA-256 de 50 000 fichiers en parallèle (3,8×). Voir le tableau de la section 12.
 
 **Puis-je écrire du Python classique ?**
 La syntaxe est celle de Python ; les alias anglais (`def`, `print`, `range`, `for`, `in`…) sont acceptés. Le français est la syntaxe principale.
@@ -734,7 +741,7 @@ Windows (installateur et `frython.exe` fournis). Le code Rust compile aussi sous
 
 Pour une question ouverte, une idée ou le partage d'un projet, utilisez les [GitHub Discussions](https://github.com/Artleboss2/frython/discussions). Le programme [GitHub Sponsors](https://github.com/sponsors/Artleboss2) est ouvert pour soutenir le développement.
 
-Contact : `contact@frython.dev` (général et demandes légales) · Support : `support@frython.dev` · Sécurité : `security@frython.dev`. Le site utilise le domaine `frython.dev` pour ces adresses officielles ; il est publié à l'adresse <https://frython.vercel.app/> en attendant le branchement du domaine.
+Contact : `contact@frython.dev` (général et demandes légales) · Support : `support@frython.dev` · Sécurité : `security@frython.dev`. Le site officiel est publié à l'adresse <https://frython.dev/> et le domaine sert aussi à ces adresses officielles.
 
 **Licence MIT** — libre d'utilisation, de modification et de distribution. Voir [`LICENSE`](LICENSE).
 
