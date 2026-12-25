@@ -187,12 +187,6 @@ impl Interpreter {
         }
     }
 
-    pub fn run_stmts(&mut self, stmts: &[Stmt]) -> Result<Flow, Value> {
-        self.fast = false;
-        let globals = self.globals.clone();
-        self.exec_block(stmts, &globals)
-    }
-
     pub fn eval_env_for(&mut self, globals_arg: Option<&Value>, locals_arg: Option<&Value>) -> Result<EnvRef, Value> {
         let env = Env::new(Some(self.globals.clone()));
         if self.fast {
@@ -203,7 +197,7 @@ impl Interpreter {
                 }
             }
         }
-        let mut load_dict = |arg: Option<&Value>| -> Result<(), Value> {
+        let load_dict = |arg: Option<&Value>| -> Result<(), Value> {
             if let Some(Value::Dict(d)) = arg {
                 let entries = d.borrow().entries.clone();
                 let mut e = env.borrow_mut();
@@ -228,7 +222,7 @@ impl Interpreter {
 
     pub fn sync_eval_env(&mut self, env: &EnvRef, globals_arg: Option<&Value>, locals_arg: Option<&Value>) {
         let vars = env.borrow().vars.clone();
-        let mut store_dict = |arg: Option<&Value>| {
+        let store_dict = |arg: Option<&Value>| {
             if let Some(Value::Dict(d)) = arg {
                 let mut b = d.borrow_mut();
                 for (k, v) in vars.iter() {
@@ -450,7 +444,6 @@ impl Interpreter {
         env.borrow_mut().set("__path__", list_val(vec![Value::str(dir.to_string_lossy().to_string())]));
         let um = Rc::new(UserModule {
             name: full_name.to_string(),
-            path: dir.to_string_lossy().to_string(),
             env,
             package_dir: Some(dir.to_string_lossy().to_string()),
         });
@@ -471,7 +464,6 @@ impl Interpreter {
         let path_str = path.to_string_lossy().to_string();
         let um = Rc::new(UserModule {
             name: full_name.to_string(),
-            path: path_str.clone(),
             env: mod_env.clone(),
             package_dir: pkg_str.clone(),
         });
@@ -898,7 +890,6 @@ impl Interpreter {
         };
         let params = &func.params;
         let mut frame = vec![Value::None; func.n_locals.max(params.len())];
-        let pos_end = params.iter().position(|p| p.kind != ParamKind::Normal).unwrap_or(params.len());
         let mut pos_idx = 0usize;
         let first_normal = params.iter().position(|p| p.kind == ParamKind::Normal);
         for (i, p) in params.iter().enumerate() {
@@ -934,7 +925,6 @@ impl Interpreter {
                 }
             }
         }
-        let _ = pos_end;
         if pos_idx < args.len() && !params.iter().any(|p| p.kind == ParamKind::VarArgs) {
             return self.err("ErreurType", format!("la fonction « {} » accepte au plus {} argument(s)", func.name, params.len()));
         }
@@ -2224,9 +2214,8 @@ impl Interpreter {
                 m.env.borrow_mut().set(name, val);
                 Ok(())
             }
-            Value::Class(cls) => {
-                // Remplace l'attribut de classe : on ne peut pas modifier Rc<Class> immuable.
-                let _ = (cls, val);
+            Value::Class(_) => {
+                // On ne peut pas modifier les attributs d'une classe immuable.
                 self.err("ErreurAttribut", "impossible de modifier les attributs d'une classe")
             }
             _ => self.err(
@@ -2921,7 +2910,7 @@ impl Interpreter {
                 }
                 Ok(true)
             }
-            (Value::List(x), Value::Tuple(y)) | (Value::Tuple(y), Value::List(x)) => {
+            (Value::List(_), Value::Tuple(_)) | (Value::Tuple(_), Value::List(_)) => {
                 let xv = match a {
                     Value::List(l) => l.borrow().to_vec(),
                     Value::Tuple(t) => t.as_ref().clone(),
@@ -2932,7 +2921,6 @@ impl Interpreter {
                     Value::Tuple(t) => t.as_ref().clone(),
                     _ => unreachable!(),
                 };
-                let _ = (x, y);
                 if xv.len() != yv.len() {
                     return Ok(false);
                 }
@@ -3226,10 +3214,6 @@ impl Interpreter {
             Value::Generator(g) => if g.borrow().is_async { "<coroutine>".to_string() } else { "<générateur>".to_string() },
             Value::TypeName(n) => n.to_string(),
         })
-    }
-
-    pub fn repr_value(&mut self, v: &Value) -> Result<String, Value> {
-        self.to_display(v, true)
     }
 
     pub fn format_spec(&mut self, v: &Value, spec: &str, conv: Option<char>) -> Result<String, Value> {
