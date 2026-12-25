@@ -149,11 +149,15 @@ Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy
 ```powershell
 frython --install geometrie        # installe le paquet geometrie (nom sans .fy)
 fryfri --installer geometrie       # alias historique : télécharge, vérifie et exécute le script d'installation
-fryfri --paquets                   # liste les paquets installés
+fryfri --liste-mes-paquets         # liste les paquets installés (alias : --paquets)
 fryfri --desinstaller geometrie    # désinstalle un paquet
+fryfri --updater-paquets           # met à jour tous les paquets installés
+fryfri --liste-paquets             # liste les paquets disponibles dans le dépôt
+fryfri --creer-paquet mon_paquet   # crée un paquet autonome depuis un dossier ou un fichier .fy
+fryfri --stats                     # nombre de paquets créés, installés, etc.
 ```
 
-Variables d'environnement : `FRYFRI_ANIMATION=1` force les animations, `FRYFRI_SANS_ANIMATION=1` les désactive, `FRYFRI_DEPOT` remplace l'URL du dépôt (tests ou miroir) et `FRYTHON_BINAIRE` impose le chemin de `frython.exe`.
+Variables d'environnement : `FRYFRI_ANIMATION=1` force les animations, `FRYFRI_SANS_ANIMATION=1` les désactive, `FRYFRI_DEPOT` remplace l'URL du dépôt (tests ou miroir), `FRYFRI_API` remplace l'URL de la liste des paquets et `FRYTHON_BINAIRE` impose le chemin de `frython.exe`.
 
 Chaque paquet est un fichier autonome `paquets/<nom>/<nom>.fy` qui contient son script d'installation Frython et son code :
 
@@ -164,6 +168,8 @@ paquets/
 ```
 
 `frython --install geometrie` (alias `frython --installer geometrie`, `frython -i geometrie` et `fryfri --installer geometrie`) récupère `https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy`, vérifie sa structure, lance son script d'installation et l'installe dans `~/.frython/paquets/geometrie/`. Le dépôt `fryfri` génère automatiquement ces fichiers `.fy` avec GitHub Actions et contient 24 paquets : les 13 paquets officiels, `exemple` et 10 nouveaux paquets 100 % Frython (aucun appel Python) : `analyseur_html`, `barre_progression`, `chemins`, `configuration`, `couleurs_terminal`, `donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml` et `videos`. Un paquet installé peut aussi être un dossier `<nom>/<nom>.fy` ; `importer <nom>` le charge comme un paquet classique.
+
+Pour créer un paquet sans Python, `fryfri --creer-paquet CHEMIN [NOM]` accepte un dossier `source/` (format du dépôt), un dossier contenant `__init__.fy`, un paquet installé `<nom>/<nom>.fy` ou un fichier `.fy` seul. Il écrit le fichier autonome `<nom>.fy` (script d'installation et code encodé en commentaires `#|`) dans le dossier du paquet ou à côté. `fryfri --updater-paquets` met à jour tous les paquets installés présents dans le dépôt (les paquets locaux absents sont ignorés), `fryfri --liste-paquets` liste les paquets du dépôt, `fryfri --liste-mes-paquets` liste les paquets installés et `fryfri --stats` affiche les compteurs des opérations fryfri : paquets créés, installés, mis à jour, désinstallés et installés actuellement (enregistrés dans `~/.frython/fryfri_stats.txt` ; `frython --install` passe par fryfri et compte aussi).
 
 ```powershell
 frython --ajouter-paquet .\mon_paquet     # paquet local : dossier avec __init__.fy, <nom>.fy ou fichier .fy
@@ -317,7 +323,7 @@ afficher(pairs)
 - **Paquets utilisateur** : modules `.fy`, modules `.py` compatibles, dossiers avec `__init__.fy` ou `<nom>/<nom>.fy`, packages namespace, sous-modules imbriqués, `comme`, `de … importer`, `from … import *`, installation locale via `--ajouter-paquet` ou depuis le dépôt `Artleboss2/fryfri` avec `frython --install <nom>` (nom sans `.fy`)
 - **Fonctionnalités Python avancées** : générateurs (`rendement`/`yield`), blocs `avec`/`with`, coroutines `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`
 - **Fichiers** (`ouvrir`, `lire`, `lire_ligne`, `ecrire`, `fermer`, itération ligne par ligne), arguments de ligne de commande, REPL multi-lignes
-- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --update`, `frython --install NOM` (sans `.fy`), `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet` ; `fryfri --installer`, `fryfri --desinstaller`, `fryfri --paquets`, `fryfri --aide`, `fryfri --version`
+- **CLI** : `frython fichier.fy`, `frython -c "code"`, `frython --version`, `frython --mots-cles`, `frython --aide`, `frython --update`, `frython --install NOM` (sans `.fy`), `frython --ajouter-paquet`, `frython --paquets`, `frython --retirer-paquet` ; `fryfri --installer`, `fryfri --desinstaller`, `fryfri --updater-paquets`, `fryfri --liste-mes-paquets`, `fryfri --liste-paquets`, `fryfri --creer-paquet`, `fryfri --stats`, `fryfri --paquets`, `fryfri --aide`, `fryfri --version`
 
 Référence complète : **[documentation.md](documentation.md)**. Prise en charge : générateurs (`rendement`), `avec`/`with`, `asynchrone`/`attendre`, `eval`/`exec`, `.format()`/`.formater()`, modules `.py` compatibles et paquets namespace. Limites : les extensions C et les paquets Python qui exigent l'interpréteur CPython ne sont pas chargeables.
 
@@ -356,7 +362,7 @@ frython/
 │       ├── intvm.rs           # Palier entier rapide (fonctions récursives)
 │       ├── value.rs           # Valeurs 16 octets, environnements, itérateurs
 │       ├── interp.rs          # Interpréteur, modules et paquets .fy
-│       ├── bin/fryfri.rs      # CLI fryfri (installation des paquets .fy)
+│       ├── bin/fryfri.rs      # CLI fryfri (installation, création et gestion des paquets .fy)
 │       ├── builtins.rs        # Fonctions intégrées, méthodes, tri natif
 │       ├── regex.rs           # Moteur d'expressions régulières natif
 │       ├── crypto.rs          # SHA-256 natif
