@@ -2,7 +2,7 @@
 """Générateur du site officiel Frython.
 
 Usage : python site/build_site.py
-Sortie : docs/ (servi sur https://frython.vercel.app/ et en miroir sur GitHub Pages)
+Sortie : docs/ (servi sur https://frython.dev/ et en miroir sur GitHub Pages)
 """
 import json
 import shutil
@@ -185,7 +185,7 @@ Les polices suivantes sont distribuées sous SIL Open Font License, Version 1.1
 - Pages statiques générées par site/build_site.py (Python, bibliothèque standard).
 - Aucune bibliothèque JavaScript ou CSS tierce n'est chargée à l'exécution.
 - Icônes SVG originales intégrées dans le HTML.
-- Hébergement : Vercel, Inc. (site principal, https://frython.vercel.app/) et GitHub Pages (GitHub, Inc., miroir).
+- Hébergement : Vercel, Inc. (site principal, https://frython.dev/) et GitHub Pages (GitHub, Inc., miroir).
 - Les marques GitHub, Rust, Python, CPython, Inno Setup et autres marques citées
   appartiennent à leurs propriétaires respectifs.
 
