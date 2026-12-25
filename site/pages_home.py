@@ -35,7 +35,7 @@ pour mot dans langages:
 
 afficher(fibonacci(35))   # 9227465""",
             "output": "9227465",
-            "meta": "0,014 s · <strong>186×</strong> plus rapide que CPython 3.14 (palier entier mémoïsé)",
+            "meta": "0,015 s · <strong>178×</strong> plus rapide que CPython 3.14 (palier entier mémoïsé)",
         },
         "journal": {
             "label": "Journal",
@@ -50,7 +50,7 @@ motif = "^(\\\\d+\\\\.\\\\d+\\\\.\\\\d+\\\\.\\\\d+) - - \\\\[[^\\\\]]+\\\\] \\"(
 resultat = parallelisme.analyser_journal(chemin, motif, 1, 2, 404)
 afficher(resultat["lignes"], resultat["erreurs"], longueur(resultat["top"]))""",
             "output": "2000000 239346 10",
-            "meta": "0,35 s · <strong>11,3×</strong> plus rapide · threads natifs",
+            "meta": "0,34 s · <strong>10,8×</strong> plus rapide · threads natifs",
         },
     },
 }
@@ -62,14 +62,14 @@ def fr(x, d=1):
 
 
 RUNTIME_ROWS = [
-    ("boucle", "10 000 000 d'itérations", 0.4721, 4.0469, "8,6× plus rapide", False),
-    ("crible", "Ératosthène, n = 6 000 000", 0.6407, 4.1193, "6,4× plus rapide", False),
-    ("comprehension", "36 M d'itérations + tri de 1,2 M", 0.464, 5.2508, "11,3× plus rapide", False),
-    ("matrices", "Multiplication 260 × 260", 0.7276, 6.1804, "8,5× plus rapide", False),
-    ("fibonacci", "Récursif naïf fib(35), mémoïsé côté Frython", 0.014, 2.6095, "186× plus rapide", False),
-    ("journal", "2 M de lignes, regex + threads", 0.346, 3.9152, "11,3× plus rapide", False),
-    ("images", "20 images 640×480, niveaux de gris", 0.1411, 5.5967, "40× plus rapide", False),
-    ("empreintes", "SHA-256 de 50 000 fichiers + doublons", 3.112, 13.8504, "4,5× plus rapide", False),
+    ("boucle", "10 000 000 d'itérations", 0.4142, 3.6596, "8,8× plus rapide", False),
+    ("crible", "Ératosthène, n = 6 000 000", 0.6683, 4.1178, "6,2× plus rapide", False),
+    ("comprehension", "36 M d'itérations + tri de 1,2 M", 0.3725, 4.2177, "11,3× plus rapide", False),
+    ("matrices", "Multiplication 260 × 260", 0.7273, 5.0168, "6,9× plus rapide", False),
+    ("fibonacci", "Récursif naïf fib(35), mémoïsé côté Frython", 0.0151, 2.6920, "178× plus rapide", False),
+    ("journal", "2 M de lignes, regex + threads", 0.3391, 3.6589, "10,8× plus rapide", False),
+    ("images", "20 images 640×480, niveaux de gris", 0.1175, 5.5444, "47× plus rapide", False),
+    ("empreintes", "SHA-256 de 50 000 fichiers + doublons", 2.8551, 10.9079, "3,8× plus rapide", False),
 ]
 
 MEMORY_ROWS = [
@@ -145,8 +145,8 @@ def build():
         <li>{icon('check', 14)} Binaire autonome {SIZE_EXE_COURT}</li>
       </ul>
       <div class="hero-stats">
-        <div class="hero-stat"><strong>186×</strong><span>plus rapide que CPython sur fib(35)</span></div>
-        <div class="hero-stat"><strong>40×</strong><span>sur les filtres d'images en niveaux de gris</span></div>
+        <div class="hero-stat"><strong>178×</strong><span>plus rapide que CPython sur fib(35)</span></div>
+        <div class="hero-stat"><strong>47×</strong><span>sur les filtres d'images en niveaux de gris</span></div>
         <div class="hero-stat"><strong>8 / 8</strong><span>benchmarks devant CPython 3.14.3</span></div>
         <div class="hero-stat"><strong>0</strong><span>dépendance externe à l'exécution</span></div>
       </div>
@@ -196,7 +196,7 @@ def build():
 </section>"""
 
     features = [
-        ("zap", "Vitesse native", "Machine virtuelle à super-instructions, palier entier 64 bits et mémoïsation automatique de la récursion numérique : <code>fib(35)</code> en 0,014 s, huit benchmarks devant CPython 3.14.3.", "Performance"),
+        ("zap", "Vitesse native", "Machine virtuelle à super-instructions, palier entier 64 bits et mémoïsation automatique de la récursion numérique : <code>fib(35)</code> en 0,015 s, huit benchmarks devant CPython 3.14.3.", "Performance"),
         ("sparkles", "Syntaxe française, zéro friction", "Mots-clés (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>), fonctions, méthodes, modules et erreurs en français. Les alias anglais restent acceptés.", "Langage"),
         ("shield", "Mémoire déterministe, sans GIL", "Valeurs compactes de 16 octets, listes d'entiers et de booléens compactes, libération déterministe, pas de ramasse-miettes. Les threads natifs <code>std::thread::scope</code> travaillent sur tous les cœurs sans verrou global.", "Système"),
         ("layers", "Tooling tout-en-un", "Un seul <code>frython.exe</code> : REPL multi-lignes, <code>--mots-cles</code>, <code>frython --install NOM</code> (sans <code>.fy</code>), <code>--ajouter-paquet</code>, installateur Windows et association des fichiers <code>.fy</code>.", "Outils"),
