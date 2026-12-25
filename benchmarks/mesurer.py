@@ -182,7 +182,7 @@ def maj_mentions(resultats):
     for rel, motif, remplacement in [
         (
             "README.md",
-            r"(`fib\(35\)` s'exécute en \*\*)[0-9,.]+( s\*\* contre )[0-9,.]+( s pour le script Python naïf \*\*)[0-9,]+×(\*\*\))",
+            r"(`fib\(35\)` s'exécute en \*\*)[0-9,.]+( s\*\* contre )[0-9,.]+( s pour le script Python naïf \(\*\*)[0-9,]+×(\*\*\))",
             lambda m: m.group(1) + fib["fy_t"] + m.group(2) + fib["py_t"] + m.group(3) + fib["ratio"] + m.group(4),
         ),
         (
