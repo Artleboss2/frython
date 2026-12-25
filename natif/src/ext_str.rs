@@ -1,6 +1,5 @@
 //! Méthodes complémentaires pour les chaînes, ensembles et dictionnaires.
 
-use crate::builtins::kw;
 use crate::interp::Interpreter;
 use crate::value::*;
 use std::rc::Rc;
@@ -70,7 +69,7 @@ impl Interpreter {
         self.str_maketrans(args)
     }
 
-    pub(crate) fn call_str_ext(&mut self, s: &str, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+    pub(crate) fn call_str_ext(&mut self, s: &str, name: &str, args: &[Value], _kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
         let text = s.to_string();
         let handled = matches!(
             name,
@@ -419,7 +418,7 @@ impl Interpreter {
         }
     }
 
-    pub(crate) fn call_collection_ext(&mut self, recv: &Value, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
+    pub(crate) fn call_collection_ext(&mut self, recv: &Value, name: &str, args: &[Value], _kwargs: &[(String, Value)]) -> Option<Result<Value, Value>> {
         match recv {
             Value::Set(d) => {
                 let handled = matches!(
@@ -548,7 +547,6 @@ impl Interpreter {
                     return None;
                 }
                 Some((|| -> Result<Value, Value> {
-                    let _ = kwargs;
                     match name {
                         "popitem" | "extraire_dernier" => {
                             let last = d.borrow().entries.last().cloned();
