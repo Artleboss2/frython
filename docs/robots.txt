@@ -48,4 +48,4 @@ Allow: /
 User-agent: cohere-training-data-crawler
 Allow: /
 
-Sitemap: https://frython.vercel.app/sitemap.xml
+Sitemap: https://frython.dev/sitemap.xml
