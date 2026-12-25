@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Télécharger Frython™ 3.4.0">
 <meta name="twitter:description" content="Téléchargez Frython™ 3.4.0 : installateur Windows Frython-Setup-3.4.0.exe (3,36 Mo, sans droits administrateur), frython.exe autonome (1,51 Mo) ou fryfri.exe (0,42 Mo). Empreintes SHA-256, guide de mise à jour et de désinstallation.">
 <meta name="twitter:image" content="https://frython.dev/assets/img/og-image.png">
-<link rel="stylesheet" href="../assets/css/site.css?v=700cf74a">
+<link rel="stylesheet" href="../assets/css/site.css?v=137536eb">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Frython","softwareVersion":"3.4.0","applicationCategory":"DeveloperApplication","operatingSystem":"Windows 10, Windows 11","downloadUrl":"https://github.com/Artleboss2/frython/releases/download/v3.4.0/Frython-Setup-3.4.0.exe","softwareHelp":"https://frython.dev/docs/","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://frython.dev/legal/license/"},{"@type":"HowTo","name":"Installer Frython 3.4.0 sous Windows","totalTime":"PT1M","step":[{"@type":"HowToStep","name":"Télécharger l'installateur","text":"Téléchargez Frython-Setup-3.4.0.exe."},{"@type":"HowToStep","name":"Lancer l'installateur","text":"Exécutez le fichier : aucun droit administrateur n'est demandé."},{"@type":"HowToStep","name":"Vérifier","text":"Ouvrez un nouveau terminal et tapez frython --version."}]}]}</script>
 </head>
@@ -101,7 +101,7 @@
 </div><div class="dl-stack"><div class="dl-card">
   <span class="badge">Portable</span>
   <h3>Exécutable autonome <code>frython.exe</code></h3>
-  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance. Installez les paquets du dépôt <code>fryfri</code> avec <code>frython --install NOM</code> (nom sans <code>.fy</code>).</p>
+  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance. Installez les paquets du dépôt <code>fryfri</code> avec <code>frython --install NOM</code> (nom sans <code>.fy</code>) : placez pour cela <code>fryfri.exe</code> à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>), ce que fait déjà l'installateur Windows.</p>
   <ul class="dl-meta-list">
     <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg><span><strong>Taille :</strong> 1,51 Mo (1 506 304 octets)</span></li>
     <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg><span><strong>Usage :</strong> ligne de commande, CI, clé USB</span></li>
@@ -114,7 +114,7 @@
 </div><div class="dl-card">
   <span class="badge">Compagnon</span>
   <h3><code>fryfri.exe</code> — paquets du dépôt fryfri</h3>
-  <p>Binaire compagnon pour lister, désinstaller et installer les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> accepte le nom seul, sans <code>.fy</code>. Déjà inclus dans l'installateur Windows.</p>
+  <p>Binaire compagnon pour lister, désinstaller et installer les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> lui délègue l'installation et accepte le nom seul, sans <code>.fy</code>. Placez-le à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>). Déjà inclus dans l'installateur Windows.</p>
   <ul class="dl-meta-list">
     <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg><span><strong>Taille :</strong> 0,42 Mo (423 936 octets)</span></li>
     <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 12.5 5 5L20 6.5"/></svg><span><strong>Usage :</strong> <code>frython --install geometrie</code></span></li>
@@ -314,6 +314,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../";</script>
 <script src="../assets/js/search-index.js?v=3.4.0" defer></script>
-<script src="../assets/js/site.js?v=7475da8c" defer></script>
+<script src="../assets/js/site.js?v=61d3aa9d" defer></script>
 </body>
 </html>
