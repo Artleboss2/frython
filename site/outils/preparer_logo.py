@@ -150,7 +150,7 @@ def image_partage(mark):
     d.text((378, 150), "Frython", font=f_t, fill=(243, 244, 246, 255))
     d.text((384, 316), "Le langage de programmation 100 % français.", font=f_s, fill=(203, 213, 225, 255))
     d.text((384, 378), "Natif en Rust · Sans Python à l'exécution", font=f_s, fill=(212, 190, 138, 255))
-    pastilles = ["Sans GIL", "Sans GC", "Paquets .fy", "v2.2.1"]
+    pastilles = ["Sans GIL", "Sans GC", "Paquets .fy", "v3.4.0"]
     x = 384
     for p in pastilles:
         l = d.textlength(p, font=f_b)
@@ -158,7 +158,7 @@ def image_partage(mark):
         d.text((x + 22, 480), p, font=f_b, fill=(212, 190, 138, 255))
         x += int(l) + 62
     d.rectangle((0, 0, w, 6), fill=(212, 190, 138, 255))
-    d.text((84, 562), "frython.vercel.app", font=f_p, fill=(148, 163, 184, 255))
+    d.text((84, 562), "frython.dev", font=f_p, fill=(148, 163, 184, 255))
     img.convert("RGB").save(OUT / "og-image.png", optimize=True)
 
 
