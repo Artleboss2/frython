@@ -116,7 +116,7 @@ impl Interpreter {
             Value::Bool(b) => *b as i64,
             other => return self.err("ErreurType", format!("indice de type « {} » invalide", other.type_name())),
         };
-        let mut i = if raw_idx < 0 { raw_idx + n as i64 } else { raw_idx };
+        let i = if raw_idx < 0 { raw_idx + n as i64 } else { raw_idx };
         if i < 0 || i >= n as i64 {
             return self.err("ErreurIndex", format!("indice {} hors limites (longueur {})", raw_idx, n));
         }
@@ -1147,8 +1147,7 @@ impl Interpreter {
         }
     }
 
-    fn memoryview_method(&mut self, mv: &Rc<RefCell<MemoryViewData>>, name: &str, args: &[Value], kwargs: &[(String, Value)]) -> Result<Value, Value> {
-        let _ = kwargs;
+    fn memoryview_method(&mut self, mv: &Rc<RefCell<MemoryViewData>>, name: &str, args: &[Value], _kwargs: &[(String, Value)]) -> Result<Value, Value> {
         match name {
             "cast" | "reinterpreter" => {
                 let Some(Value::Str(fmt_s)) = args.get(0) else { return self.err("ErreurType", "reinterpreter attend un format") };
