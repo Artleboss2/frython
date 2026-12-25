@@ -31,10 +31,6 @@ pub fn can_use_fast(stmts: &[Stmt]) -> bool {
     stmts.iter().all(stmt_ok)
 }
 
-fn reconstruct<T>(f: impl FnOnce() -> T) -> T {
-    f()
-}
-
 fn stmt_ok(s: &Stmt) -> bool {
     match s {
         Stmt::ClassDef { .. } => false,
@@ -228,12 +224,6 @@ fn collect_target_names(t: &Target, out: &mut HashSet<String>) {
             }
         }
         _ => {}
-    }
-}
-
-impl Target {
-    fn is_assignable(&self) -> bool {
-        true
     }
 }
 
@@ -607,10 +597,4 @@ pub fn resolve_module(mut stmts: Vec<Stmt>) -> ResolvedModule {
     let top_clone = top.clone();
     r.resolve_stmts(&mut stmts, &mut top, &top_clone);
     ResolvedModule { stmts, globals: r.global_init, global_map: r.global_map }
-}
-
-#[allow(dead_code)]
-fn _keep_reconstruct() {
-    let _ = reconstruct(|| 0);
-    let _ = Target::Name(String::new()).is_assignable();
 }
