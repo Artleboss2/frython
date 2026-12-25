@@ -798,7 +798,7 @@ impl Interpreter {
                 }
                 "octets" | "bytes" | "tableau_octets" | "bytearray" | "tableau" => {
                     let is_mut = matches!(name, "tableau_octets" | "bytearray" | "tableau");
-                    let mut out: Vec<u8> = match args.get(0) {
+                    let out: Vec<u8> = match args.get(0) {
                         None => Vec::new(),
                         Some(Value::Bytes(b)) => b.as_ref().clone(),
                         Some(Value::ByteArray(b)) => b.borrow().clone(),
