@@ -8,7 +8,7 @@ use crate::interp::Interpreter;
 use crate::regex::Regex;
 use crate::value::*;
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc::sync_channel;
@@ -182,7 +182,6 @@ fn dispatch(interp: &mut Interpreter, module: &str, fname: &str, args: &[Value],
         ("sha", "sha256_fichier") => {
             let path = match args.get(0) {
                 Some(Value::Str(s)) => s.to_string(),
-                Some(Value::Str(_)) => unreachable!(),
                 Some(other) => return interp.err("ErreurType", format!("sha256_fichier : un chemin est attendu, pas « {} »", other.type_name())),
                 None => return interp.err("ErreurType", "sha256_fichier : argument manquant"),
             };
