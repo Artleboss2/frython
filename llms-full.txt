@@ -566,14 +566,14 @@ Other modules fall back to the tree-walking interpreter (same semantics, slower)
 Native Rust modules (regex, SHA-256, PPM images, files, parallelism) use OS threads
 via std::thread::scope, with no GIL and no garbage collector pauses.
 Measured on Windows 4 cores vs CPython 3.14.3 (min of 3 runs, same machine):
-  boucle         10M iterations                  Frython 0.47 s   CPython 4.05 s  (3.57 s faster, 8.6x)
-  crible         sieve n=6,000,000               Frython 0.64 s   CPython 4.12 s  (3.48 s faster, 6.4x)
-  comprehension  36M comp + sort 1.2M            Frython 0.46 s   CPython 5.25 s  (4.79 s faster, 11.3x)
-  matrices       260x260 multiply                Frython 0.73 s   CPython 6.18 s  (5.45 s faster, 8.5x)
-  fibonacci      naive recursive fib(35)         Frython 0.014 s  CPython 2.61 s  (2.60 s faster, 186x; Frython memoizes automatically)
-  journal        2M log lines, regex + threads    Frython 0.35 s   CPython 3.92 s  (3.57 s faster, 11.3x)
-  images         20 PPM 640x480 grayscale         Frython 0.14 s   CPython 5.60 s  (5.46 s faster, 40x)
-  empreintes     SHA-256 of 50,000 files + dups    Frython 3.11 s   CPython 13.85 s (10.74 s faster, 4.5x)
+  boucle         10M iterations                  Frython 0.41 s   CPython 3.66 s  (3.25 s faster, 8.8x)
+  crible         sieve n=6,000,000               Frython 0.67 s   CPython 4.12 s  (3.45 s faster, 6.2x)
+  comprehension  36M comp + sort 1.2M            Frython 0.37 s   CPython 4.22 s  (3.85 s faster, 11.3x)
+  matrices       260x260 multiply                Frython 0.73 s   CPython 5.02 s  (4.29 s faster, 6.9x)
+  fibonacci      naive recursive fib(35)         Frython 0.015 s   CPython 2.69 s  (2.68 s faster, 178x; Frython memoizes automatically)
+  journal        2M log lines, regex + threads    Frython 0.34 s   CPython 3.66 s  (3.32 s faster, 10.8x)
+  images         20 PPM 640x480 grayscale         Frython 0.12 s   CPython 5.54 s  (5.43 s faster, 47x)
+  empreintes     SHA-256 of 50,000 files + dups    Frython 2.86 s   CPython 10.91 s  (8.05 s faster, 3.8x)
 Every compared benchmark is at least 1 second faster than CPython 3.14.3.
 Peak working-set memory is also lower than CPython 3.14.3 on all 8 benchmarks:
   boucle 3.8 MB vs 10.1 MB; crible 9.4 MB vs 55.8 MB; comprehension 104.5 MB vs 524 MB;
@@ -642,8 +642,8 @@ Repository:  https://github.com/Artleboss2/frython
 Releases:    https://github.com/Artleboss2/frython/releases
 Discussions: https://github.com/Artleboss2/frython/discussions
 Sponsors:    https://github.com/sponsors/Artleboss2
-Docs site:   https://frython.vercel.app/
-Download:    https://frython.vercel.app/download/
-Web docs:    https://frython.vercel.app/docs/
+Docs site:   https://frython.dev/
+Download:    https://frython.dev/download/
+Web docs:    https://frython.dev/docs/
 This file:   https://github.com/Artleboss2/frython/blob/main/llms-full.txt
 Short file:  https://github.com/Artleboss2/frython/blob/main/llms.txt
