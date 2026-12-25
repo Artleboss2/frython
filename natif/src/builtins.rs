@@ -1,7 +1,7 @@
 //! Fonctions natives, méthodes des types et modules (mathématiques, aléatoire, temps, système).
 
 use crate::ast::BinOp;
-use crate::interp::{num_f, range_len, Interpreter, Num};
+use crate::interp::{range_len, Interpreter};
 use crate::value::*;
 use std::cell::RefCell;
 use std::cmp::Ordering;
@@ -251,7 +251,6 @@ impl Interpreter {
             }
             ("time", "perf_counter") => Ok(Value::Float(self.start_time.elapsed().as_secs_f64())),
             _ => {
-                let _ = kwargs;
                 self.err("ErreurAttribut", format!("fonction « {} » inconnue dans le module « {} »", fname, module))
             }
         }
@@ -1277,7 +1276,6 @@ impl Interpreter {
             }
             "encoder" | "encode" => Ok(Value::Bytes(Rc::new(text.into_bytes()))),
             _ => {
-                let _ = kwargs;
                 self.err("ErreurAttribut", format!("la chaîne de caractères n'a pas de méthode « {} »", name))
             }
         }
@@ -1388,7 +1386,6 @@ impl Interpreter {
                 self.err("ErreurValeur", "indice : élément introuvable dans la liste")
             }
             _ => {
-                let _ = kwargs;
                 self.err("ErreurAttribut", format!("la liste n'a pas de méthode « {} »", name))
             }
         }
@@ -1713,7 +1710,6 @@ impl Interpreter {
 fn key_to_value(k: &Key) -> Value {
     match k {
         Key::None => Value::None,
-        Key::Bool(b) => Value::Bool(*b),
         Key::Int(n) => Value::Int(*n),
         Key::Float(bits) => Value::Float(f64::from_bits(*bits)),
         Key::Str(s) => Value::Str(s.clone()),
@@ -1793,8 +1789,3 @@ fn pad_text(text: &str, width: usize, fill: char, align: char) -> String {
     out
 }
 
-// Utilisé pour garder les imports de num_f si nécessaire.
-#[allow(dead_code)]
-fn _unused(n: &Num) -> f64 {
-    num_f(n)
-}
