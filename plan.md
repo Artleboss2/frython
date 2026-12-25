@@ -475,11 +475,11 @@ Un petit serveur que les IA peuvent appeler pour vérifier, exécuter et corrige
 - [x] **3.** Un seul chef pour les listes — 🔴
 - [x] **4.** Tests Rust des listes compactes — 🔴
 - [x] **5.** `string_values` sans fuite — 🟠
-- [ ] **6.** Tableau des temps refait — 🟠
-- [ ] **7.** Un seul `fryfri` dans le binaire — 🔴
-- [ ] **8.** Ménage du code mort — 🟠
-- [ ] **9.** Test réel de `--update` — 🔴
-- [ ] **10.** CI « garde-fou » complète — 🔴
+- [x] **6.** Tableau des temps refait — 🟠
+- [x] **7.** Un seul `fryfri` dans le binaire — 🔴
+- [x] **8.** Ménage du code mort — 🟠
+- [x] **9.** Test réel de `--update` — 🔴
+- [x] **10.** CI « garde-fou » complète — 🔴
 
 ### 🟣 3.6.0 — Code rangé & tests béton (10 idées)
 
