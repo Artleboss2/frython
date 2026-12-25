@@ -274,16 +274,18 @@
     bytes.forEach((b) => (bin += String.fromCharCode(b)));
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
+  // Le Playground n'exécute qu'un sous-ensemble : on masque le bouton pour le reste.
+  const HORS_PLAYGROUND = /\b(classe|class|essayer|try|sauf|except|enfin|finally|lever|raise|lambda|rendement|yield|asynchrone|async|attendre|await|avec|with|importer|import|ouvrir|open|global|nonlocal|dictionnaire|dict|ensemble|set|fichiers|image|random|math|temps|systeme|os|sys)\b|parallelisme\.(?!nb_coeurs)|empreintes\.(?!sha256)/;
   $$(".code-block pre code.language-frython").forEach((code) => {
     const block = code.closest(".code-block");
     const head = block ? $(".code-head", block) : null;
     if (!head || $(".try-btn", head)) return;
     const text = code.textContent.trim();
-    if (!text) return;
+    if (!text || HORS_PLAYGROUND.test(text)) return;
     const link = document.createElement("a");
     link.className = "try-btn";
     link.href = rootPrefix + "playground/#code=" + encodePlaygroundCode(text);
-    link.title = "Ouvrir ce code dans le Playground";
+    link.title = "Essayer dans le Playground (sous-ensemble : sans classes, exceptions, fichiers ni images)";
     link.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> Essayer';
     const copyBtn = $(".copy-btn", head);
     if (copyBtn) head.insertBefore(link, copyBtn);
