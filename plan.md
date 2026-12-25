@@ -142,7 +142,7 @@ Le tableau de performances affiche encore 0,46 s pour `comprehension`, alors que
 
 🔴 **Haute priorité** · 🛠️ **Effort : Moyen** · 📚 **Base : audit 2.4.0 — DESIGN #1 et QUALITY**
 
-Aujourd'hui, `frython.exe` recopie tout le code de `fryfri` (1 243 lignes) avec un contournement `#[allow(dead_code)]`. Cela ajoute environ 0,4 Mo au binaire et fait tourner les tests en double. On met le code d'installation en commun dans un module partagé. `frython.exe` maigrit et les tests ne tournent qu'une fois.
+Aujourd'hui, `frython.exe` recopie tout le code de `fryfri` (1 243 lignes) avec un contournement `#[allow(dead_code)]`. Cela alourdit le binaire et fait tourner les tests en double. Fait : la copie intégrée est supprimée ; `frython --install` délègue à `fryfri.exe` placé à côté de `frython.exe` (ou dans le `PATH`), avec un message clair s'il manque, et `fryfri` vit seul dans `src/bin/fryfri.rs`. Mesuré : `frython.exe` passe de 1 501 184 à 1 390 080 octets (−111 104 octets, −7,4 %) et les tests `fryfri` ne tournent qu'une fois.
 
 ### 8 · Ménage du code mort
 
