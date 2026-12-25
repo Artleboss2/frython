@@ -61,7 +61,7 @@ def build_download():
     fryfri = f"""<div class="dl-card">
   <span class="badge">Compagnon</span>
   <h3><code>fryfri.exe</code> — paquets du dépôt fryfri</h3>
-  <p>Binaire compagnon pour lister, désinstaller et installer les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> lui délègue l'installation et accepte le nom seul, sans <code>.fy</code>. Placez-le à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>). Déjà inclus dans l'installateur Windows.</p>
+  <p>Binaire compagnon pour créer, installer, mettre à jour, lister et désinstaller les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> lui délègue l'installation et accepte le nom seul, sans <code>.fy</code>. Placez-le à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>). Déjà inclus dans l'installateur Windows.</p>
   <ul class="dl-meta-list">
     {check_li("<strong>Taille :</strong> " + SIZE_FRIFRI)}
     {check_li("<strong>Usage :</strong> <code>frython --install geometrie</code>")}
