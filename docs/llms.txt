@@ -16,8 +16,8 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - [tests_natif](tests_natif/): test suites (`test_langage.fy`, `test_rapide.fy`, `test_modules.fy`, `test_bibliotheque.fy`)
 - [bibliotheque](bibliotheque/README.md): 13 official `.fy` packages (statistiques, geometrie, probabilites, chaines, structures, algorithmes, fractions, csv_simple, dates, validation, markdown_simple, unites, pourcentages)
 - [fryfri](https://github.com/Artleboss2/fryfri): le dépôt communautaire de paquets `.fy` (24 paquets : 13 officiels, `exemple` et 10 nouveaux paquets 100 % Frython) ; chaque paquet est un fichier `paquets/<nom>/<nom>.fy` avec son script d'installation, généré automatiquement par GitHub Actions. Il s'installe avec `frython --install <nom>` (nom sans `.fy`) ou son alias `fryfri --installer <nom>`
-- [docs/download/](https://frython.vercel.app/download/): download page (installer, portable exe, SHA-256)
-- [docs/docs/](https://frython.vercel.app/docs/): crawlable web documentation
+- [docs/download/](https://frython.dev/download/): download page (installer, portable exe, SHA-256)
+- [docs/docs/](https://frython.dev/docs/): crawlable web documentation
 - [GitHub Discussions](https://github.com/Artleboss2/frython/discussions): open questions, ideas, usage feedback and project sharing
 - [GitHub Sponsors](https://github.com/sponsors/Artleboss2): optional financial support for Frython's development
 
