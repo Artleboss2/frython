@@ -267,6 +267,29 @@
     }
   });
 
+  /* ---------- Bouton « Essayer » : ouvre le code Frython dans le Playground ---------- */
+  function encodePlaygroundCode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  $$(".code-block pre code.language-frython").forEach((code) => {
+    const block = code.closest(".code-block");
+    const head = block ? $(".code-head", block) : null;
+    if (!head || $(".try-btn", head)) return;
+    const text = code.textContent.trim();
+    if (!text) return;
+    const link = document.createElement("a");
+    link.className = "try-btn";
+    link.href = rootPrefix + "playground/#code=" + encodePlaygroundCode(text);
+    link.title = "Ouvrir ce code dans le Playground";
+    link.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> Essayer';
+    const copyBtn = $(".copy-btn", head);
+    if (copyBtn) head.insertBefore(link, copyBtn);
+    else head.appendChild(link);
+  });
+
   /* ---------- Coloration Frython côté client (démo Hero) ---------- */
   const FR_KW = new Set(
     "si sinonsi sinon tantque pour dans déf retourner classe essayer sauf enfin finalement lever affirmer importer de comme et ou non est lambda passer casser continuer supprimer global nonlocal avec async await yield Vrai Faux Rien True False None if elif else while in def return class try except finally raise assert import from as and or not is del pass break continue".split(" ")
