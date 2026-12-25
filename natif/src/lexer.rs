@@ -32,7 +32,6 @@ pub enum Tok {
 pub struct Token {
     pub tok: Tok,
     pub line: u32,
-    pub col: u32,
 }
 
 #[derive(Clone, Debug)]
@@ -128,8 +127,8 @@ impl Lexer {
         Some(c)
     }
 
-    fn push(&mut self, tok: Tok, line: u32, col: u32) {
-        self.toks.push(Token { tok, line, col });
+    fn push(&mut self, tok: Tok, line: u32) {
+        self.toks.push(Token { tok, line });
     }
 
     fn last_is_statement_end(&self) -> bool {
@@ -146,7 +145,6 @@ impl Lexer {
             }
             let Some(c) = self.peek() else { break };
             let line = self.line;
-            let col = self.col;
             match c {
                 ' ' | '\t' => {
                     self.bump();
@@ -158,7 +156,7 @@ impl Lexer {
                     self.bump();
                     if self.depth == 0 {
                         if !self.last_is_statement_end() {
-                            self.push(Tok::Newline, line, col);
+                            self.push(Tok::Newline, line);
                         }
                         self.at_line_start = true;
                     }
@@ -187,11 +185,11 @@ impl Lexer {
                 }
                 '"' | '\'' => {
                     let tok = self.read_string(c, false, false)?;
-                    self.push(tok, line, col);
+                    self.push(tok, line);
                 }
                 '0'..='9' => {
                     let tok = self.read_number()?;
-                    self.push(tok, line, col);
+                    self.push(tok, line);
                 }
                 c if c.is_alphabetic() || c == '_' => {
                     // Préfixe de chaîne : f"...", r"...", fr"...", rf"..."
@@ -201,7 +199,7 @@ impl Lexer {
                         self.bump();
                         let q = self.peek().unwrap();
                         let tok = self.read_string(q, lower == 'r', lower == 'f')?;
-                        self.push(tok, line, col);
+                        self.push(tok, line);
                         continue;
                     }
                     if (lower == 'f' || lower == 'r')
@@ -214,11 +212,11 @@ impl Lexer {
                         self.bump();
                         let q = self.peek().unwrap();
                         let tok = self.read_string(q, raw, is_f)?;
-                        self.push(tok, line, col);
+                        self.push(tok, line);
                         continue;
                     }
                     let tok = self.read_ident();
-                    self.push(tok, line, col);
+                    self.push(tok, line);
                 }
                 _ => {
                     let tok = self.read_operator()?;
@@ -229,19 +227,19 @@ impl Lexer {
                         }
                         _ => {}
                     }
-                    self.push(tok, line, col);
+                    self.push(tok, line);
                 }
             }
         }
         if !self.last_is_statement_end() {
-            self.push(Tok::Newline, self.line, self.col);
+            self.push(Tok::Newline, self.line);
         }
         let line = self.line;
         while self.indents.len() > 1 {
             self.indents.pop();
-            self.push(Tok::Dedent, line, self.col);
+            self.push(Tok::Dedent, line);
         }
-        self.push(Tok::Eof, line, self.col);
+        self.push(Tok::Eof, line);
         Ok(self.toks)
     }
 
@@ -287,15 +285,14 @@ impl Lexer {
                 _ => {}
             }
             let line = self.line;
-            let pos = self.col;
             let top = *self.indents.last().unwrap();
             if col > top {
                 self.indents.push(col);
-                self.push(Tok::Indent, line, pos);
+                self.push(Tok::Indent, line);
             } else if col < top {
                 while *self.indents.last().unwrap() > col {
                     self.indents.pop();
-                    self.push(Tok::Dedent, line, pos);
+                    self.push(Tok::Dedent, line);
                 }
                 if *self.indents.last().unwrap() != col {
                     return Err(self.err("indentation incorrecte", line));
@@ -466,7 +463,7 @@ impl Lexer {
         let c = self.peek().unwrap();
         let n = self.peek_at(1);
         let n2 = self.peek_at(2);
-        let mut take = |lexer: &mut Lexer, count: usize| {
+        let take = |lexer: &mut Lexer, count: usize| {
             for _ in 0..count {
                 lexer.bump();
             }
