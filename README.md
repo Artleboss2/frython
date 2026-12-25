@@ -144,7 +144,7 @@ Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy
 
 **Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et 13 paquets officiels), `FRYTHONPATH`, `~/.frython/paquets` (paquets installés par `frython --install NOM`).
 
-**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 3.4.0) propose les mêmes opérations :
+**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 3.4.0) propose les mêmes opérations. `frython --install` lui délègue l'installation : placez `fryfri.exe` à côté de `frython.exe` (ou dans le `PATH`) ; l'installateur Windows installe déjà les deux binaires.
 
 ```powershell
 frython --install geometrie        # installe le paquet geometrie (nom sans .fy)
