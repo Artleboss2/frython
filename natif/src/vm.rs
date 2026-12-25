@@ -71,7 +71,6 @@ pub enum Instr {
     BuildSet(u32),
     BuildDict(u32),
     NewList,
-    ListAppend,
     ListAppendGlobal(u32),
     ListAppendLocal(u32),
     GetIter,
@@ -1881,15 +1880,6 @@ impl Interpreter {
                 }
                 Instr::NewList => {
                     self.vstack.push(list_val(Vec::new()));
-                    ip += 1;
-                }
-                Instr::ListAppend => {
-                    let val = self.vstack.pop().unwrap();
-                    let list = self.vstack.pop().unwrap();
-                    match list {
-                        Value::List(l) => l.borrow_mut().push(val),
-                        other => return self.err("ErreurType", format!("impossible d'ajouter à un objet de type « {} »", other.type_name())),
-                    }
                     ip += 1;
                 }
                 Instr::ListAppendGlobal(slot) => {
