@@ -616,30 +616,12 @@ impl Regex {
         true
     }
 
-    pub fn is_match(&self, text: &str) -> bool {
-        self.find_from(text, 0).is_some()
-    }
-
     fn slice_range(text: &str, a: usize, b: usize) -> Option<&str> {
         if a <= b && b <= text.len() && text.is_char_boundary(a) && text.is_char_boundary(b) {
             Some(&text[a..b])
         } else {
             None
         }
-    }
-
-    /// Retourne les groupes capturés (indice 0 = correspondance complète).
-    pub fn captures(&self, text: &str) -> Option<Vec<Option<String>>> {
-        let (_, _, caps) = self.find_from(text, 0)?;
-        let mut out = Vec::with_capacity(self.n_groups + 1);
-        for g in 0..=self.n_groups {
-            let val = match (caps.get(2 * g).copied().flatten(), caps.get(2 * g + 1).copied().flatten()) {
-                (Some(a), Some(b)) => Self::slice_range(text, a, b).map(|s| s.to_string()),
-                _ => None,
-            };
-            out.push(val);
-        }
-        Some(out)
     }
 
     /// Retourne les plages d'octets des groupes, sans allouer de chaînes.
