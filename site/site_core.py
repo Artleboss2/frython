@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-SITE = "https://frython.vercel.app/"
+SITE = "https://frython.dev/"
 VERSION = "3.4.0"
 REPO = "https://github.com/Artleboss2/frython"
 ISSUES = REPO + "/issues"
@@ -512,7 +512,7 @@ def footer(rel):
           <span class="badge">Rust natif</span>
           <span class="badge">v{VERSION}</span>
         </div>
-        <div class="footer-status"><span class="dot dot-pulse"></span> Vercel · en ligne</div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> frython.dev · en ligne</div>
         <div class="footer-sponsor">
           <span class="footer-sponsor-label">Soutenir Frython™</span>
           <span class="sponsor-embed">{SPONSOR_BUTTON}</span>
