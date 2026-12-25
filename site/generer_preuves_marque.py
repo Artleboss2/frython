@@ -47,7 +47,7 @@ def main() -> int:
     lines.append("Date UTC de génération : " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
     lines.append("Fuseau local visé : America/Toronto (Québec), " + day)
     lines.append("Dépôt : https://github.com/Artleboss2/frython")
-    lines.append("Site : https://frython.vercel.app/")
+    lines.append("Site : https://frython.dev/")
     lines.append("Titulaire revendiqué : Arthur Godart (Artleboss2), Québec, Canada")
     lines.append("")
     lines.append("COMMIT DE RÉFÉRENCE AU MOMENT DE LA GÉNÉRATION (branche main)")
