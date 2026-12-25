@@ -481,9 +481,15 @@ PACKAGES AND USER MODULES (Python-like):
   builds <nom>.fy locally from a folder (__init__.fy or source/__init__.fy), an installed
   package <nom>/<nom>.fy, or a single .fy file; `fryfri --stats` shows counters of
   fryfri operations (stored in ~/.frython/fryfri_stats.txt). The repository
-  has 24 packages, including 10 new pure-Frython packages (no Python calls):
-  analyseur_html, barre_progression, chemins, configuration, couleurs_terminal,
-  donnees_json, tableau_texte, texte_emballage, texte_yaml, videos.
+  has 39 packages: 13 official, exemple, and 25 pure-Frython packages (no Python calls),
+  including 10 packages added in 2.4.0 (analyseur_html, barre_progression, chemins, configuration,
+  couleurs_terminal, donnees_json, tableau_texte, texte_emballage, texte_yaml, videos)
+  and 15 new packages inspired by popular Python libraries: analyse_numerique (scipy),
+  analyse_reseau (python-nmap), apprentissage (scikit-learn), arguments_cli (argparse/click),
+  chiffrement (cryptography), donnees_fictives (Faker), gabarits (Jinja2), graphes (networkx),
+  graphiques_texte (matplotlib), liens_web (requests/urllib), matrices (numpy), processeur (Unicorn),
+  requetes_sql (sqlite3/SQLAlchemy), schemas (pydantic), tableaux_donnees (pandas).
+  The website page packages/ lists repository packages live via the GitHub API.
   GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/,
   or run `fryfri --creer-paquet` locally; the repository already holds the 13 official packages plus exemple. Installed
   packages use the folder form <nom>/<nom>.fy.
