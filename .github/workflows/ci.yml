@@ -1,0 +1,53 @@
+name: Garde-fou
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  garde-fou:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Construire frython.exe et fryfri.exe
+        run: cargo build --release --manifest-path natif/Cargo.toml --bins
+
+      - name: Tests Rust (bibliothèque et binaires)
+        run: cargo test --manifest-path natif/Cargo.toml --all-targets
+
+      - name: Tests Python (60 tests)
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Six suites .fy
+        shell: pwsh
+        run: |
+          $exe = "natif\target\release\frython.exe"
+          $suites = @(
+            "test_langage.fy",
+            "test_rapide.fy",
+            "test_modules.fy",
+            "test_bibliotheque.fy",
+            "test_fonctions_francais.fy",
+            "test_paquet_unique.fy"
+          )
+          foreach ($suite in $suites) {
+            Write-Host "== $suite"
+            & $exe "tests_natif\$suite"
+            if ($LASTEXITCODE -ne 0) { throw "$suite a échoué (code $LASTEXITCODE)" }
+          }
+
+      - name: 49 exemples
+        run: python outils/tester_exemples.py
+
+      - name: Site et cohérence des tailles et des empreintes
+        run: |
+          python site/build_site.py
+          python outils/verifier_coherence.py
