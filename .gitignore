@@ -45,3 +45,7 @@ Thumbs.db
 installer/build/
 installer/output/
 natif/target/
+
+# Vidéos rendues localement : elles restent privées, jamais versionnées
+*.mp4
+video/.build/
