@@ -18,7 +18,6 @@ mod value;
 mod vm;
 
 use ast::Stmt;
-use frython::fryfri;
 use interp::Interpreter;
 use parser::parse_source;
 use std::cmp::Ordering;
@@ -38,7 +37,7 @@ UTILISATION :
   frython -c \"afficher('Bonjour')\"  Exécute du code direct
   frython                       Lance la console interactive
   frython --mots-cles          Affiche les mots-clés et fonctions
-  frython --install NOM        Installe un paquet depuis le dépôt fryfri (sans .fy)
+  frython --install NOM        Installe un paquet depuis le dépôt fryfri (via fryfri.exe, sans .fy)
   frython --ajouter-paquet D   Installe un paquet local (.fy ou dossier avec __init__.fy)
   frython --paquets            Liste les paquets installés et les chemins de recherche
   frython --retirer-paquet N   Désinstalle un paquet
@@ -620,6 +619,43 @@ fn mettre_a_jour() -> Result<(), String> {
     Ok(())
 }
 
+/// Cherche `fryfri.exe` à côté de frython.exe, puis dans le PATH.
+fn trouver_fryfri() -> Option<PathBuf> {
+    let nom = if cfg!(windows) { "fryfri.exe" } else { "fryfri" };
+    if let Ok(exe) = std::env::current_exe() {
+        let candidat = exe.with_file_name(nom);
+        if candidat.is_file() {
+            return Some(candidat);
+        }
+    }
+    if let Ok(paths) = std::env::var("PATH") {
+        for dossier in std::env::split_paths(&paths) {
+            let candidat = dossier.join(nom);
+            if candidat.is_file() {
+                return Some(candidat);
+            }
+        }
+    }
+    None
+}
+
+/// Délègue l'installation des paquets à fryfri.exe (binaire compagnon).
+fn installer_paquets_depot(noms: &[String]) -> i32 {
+    let Some(fryfri) = trouver_fryfri() else {
+        eprintln!("Erreur : fryfri.exe est introuvable à côté de frython.exe (ni dans le PATH).");
+        eprintln!("Téléchargez fryfri.exe depuis https://github.com/Artleboss2/frython/releases/latest");
+        eprintln!("ou utilisez l'installateur Windows, qui installe les deux binaires.");
+        return 1;
+    };
+    match Command::new(&fryfri).arg("--installer").args(noms).status() {
+        Ok(statut) => statut.code().unwrap_or(1),
+        Err(e) => {
+            eprintln!("Erreur : impossible de lancer {} : {}", fryfri.display(), e);
+            1
+        }
+    }
+}
+
 fn main() {
     nettoyer_ancien_binaire();
     let raw_args: Vec<String> = std::env::args().collect();
@@ -661,7 +697,7 @@ fn main() {
                 eprintln!("Pour un fichier local, utilisez : frython --ajouter-paquet chemin/vers/paquet.fy");
                 std::process::exit(2);
             }
-            let code = fryfri::installer_depuis_depot(&args[1..]);
+            let code = installer_paquets_depot(&args[1..]);
             if code != 0 {
                 std::process::exit(code);
             }
