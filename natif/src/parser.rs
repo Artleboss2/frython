@@ -126,7 +126,7 @@ impl Parser {
         let mut decorators = Vec::new();
         while self.eat(&Tok::At) {
             let d = self.parse_expr()?;
-            self.expect(&Tok::Newline, "fin de ligne");
+            self.expect(&Tok::Newline, "fin de ligne")?;
             decorators.push(d);
         }
         if self.at_kw(Kw::Asynchrone) {
