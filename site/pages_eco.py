@@ -4,7 +4,7 @@ import json
 from site_core import (
     SITE, VERSION, DATE_FR, REPO, ISSUES, DISCUSSIONS, SPONSORS, SPONSOR_BUTTON, RELEASES, RELEASE_TAG, code_block, callout, table, icon,
     EMAIL_CONTACT, EMAIL_SUPPORT, EMAIL_SECURITY,
-    e, layout, page_hero, toc_nav, write,
+    e, layout, page_hero, toc_nav, write, asset_rev,
 )
 from contenu_blog import ARTICLES, CATEGORIES, CHANGELOG, FEATURED
 from search_index import add, strip_html, excerpt
@@ -359,9 +359,122 @@ FRYFRI_PAQUETS = [
       "Reconnaît <code>youtube.com/watch?v=ID</code>, <code>youtu.be/ID</code>, shorts, embed, live et un identifiant seul de 11 caractères.",
       "Analyse un manifeste HLS M3U8, trie les variantes de qualité et prépare un nom de fichier sûr."],
      "videos video yt-dlp youtube m3u8 hls manifeste format qualite identifiant telechargement web data"),
+    ("analyse_numerique", "an", "data",
+     "Intégration, dérivées, racines, interpolation, moindres carrés et polynômes pour le calcul scientifique.",
+     "trapezes, simpson, derivee, derivee_seconde, dichotomie, bissection, newton, point_fixe, interpolation_lineaire, integrale_table, moindres_carres, polynome_evaluer, polynome_derivee, moyenne_mobile, ecart_type.",
+     ["Inspiré de scipy, écrit en Frython pur ; les fonctions acceptent des fonctions Frython (def ou lambda).",
+      "<code>simpson(lambda x: x * x, 0, 3, 1000)</code> approche l'intégrale ; <code>dichotomie</code> et <code>newton</code> cherchent une racine.",
+      "Aussi : <code>derivee</code>, <code>moindres_carres</code>, <code>polynome_evaluer</code>, <code>moyenne_mobile</code>, <code>ecart_type</code>."],
+     "analyse numerique scipy integration derivee derivee_seconde racine dichotomie newton interpolation moindres carres polynome moyenne mobile ecart type calcul scientifique data"),
+    ("analyse_reseau", "ar", "web cli",
+     "Validation d'adresses IP et CIDR, de ports, construction de commandes nmap et lecture des sorties XML ou grepable.",
+     "est_adresse_ip, est_cidr, analyser_port, developper_ports, construire_commande, analyser_xml, analyser_grepable, ports_ouverts, resume_analyse, formater_rapport.",
+     ["Inspiré de python-nmap, écrit en Frython pur ; aucune connexion réseau n'est ouverte.",
+      "<code>construire_commande([\"192.168.1.0/24\"], \"22,80,443\")</code> prépare les arguments nmap ; <code>analyser_xml</code> et <code>analyser_grepable</code> lisent les résultats.",
+      "Chaque hôte contient adresse, nom, etat et ports ; <code>resume_analyse</code> compte hôtes en ligne, ports ouverts et services."],
+     "analyse reseau nmap python-nmap port scan adresse ip cidr xml grepable services securite web cli"),
+    ("apprentissage", "ap", "data",
+     "k plus proches voisins, k-moyennes, régression linéaire, matrice de confusion, exactitude et précision/rappel.",
+     "distance_euclidienne, distance_manhattan, plus_proches_voisins, classer_knn, regression_knn, centroides, entrainer_lineaire, predire_lineaire, erreur_quadratique_moyenne, matrice_confusion, exactitude, precision_rappel, normaliser_colonnes, diviser_train_test.",
+     ["Inspiré de scikit-learn, écrit en Frython pur sans dépendance externe.",
+      "<code>classer_knn(exemples, etiquettes, requete, k)</code> classe par vote ; <code>centroides(points, k)</code> regroupe par k-moyennes.",
+      "<code>diviser_train_test</code> mélange les données de façon reproductible avec une graine."],
+     "apprentissage machine learning scikit-learn ia intelligence artificielle knn k plus proches voisins kmeans centroides regression lineaire matrice confusion precision rappel normaliser data"),
+    ("arguments_cli", "ac", "cli",
+     "Analyse d'arguments de ligne de commande : options longues, alias courts, valeurs, choix, options répétables et aide.",
+     "analyser, decouper_ligne, formater_aide.",
+     ["Inspiré d'argparse et click, écrit en Frython pur.",
+      "Options <code>--nom valeur</code> ou <code>--nom=valeur</code>, alias <code>-n</code>, fin des options avec <code>--</code>, types <code>chaine</code>, <code>entier</code> et <code>decimal</code>.",
+      "<code>formater_aide(specification, description, programme)</code> produit un texte d'aide aligné."],
+     "arguments cli argparse click ligne commande option alias drapeau valeur choix aide terminal cli"),
+    ("chiffrement", "cr", "crypto cli",
+     "Base64, hexadécimal, César, Vigenère, XOR, SHA-256, signature à clé partagée et dérivation de clé.",
+     "encoder_base64, decoder_base64, encoder_hexadecimal, decoder_hexadecimal, chiffrer_cesar, dechiffrer_cesar, chiffrer_vigenere, dechiffrer_vigenere, chiffrer_xor, dechiffrer_xor, hacher, signer, verifier_signature, deriver_cle, generer_cle.",
+     ["Inspiré de cryptography, écrit en Frython pur ; SHA-256 vient du module natif empreintes.",
+      "Chiffrements pédagogiques : César, Vigenère et XOR à clé répétée, accents et casse conservés.",
+      "Ces algorithmes ne remplacent pas une bibliothèque cryptographique éprouvée pour protéger de vrais secrets."],
+     "chiffrement cryptography crypto base64 hexadecimal cesar vigenere xor sha256 hacher signer signature deriver cle generer cle securite crypto cli"),
+    ("donnees_fictives", "df", "data",
+     "Générateur reproductible de fausses données françaises : noms, adresses, courriels, téléphones, sociétés, phrases et dates.",
+     "Generateur, creer, prenom, nom, nom_complet, ville, code_postal, rue, adresse, email, telephone, societe, couleur, produit, prix, date_naissance, mot, phrase, paragraphe, adresse_ip, identifiant, personne, echantillon, reinitialiser.",
+     ["Inspiré de Faker, écrit en Frython pur ; la classe <code>Generateur(graine)</code> donne la même suite avec la même graine.",
+      "<code>personne()</code> renvoie un dictionnaire cohérent prenom, nom, email, telephone, adresse, ville et date_naissance.",
+      "Les courriels utilisent le domaine réservé <code>.test</code> ; aucun vrai contact n'est généré."],
+     "donnees fictives faker fausses donnees jeux de donnees test prenom nom adresse email telephone societe phrase date generateur data"),
+    ("gabarits", "ga", "web cli",
+     "Moteur de gabarits texte : variables, conditions, boucles et filtres pour générer du texte ou du HTML.",
+     "rendre, valider, echapper_html.",
+     ["Inspiré de Jinja2, écrit en Frython pur ; aucun code n'est évalué dynamiquement.",
+      "Balises <code>{{ variable }}</code> et <code>{{ chemin.cle }}</code>, conditions <code>{% si %}</code> / <code>{% sinonsi %}</code> / <code>{% sinon %}</code>, boucles <code>{% pour %}</code>, commentaires <code>{# #}</code>.",
+      "Filtres : <code>majuscule</code>, <code>minuscule</code>, <code>capitaliser</code>, <code>supprimer_espaces</code>, <code>longueur</code>, <code>arrondi(n)</code>, <code>defaut</code>, <code>joindre</code>, <code>tronquer</code>, <code>remplacer</code>, <code>echapper</code>."],
+     "gabarits modele template jinja2 jinja rendre variable condition boucle filtre html texte web cli"),
+    ("graphes", "gr", "data",
+     "Graphes pondérés : parcours, plus courts chemins, composantes, cycles, tri topologique et matrice d'adjacence.",
+     "creer_graphe, ajouter_sommet, ajouter_arete, ajouter_arc, depuis_aretes, sommets, voisins, poids, degre, aretes, arcs, parcours_largeur, parcours_profondeur, distances, chemin_court, dijkstra, chemin_pondere, composantes, est_connecte, contient_cycle, tri_topologique, matrice_adjacence.",
+     ["Inspiré de networkx, écrit en Frython pur ; un graphe est un dictionnaire sommet → voisins pondérés.",
+      "<code>chemin_court(graphe, depart, arrivee)</code> donne le plus court chemin non pondéré ; <code>chemin_pondere</code> et <code>dijkstra</code> tiennent compte des poids.",
+      "<code>tri_topologique(graphe)</code> traite un graphe orienté sans cycle ; <code>composantes</code> et <code>contient_cycle</code> analysent la structure."],
+     "graphes networkx graphe sommet arete parcours largeur profondeur dijkstra chemin court pondere composantes topologique cycle matrice adjacence data"),
+    ("graphiques_texte", "gx", "cli data",
+     "Graphiques en texte pour le terminal : barres horizontales et verticales, histogrammes, courbes, sparklines et nuages de points.",
+     "barres_horizontales, barres_verticales, sparkline, courbe, nuage_points, histogramme, resume_serie.",
+     ["Inspiré de matplotlib, écrit en Frython pur ; chaque fonction renvoie une chaîne prête à afficher.",
+      "<code>barres_horizontales({\"janvier\": 120, \"février\": 80})</code> aligne étiquettes, barres et valeurs.",
+      "<code>sparkline</code> produit une mini-courbe sur une ligne, <code>courbe</code> et <code>nuage_points</code> dessinent sur une grille."],
+     "graphiques texte graphique matplotlib barres histogramme courbe sparkline nuage points terminal ascii cli data"),
+    ("liens_web", "lw", "web cli",
+     "Analyse, construction et normalisation d'adresses Web : schéma, hôte, port, chemin, paramètres et ancre.",
+     "encoder_champ, decoder_champ, encoder_parametres, decoder_parametres, analyser, normaliser_chemin, construire, normaliser, sans_fragment, sans_parametres, resoudre, parametre, ajouter_parametre, hote, est_https, est_valide, resume.",
+     ["Inspiré de requests et urllib.parse, écrit en Frython pur ; aucun accès réseau, tout travaille sur des chaînes.",
+      "<code>analyser(url)</code> renvoie schéma, hôte, port, chemin, paramètres et fragment ; <code>construire(...)</code> assemble une adresse.",
+      "<code>normaliser</code> met le schéma et l'hôte en minuscules, retire le port par défaut et trie les paramètres."],
+     "liens web url adresse http https requests urllib parametres query ancre encodage pourcent normaliser lien web cli"),
+    ("matrices", "ma", "data",
+     "Calcul matriciel : produit, transposée, déterminant, inverse, résolution de systèmes et opérations de base.",
+     "dimensions, est_carree, copier, zeros, uns, identite, diagonale, additionner, soustraire, multiplier_scalaire, multiplier, transposer, trace, produit_scalaire, norme, appliquer, mineur, determinant, cofacteur, inverse, resoudre, puissance, presque_egal, est_symetrique, est_egale, somme_ligne, somme_colonne, arrondir_matrice, formater.",
+     ["Inspiré de numpy, écrit en Frython pur ; une matrice est une liste de listes de nombres.",
+      "<code>multiplier(a, b)</code>, <code>transposer(a)</code>, <code>determinant(a)</code> et <code>inverse(a)</code> vérifient les dimensions.",
+      "<code>resoudre(a, b)</code> résout un système linéaire carré ; <code>presque_egal</code> compare deux matrices avec tolérance."],
+     "matrices numpy matrice produit transposee determinant inverse resoudre systeme gauss identite trace puissance norme data"),
+    ("processeur", "pr", "cli data",
+     "Émulateur de processeur à registres : instructions, mémoire, pile, appels et drapeaux, sans dépendance externe.",
+     "Processeur, charger, lancer, lire_registre, ecrire_registre, lire_memoire, ecrire_memoire, empiler, depiler, lire_drapeau, etat, reinitialiser.",
+     ["Inspiré d'Unicorn, écrit en Frython pur ; la classe <code>Processeur</code> simule huit registres, une mémoire, une pile et deux drapeaux.",
+      "Instructions françaises avec alias anglais : <code>copier</code>/mov, <code>ajouter</code>/add, <code>comparer</code>/cmp, <code>sauter_si_egal</code>/je, <code>appeler</code>/call, <code>arreter</code>/hlt.",
+      "Opérandes : entiers, registres ou <code>[adresse]</code> / <code>[registre]</code> pour la mémoire."],
+     "processeur unicorn emulateur cpu registre instruction assembleur memoire pile appel saut drapeau cli data"),
+    ("requetes_sql", "sq", "bdd data",
+     "Construction et paramétrage de requêtes SQL en texte : SELECT, INSERT, UPDATE, DELETE, CREATE TABLE et conditions.",
+     "entourer_identifiant, echapper_chaine, formater_valeur, conditions_sql, tri_sql, construire_select, construire_insertion, construire_mise_a_jour, construire_suppression, construire_creation, parametrer, parametrer_nomme.",
+     ["Inspiré de sqlite3 et SQLAlchemy, écrit en Frython pur ; aucune base de données ni accès disque.",
+      "<code>construire_select(\"clients\", [\"nom\"], {\"ville\": \"Lyon\"}, \"nom ASC\", 10)</code> assemble la requête avec WHERE, ORDER BY et LIMIT.",
+      "<code>parametrer</code> remplace les marqueurs <code>?</code> et <code>parametrer_nomme</code> les marqueurs <code>:nom</code>, hors chaînes."],
+     "requetes sql sqlite sqlite3 sqlalchemy base de donnees bdd select insert update delete create table where order by parametres echapper bdd data"),
+    ("schemas", "sc", "data",
+     "Validation de dictionnaires par schéma : types, bornes, choix, listes, champs personnalisés et erreurs détaillées.",
+     "champ_chaine, champ_entier, champ_decimal, champ_booleen, champ_choix, champ_liste, champ_dictionnaire, champ_personnalise, construire_modele, valider, valider_ou_lever, formater_erreurs.",
+     ["Inspiré de pydantic, écrit en Frython pur ; les champs numériques peuvent convertir une chaîne avec <code>forcer=Vrai</code>.",
+      "<code>valider(modele, donnees)</code> renvoie <code>{valide, donnees, erreurs}</code> avec un message par champ invalide.",
+      "<code>valider_ou_lever</code> lève <code>ErreurValeur</code> ; <code>formater_erreurs</code> produit un texte lisible."],
+     "schemas pydantic validation modele schema champ chaine entier decimal booleen choix liste personnalise valider erreurs data"),
+    ("tableaux_donnees", "td", "data",
+     "Tableaux de données : colonnes, sélection, filtres, tri, regroupement, jointure et tableau croisé.",
+     "colonnes, tete, queue, selectionner, retirer_colonnes, renommer_colonne, ajouter_colonne, filtrer, filtrer_fonction, trier_par, grouper_par, compter_valeurs, unique, somme_colonne, moyenne_colonne, minimum_colonne, maximum_colonne, resumer, resumer_groupe, statistiques, joindre, pivoter, formater.",
+     ["Inspiré de pandas, écrit en Frython pur ; un tableau est une liste de lignes (dictionnaires).",
+      "<code>filtrer</code>, <code>trier_par</code>, <code>grouper_par</code>, <code>joindre</code> et <code>pivoter</code> reproduisent les opérations courantes sans copie complète inutile.",
+      "<code>formater(table, colonnes)</code> aligne les colonnes en texte pour l'affichage."],
+     "tableaux donnees pandas tableau colonnes filtrer trier grouper joindre pivoter statistiques formater data"),
 ]
+
+_PAQUETS_15_NOUVEAUX = {
+    "analyse_numerique", "analyse_reseau", "apprentissage", "arguments_cli", "chiffrement",
+    "donnees_fictives", "gabarits", "graphes", "graphiques_texte", "liens_web", "matrices",
+    "processeur", "requetes_sql", "schemas", "tableaux_donnees",
+}
+
 for _p in FRYFRI_PAQUETS:
     _nom, _icone, _categorie, _resume, _api, _readme, _recherche = _p
+    _est_nouveau = _nom in _PAQUETS_15_NOUVEAUX
     PACKAGES.append({
         "id": _nom,
         "name": _nom,
@@ -371,7 +484,7 @@ for _p in FRYFRI_PAQUETS:
         "category": _categorie,
         "license": "MIT",
         "downloads": "Dépôt fryfri",
-        "updated": "21 déc. 2026",
+        "updated": "25 déc. 2026" if _est_nouveau else "21 déc. 2026",
         "summary": _resume,
         "search": _recherche + " paquet fryfri " + _nom,
         "status": "Paquet du dépôt Artleboss2/fryfri, écrit en Frython pur (aucun appel Python), installé par frython --install NOM (sans .fy).",
@@ -379,7 +492,7 @@ for _p in FRYFRI_PAQUETS:
         "api": _api,
         "readme": _readme,
         "deps": "Aucune dépendance externe — paquet .fy autonome écrit en Frython pur (aucun appel Python).",
-        "history": ["2.4.0 (21 déc. 2026) — nouveau paquet 100 % Frython publié dans le dépôt fryfri."],
+        "history": ["25 déc. 2026 — nouveau paquet 100 % Frython publié dans le dépôt fryfri." if _est_nouveau else "2.4.0 (21 déc. 2026) — nouveau paquet 100 % Frython publié dans le dépôt fryfri."],
     })
 
 PKG_MAP = {
@@ -424,6 +537,26 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     nb_bibliotheque = sum(1 for p in PACKAGES if p["badge"] == "Vérifié · paquet officiel")
     nb_fryfri = len(PACKAGES) - NB_MODULES_NATIFS - nb_bibliotheque
     nb_paquets = nb_bibliotheque + nb_fryfri
+    noms_fryfri = sorted(p[0] for p in FRYFRI_PAQUETS)
+    nouveaux_noms = [n for n in noms_fryfri if n in _PAQUETS_15_NOUVEAUX]
+    liste_nouveaux = ", ".join("<code>%s</code>" % n for n in nouveaux_noms)
+    tous_liens = ", ".join("<code>%s</code>" % n for n in noms_fryfri)
+    live_css = (
+        ".pkg-live-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 14px}"
+        ".pkg-live-status{margin:0;font-size:.9rem;color:var(--text-2)}"
+        ".pkg-live-list{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:flex-start}"
+        ".pkg-live-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--elevated);font-size:.86rem;line-height:1.3}"
+        ".pkg-live-chip.has-fiche{border-color:var(--primary-soft)}"
+        ".pkg-live-link{color:var(--text);text-decoration:none}"
+        ".pkg-live-link:hover{color:var(--primary-bright);text-decoration:underline}"
+        ".pkg-live-badge{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:var(--primary-soft);color:var(--primary-bright);font-weight:700}"
+        ".pkg-live-fiche{font:inherit;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--primary-bright);cursor:pointer}"
+        ".pkg-live-fiche:hover,.pkg-live-fiche:focus-visible{background:var(--primary);color:var(--inverse)}"
+        ".pkg-live-msg{margin:0;color:var(--text-2);font-size:.9rem}"
+        ".pkg-live-msg a{color:var(--primary-bright)}"
+        ".pkg-live-foot{margin-top:12px}"
+        "@media (max-width:640px){.pkg-live-bar{align-items:flex-start;flex-direction:column}.pkg-live-chip{font-size:.82rem}}"
+    )
     body = page_hero(
         "Registre de packages",
         f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython). Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
@@ -432,7 +565,22 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
         rel="../",
     ) + f"""
 <div class="container">
-  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert, mais les fiches ci-dessous décrivent les " + str(len(PACKAGES)) + " briques vérifiées : cinq modules natifs, " + str(nb_bibliotheque) + " paquets officiels livrés dans <code>bibliotheque/</code> et " + str(nb_fryfri) + " paquets du dépôt <code>fryfri</code> (dont 10 nouveaux paquets 100 % Frython installés avec <code>frython --install NOM</code>, sans <code>.fy</code>). Les catégories Base de données et GUI n'ont pas encore de paquet.</p>")}
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert, mais les fiches ci-dessous décrivent les " + str(len(PACKAGES)) + " briques vérifiées : cinq modules natifs, " + str(nb_bibliotheque) + " paquets officiels livrés dans <code>bibliotheque/</code> et " + str(nb_fryfri) + " paquets du dépôt <code>fryfri</code> (dont " + str(len(nouveaux_noms)) + " nouveaux paquets 100 % Frython installés avec <code>frython --install NOM</code>, sans <code>.fy</code>). La section « Paquets du dépôt en direct » lit le dépôt GitHub à chaque visite. Seule la catégorie GUI n'a pas encore de paquet.</p>")}
+
+  <section class="section" id="paquets-en-direct" data-repo-live data-repo="Artleboss2/fryfri" data-branch="main">
+    <div class="section-head">
+      <div class="eyebrow">Dépôt GitHub en direct</div>
+      <h2>Paquets du dépôt <code>fryfri</code> en direct</h2>
+      <p>Cette liste est lue à l'instant dans <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets" target="_blank" rel="noopener">Artleboss2/fryfri</a>. Un paquet ajouté ou retiré dans le dépôt apparaît ici sans reconstruire le site. Le bouton « Voir » ouvre la fiche d'un paquet présent dans le catalogue.</p>
+    </div>
+    <div class="pkg-live-bar">
+      <p class="pkg-live-status" data-repo-live-status aria-live="polite"></p>
+      <button class="btn btn-secondary btn-sm" type="button" data-repo-live-refresh>Actualiser</button>
+    </div>
+    <div class="pkg-live-list" data-repo-live-list></div>
+    <p class="small muted pkg-live-foot" data-repo-live-foot hidden>Les paquets marqués « fiche » disposent aussi d'une fiche détaillée dans le catalogue ci-dessous. La liste est mise en cache cinq minutes dans cet onglet.</p>
+    <noscript><p class="callout callout-info">JavaScript est désactivé : la liste en direct ne peut pas se charger. Consultez directement le <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets">dépôt fryfri</a>.</p></noscript>
+  </section>
 
   <div class="pkg-toolbar">
     <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
@@ -440,7 +588,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
   </div>
   <div class="pkg-grid" data-reveal-group>
     {''.join(cards)}
-    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et les paquets officiels de <code>bibliotheque/</code> sont proposés.</div>
+    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et les paquets officiels (bibliothèque et dépôt fryfri) sont proposés.</div>
   </div>
   <p class="small muted mt-2">Cliquez sur une fiche pour afficher son README, sa commande d'installation, ses dépendances et son historique. Badge « Vérifié » : contenu officiel livré avec Frython {VERSION}, pas une validation de tiers.</p>
 
@@ -451,7 +599,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
       <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
     </div>
     {code_block(cmd_install, "powershell", "PowerShell")}
-    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Les 10 nouveaux paquets du dépôt (<code>analyseur_html</code>, <code>barre_progression</code>, <code>chemins</code>, <code>configuration</code>, <code>couleurs_terminal</code>, <code>donnees_json</code>, <code>tableau_texte</code>, <code>texte_emballage</code>, <code>texte_yaml</code>, <code>videos</code>) sont écrits en Frython pur, sans aucun appel Python.</p>
+    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Le dépôt compte 39 paquets : les 13 paquets officiels, <code>exemple</code> et " + str(nb_fryfri) + " paquets 100 % Frython, dont les " + str(len(nouveaux_noms)) + " nouveaux (" + liste_nouveaux + "), tous écrits en Frython pur, sans aucun appel Python. Les " + str(nb_fryfri) + " paquets du dépôt présents dans le catalogue : " + tous_liens + ".</p>
     {callout("warning", "<p><strong>Limites.</strong> Les packages namespace et les modules <code>.py</code> compatibles sont pris en charge depuis la 2.3.0. Pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes exigeant CPython ou des extensions C non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
     <div class="two-col mt-3">
       <div class="dl-card">
@@ -475,14 +623,15 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
 
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
-        title="Packages Frython™ — modules natifs, 13 paquets officiels et 10 paquets fryfri",
-        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et 10 nouveaux paquets 100 % Frython du dépôt fryfri (donnees_json, texte_yaml, chemins, videos, etc.). Recherche, catégories, README, commande d'installation, dépendances et historique.",
+        title=f"Packages Frython™ — modules natifs, 13 paquets officiels et {nb_fryfri} paquets fryfri",
+        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et {nb_fryfri} paquets 100 % Frython du dépôt fryfri, dont {len(nouveaux_noms)} nouveaux (analyse_numerique, analyse_reseau, apprentissage, chiffrement, processeur, schemas, etc.). Liste des paquets du dépôt lue en direct depuis GitHub, recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
-        extra_head="<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
+        extra_head="<style>" + live_css + "</style>\n<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
+        page_js='<script src="{rel}assets/js/packages-live.js?v=' + asset_rev("assets/js/packages-live.js") + '" defer></script>',
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", "Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des 10 nouveaux paquets 100 % Frython du dépôt fryfri.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme analyseur_html barre_progression chemins configuration couleurs_terminal donnees_json tableau_texte texte_emballage texte_yaml videos", tags="packages registre modules paquets")
+    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des {nb_fryfri} paquets 100 % Frython du dépôt fryfri (dont {len(nouveaux_noms)} nouveaux). Liste des paquets du dépôt lue en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib", tags="packages registre modules paquets en direct github")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
