@@ -47,8 +47,20 @@ CLI:
                                     verify it and run its Frython install script into
                                     ~/.frython/paquets/NOM/
   fryfri --desinstaller NOM         uninstall an installed package
-  fryfri --paquets                  list installed packages
+  fryfri --updater-paquets          update all installed packages from the repository
+  fryfri --liste-mes-paquets        list installed packages (alias: --paquets)
+  fryfri --liste-paquets            list packages available in Artleboss2/fryfri
+  fryfri --creer-paquet CHEMIN [NOM]
+                                    create standalone <nom>.fy from a folder
+                                    (__init__.fy or source/__init__.fy), an installed
+                                    package <nom>/<nom>.fy, or a single .fy file
+  fryfri --stats                    show counters of fryfri operations (created,
+                                    installed, updated, uninstalled, currently
+                                    installed) stored in ~/.frython/fryfri_stats.txt
   fryfri --version / --aide         version / help
+  Environment: FRYFRI_DEPOT (repository base URL), FRYFRI_API (package list URL),
+               FRYTHON_BINAIRE (frython path), FRYFRI_ANIMATION=1 /
+               FRYFRI_SANS_ANIMATION=1 (animations)
 
 --------------------------------------------------------------------------------
 2. KEYWORDS (French primary; accepted English aliases in parentheses)
@@ -463,12 +475,17 @@ PACKAGES AND USER MODULES (Python-like):
   single files paquets/NOM/NOM.fy containing an install script and the package code.
   `frython --install NOM` (name without .fy) fetches that file, checks it and runs
   the install script, which writes the package into ~/.frython/paquets/NOM/ (NOM.fy
-  plus submodules). `fryfri --installer NOM` remains an accepted alias. The repository
+  plus submodules). `fryfri --installer NOM` remains an accepted alias. `fryfri --updater-paquets`
+  updates all installed packages found in the repository (local-only packages are skipped);
+  `fryfri --liste-paquets` lists repository packages; `fryfri --creer-paquet CHEMIN [NOM]`
+  builds <nom>.fy locally from a folder (__init__.fy or source/__init__.fy), an installed
+  package <nom>/<nom>.fy, or a single .fy file; `fryfri --stats` shows counters of
+  fryfri operations (stored in ~/.frython/fryfri_stats.txt). The repository
   has 24 packages, including 10 new pure-Frython packages (no Python calls):
   analyseur_html, barre_progression, chemins, configuration, couleurs_terminal,
   donnees_json, tableau_texte, texte_emballage, texte_yaml, videos.
-  GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/;
-  the repository already holds the 13 official packages plus exemple. Installed
+  GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/,
+  or run `fryfri --creer-paquet` locally; the repository already holds the 13 official packages plus exemple. Installed
   packages use the folder form <nom>/<nom>.fy.
   The official library bibliotheque/ provides 13 packages (folders with __init__.fy):
   statistiques (moyenne, maximum, minimum, etendue, normaliser),
