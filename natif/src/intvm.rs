@@ -25,7 +25,6 @@ pub enum IntInstr {
     BinLocalLocal(BinOp, u32, u32),
     BinConst(BinOp, i64),
     Neg,
-    Pop,
     Bin(BinOp),
     Cmp(CmpOp),
     JumpIfFalse(u32),
@@ -1064,10 +1063,6 @@ fn run_capture(interp: &mut Interpreter, code: &IntCode, args: &[i64]) -> Result
             IntInstr::BinConst(op, c) => {
                 let a = stack.pop().unwrap();
                 stack.push(int_bin(interp, op, a, c)?);
-                ip += 1;
-            }
-            IntInstr::Pop => {
-                stack.pop();
                 ip += 1;
             }
             IntInstr::Neg => {
