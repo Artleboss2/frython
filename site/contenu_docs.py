@@ -117,7 +117,7 @@ sinon:
 pour i dans intervalle(10):
     afficher(f"F({i}) = {fibonacci(i)}")
 
-afficher(fibonacci(35))   # 9227465, en 0,014 s (186× plus vite que CPython naïf, mémoïsation automatique)''', "frython", "fibonacci.fy")}
+afficher(fibonacci(35))   # 9227465, en 0,015 s (178× plus vite que CPython naïf, mémoïsation automatique)''', "frython", "fibonacci.fy")}
 <h3>Classes et héritage</h3>
 {code_block('''classe Animal:
     déf __init__(soi, nom):
@@ -548,14 +548,14 @@ _sec("limites", "Limites et compatibilité", "Limites & compatibilité", f"""
 _sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
 <p>Mesures réalisées sur la même machine Windows (4 cœurs) face à <strong>CPython 3.14.3</strong>, avec le même algorithme dans les deux langages. Temps d'exécution : meilleur de 3 exécutions. Scripts dans <a href="{REPO}/tree/main/benchmarks" target="_blank" rel="noopener"><code>benchmarks/</code></a>.</p>
 {table(["Benchmark", "Frython 3.4", "CPython 3.14.3", "Écart"], [
-    ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>0,47 s</strong>", "4,05 s", "3,57 s plus rapide (8,6×)"],
-    ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>0,64 s</strong>", "4,12 s", "3,48 s plus rapide (6,4×)"],
-    ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>0,46 s</strong>", "5,25 s", "4,79 s plus rapide (11,3×)"],
-    ["<code>matrices</code> — multiplication 260 × 260", "<strong>0,73 s</strong>", "6,18 s", "5,45 s plus rapide (8,5×)"],
-    ["<code>fibonacci</code> — récursif naïf <code>fib(35)</code>", "<strong>0,014 s</strong>", "2,61 s", "2,60 s plus rapide (186×)"],
-    ["<code>journal</code> — 2 000 000 de lignes, regex + threads", "<strong>0,35 s</strong>", "3,92 s", "3,57 s plus rapide (11,3×)"],
-    ["<code>images</code> — 20 images 640×480 en niveaux de gris", "<strong>0,14 s</strong>", "5,60 s", "5,46 s plus rapide (40×)"],
-    ["<code>empreintes</code> — SHA-256 de 50 000 fichiers + doublons", "<strong>3,11 s</strong>", "13,85 s", "10,74 s plus rapide (4,5×)"],
+    ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>0,41 s</strong>", "3,66 s", "3,25 s plus rapide (8,8×)"],
+    ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>0,67 s</strong>", "4,12 s", "3,45 s plus rapide (6,2×)"],
+    ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>0,37 s</strong>", "4,22 s", "3,85 s plus rapide (11,3×)"],
+    ["<code>matrices</code> — multiplication 260 × 260", "<strong>0,73 s</strong>", "5,02 s", "4,29 s plus rapide (6,9×)"],
+    ["<code>fibonacci</code> — récursif naïf <code>fib(35)</code>", "<strong>0,015 s</strong>", "2,69 s", "2,68 s plus rapide (178×)"],
+    ["<code>journal</code> — 2 000 000 de lignes, regex + threads", "<strong>0,34 s</strong>", "3,66 s", "3,32 s plus rapide (10,8×)"],
+    ["<code>images</code> — 20 images 640×480 en niveaux de gris", "<strong>0,12 s</strong>", "5,54 s", "5,43 s plus rapide (47×)"],
+    ["<code>empreintes</code> — SHA-256 de 50 000 fichiers + doublons", "<strong>2,86 s</strong>", "10,91 s", "8,05 s plus rapide (3,8×)"],
 ])}
 {callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur. Pour <code>fibonacci</code>, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution.</p>")}
 <h3>Mémoire et démarrage</h3>
@@ -592,14 +592,14 @@ _sec("architecture", "Compilateur, VM et architecture", "Compilateur & architect
     ["<code>bin/fryfri.rs</code>", "CLI <code>fryfri</code> : téléchargement, vérification et installation des paquets <code>.fy</code> avec animations colorées"],
 ])}
 <p><strong>Mode rapide.</strong> Les modules sans classes, closures, lambdas, <code>global</code>/<code>nonlocal</code> ni décorateurs sont compilés en bytecode : variables en emplacements numérotés, <code>Value</code> de 16 octets, entiers <code>i64</code> non encapsulés, listes d'entiers et de booléens compactes, trames d'appel sur la pile, super-instructions (test + saut fusionnés, <code>x % c</code>, <code>x * x</code>, <code>x += 1</code>, appels récursifs fusionnés) et tri natif des entiers et des chaînes.</p>
-<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les fonctions récursives pures à un argument sont mémoïsées automatiquement, ce qui explique le temps de <code>fib(35)</code> (0,014 s) face au script Python naïf. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
+<p><strong>Palier entier.</strong> Les fonctions numériques pures composées de <code>si</code>/<code>sinon</code>, <code>retourner</code>, d'opérations entières, de comparaisons et d'appels récursifs à elles-mêmes sont compilées en instructions entières 64 bits, avec trames sur pile, sans <code>Value</code> ni compteur de références. Les fonctions récursives pures à un argument sont mémoïsées automatiquement, ce qui explique le temps de <code>fib(35)</code> (0,015 s) face au script Python naïf. Les débordements et divisions par zéro restent détectés ; un appel avec un mauvais nombre d'arguments lève <code>ErreurType</code>.</p>
 <p><strong>Mode environnement.</strong> Les modules avec classes, closures, <code>lambda</code>, <code>global</code>/<code>nonlocal</code> ou générateurs utilisent l'interpréteur d'arbre : mêmes sémantiques, exécution plus lente. Il n'y a ni ramasse-miettes ni GIL ; le cœur Rust n'utilise aucune dépendance externe.</p>
 """)
 
 # 21 -------------------------------------------------------------------------
 _FAQ = [
     ("Frython est-il un paquet Python ?", "Non. Frython 2.x est un langage natif écrit en Rust. <code>frython.exe</code> est un binaire autonome ; Python n'est pas nécessaire à l'exécution. L'ancien paquet <code>pip install frython</code> (1.x) reste disponible pour la rétrocompatibilité."),
-    ("Frython est-il plus rapide que Python ?", "Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif <code>fib(35)</code> (186×, palier entier avec mémoïsation automatique), analyse de 2 M de lignes de journal, filtres d'images (40×) et SHA-256 de 50 000 fichiers en parallèle (4,5×). Voir la section Benchmarks et sa note de mesure."),
+    ("Frython est-il plus rapide que Python ?", "Oui sur les huit benchmarks comparés, avec au moins une seconde d'écart : boucle, crible, compréhension, matrices, fibonacci récursif <code>fib(35)</code> (178×, palier entier avec mémoïsation automatique), analyse de 2 M de lignes de journal, filtres d'images (47×) et SHA-256 de 50 000 fichiers en parallèle (3,8×). Voir la section Benchmarks et sa note de mesure."),
     ("Puis-je écrire du Python classique ?", "La syntaxe est celle de Python et les alias anglais (<code>def</code>, <code>print</code>, <code>range</code>, <code>for</code>, <code>in</code>…) sont acceptés. Le français est la syntaxe principale."),
     ("Quels modules sont disponibles ?", "Modules natifs : <code>regex</code>, <code>empreintes</code>, <code>fichiers</code>, <code>image</code>, <code>parallelisme</code> ; modules historiques : <code>mathematiques</code>, <code>aleatoire</code>, <code>temps</code>, <code>systeme</code>. Frython charge ses modules <code>.fy</code>, les modules <code>.py</code> compatibles, les paquets avec <code>__init__.fy</code> et les packages namespace. Les paquets Python externes exigeant CPython ou des extensions C (pip) ne sont pas chargeables."),
     ("Frython gère-t-il les gros travaux et le multithread ?", "Oui : <code>parallelisme.analyser_journal</code> analyse des millions de lignes avec regex sur plusieurs threads, <code>parallelisme.traiter_images</code> applique des filtres pixel par pixel en parallèle et <code>parallelisme.empreintes_fichiers</code> calcule le SHA-256 de dizaines de milliers de fichiers. Les threads sont natifs (Rust <code>std::thread::scope</code>), sans GIL."),
