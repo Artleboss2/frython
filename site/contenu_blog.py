@@ -28,6 +28,48 @@ def A(slug, title, category, date_iso, date_fr, read_time, excerpt, lead, sectio
 ARTICLES = []
 
 ARTICLES.append(A(
+    "frython-3-5-1-telechargement-natif",
+    "Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides",
+    "release",
+    "2026-12-26", "26 décembre 2026", "4 min",
+    "Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s'il manque.",
+    "Frython 3.5.1 corrige la mise à jour de la 3.5.0 et accélère les téléchargements. Les paquets ne lancent plus de processus curl : un module Rust commun écrit directement sur le disque, reprend après une coupure et découpe les gros fichiers en segments parallèles. Sur la machine de test, avec DNS chaud, un paquet de 16,7 Ko passe de 0,8 s à 86–97 ms ; selon les essais, le temps observé va de 0,4 à 1,5 s.",
+    [
+        S("winhttp", "Fini curl, place à WinHTTP", """
+<p>Sous Windows, <code>frython --update</code> et <code>fryfri</code> lançaient un processus <code>curl</code> pour chaque téléchargement. La 3.5.1 utilise un module Rust commun, <code>natif/src/telechargement.rs</code>, qui appelle WinHTTP directement : DNS et TLS du système, redirections automatiques et aucune dépendance externe.</p>
+<p>Les petits paquets sont surtout limités par le DNS et la poignée de main TLS, pas par leurs octets. En gardant la connexion dans le processus, <code>fryfri --installer encodage_texte</code> télécharge 16,7 Ko en <strong>86 à 97 ms</strong> (172 à 193 Ko/s) avec DNS chaud, contre 0,8 s avec l'ancien téléchargeur <code>curl</code> ; selon la charge du réseau et du DNS, le temps observé va de 0,4 à 1,5 s.</p>
+"""),
+        S("reprise", "Reprise, réessais et segments parallèles", """
+<p>Le fichier est écrit en flux avec un tampon de 256 Kio, sans jamais être chargé entier en mémoire. Si la connexion coupe, le téléchargement reprend à l'octet suivant avec l'en-tête <code>Range</code>. Les erreurs temporaires (429, 500, 502, 503, 504) sont réessayées 4 fois avec une attente croissante (250, 500, 750 ms) ; un 404 échoue tout de suite et un 416 « déjà complet » est accepté.</p>
+<p>Au-delà de <strong>16 Mio</strong>, si le serveur annonce <code>Accept-Ranges: bytes</code>, le fichier est découpé en 4 à 8 segments téléchargés en parallèle sur plusieurs connexions. Chaque segment écrit directement à sa position dans le fichier. Le premier échec annule les autres segments, puis le téléchargeur revient à un flux unique. Pour un fichier de plusieurs Go, la mémoire reste donc constante : seuls les tampons des connexions sont en RAM.</p>
+<p><code>fryfri</code> affiche maintenant la taille, la durée et le débit réels du transfert (par exemple « 16,7 Ko en 90 ms — 187 Ko/s »), et <code>frython --update</code> montre une ligne de progression dans un terminal.</p>
+"""),
+        S("mise-a-jour", "Mise à jour et install sans fryfri cassé", """
+<p>La 3.5.0 avait retiré la copie intégrée de <code>fryfri</code> de <code>frython.exe</code>, mais <code>frython --update</code> ne remplaçait que <code>frython.exe</code>. Un utilisateur qui venait d'une version antérieure se retrouvait donc sans <code>fryfri.exe</code> : <code>frython --install cache_lru</code> échouait avec « fryfri.exe est introuvable ».</p>
+<p>La 3.5.1 règle le problème des deux côtés. <code>frython --update</code> télécharge et installe <code>frython.exe</code> et <code>fryfri.exe</code> ensemble, avec vérification SHA-256 des deux fichiers et test <code>--version</code> avant remplacement. Et si <code>frython --install NOM</code> ne trouve pas <code>fryfri.exe</code> à côté de lui ni dans le <code>PATH</code>, il télécharge le binaire compagnon depuis la release de sa version, vérifie son SHA-256 et sa version, puis l'installe.</p>
+<p>Le message de préparation de <code>fryfri</code> dit désormais « Frython prêt » au lieu de « Frython et curl prêts ».</p>
+""" + callout("info", "<p><strong>Déjà en 3.5.0 :</strong> lancez <code>frython --update</code> une fois. Le nouveau <code>frython.exe</code> installe <code>fryfri.exe</code> au premier <code>frython --install</code>.</p>")),
+        S("tests", "Tests", """
+<p>Le module de téléchargement ajoute 14 tests exécutés pour chaque binaire : flux et reprise après coupure, téléchargement de 17 Mio en 8 segments avec contenu identique, annulation des autres segments sur un 403, repli sans <code>Range</code>, 416 déjà complet, réessai après 503, 404 immédiat, redirection 302 avec conservation de la plage de reprise, réponse 200 vide rejetée, lecture de texte, formats lisibles et vitesse calculée sur les seuls octets transférés.</p>
+<p>La suite Rust passe à 31 tests pour <code>fryfri</code> et 42 tests pour <code>frython</code>. Les tests de mise à jour vérifient aussi le remplacement des deux binaires et l'annulation complète si l'empreinte de <code>frython.exe</code> ou de <code>fryfri.exe</code> est fausse.</p>
+"""),
+        S("telecharger", "Télécharger Frython 3.5.1", f"""
+<p>La 3.5.1 ne change pas la syntaxe : remplacez le binaire ou relancez l'installateur Windows, ou tapez <code>frython --update</code>. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</p>
+{table(["Fichier", "Taille", "SHA-256"], [
+    [f"<code>Frython-Setup-{VERSION}.exe</code>", SIZE_SETUP_COURT, f'<span class="small"><code>{SHA_SETUP}</code></span>'],
+    ["<code>frython.exe</code>", SIZE_EXE_COURT, f'<span class="small"><code>{SHA_EXE}</code></span>'],
+    ["<code>fryfri.exe</code>", SIZE_FRIFRI_COURT, f'<span class="small"><code>{SHA_FRIFRI}</code></span>'],
+])}
+<p>Les fichiers sont disponibles sur la <a href="{RELEASES}/tag/v{VERSION}" target="_blank" rel="noopener">page de la version {VERSION}</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+{code_block('''Get-FileHash frython.exe -Algorithm SHA256
+frython --version
+# Frython 3.5.1 — Python en français 🐓 (natif, sans Python)''', "powershell", "PowerShell")}
+"""),
+    ],
+    featured=True,
+))
+
+ARTICLES.append(A(
     "frython-3-5-0-memoire-affinee",
     "Frython 3.5.0 : des textes plus légers et un binaire allégé",
     "release",
@@ -73,17 +115,17 @@ afficher(longueur(mots), longueur(dictionnaire))''', "frython", "texte.fy")}
         S("telecharger", "Télécharger Frython 3.5.0", f"""
 <p>La 3.5.0 ne change pas la syntaxe : remplacez le binaire ou relancez l'installateur Windows. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</p>
 {table(["Fichier", "Taille", "SHA-256"], [
-    [f"<code>Frython-Setup-{VERSION}.exe</code>", SIZE_SETUP_COURT, f"<span class=\"small\"><code>{SHA_SETUP}</code></span>"],
-    ["<code>frython.exe</code>", SIZE_EXE_COURT, f"<span class=\"small\"><code>{SHA_EXE}</code></span>"],
-    ["<code>fryfri.exe</code>", SIZE_FRIFRI_COURT, f"<span class=\"small\"><code>{SHA_FRIFRI}</code></span>"],
+    ["<code>Frython-Setup-3.5.0.exe</code>", "3,37 Mo", '<span class="small"><code>98c67a21e564e1c624aaa33839dba8b88b6e9a188d88aae8c3934daf2a03c0be</code></span>'],
+    ["<code>frython.exe</code>", "1,39 Mo", '<span class="small"><code>35606e2fa67e27eb4ab73d4c925c6796c403c55f9ad8a8bf8c95f0be44025f65</code></span>'],
+    ["<code>fryfri.exe</code>", "0,52 Mo", '<span class="small"><code>c3a0420579f7d9e0e0c5abe47b3dbf4fae98f1684d1ac863b1bbb050d3eccd68</code></span>'],
 ])}
-<p>Les fichiers sont disponibles sur la <a href="{RELEASES}/tag/v{VERSION}" target="_blank" rel="noopener">page de la version {VERSION}</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.0" target="_blank" rel="noopener">page de la version 3.5.0</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
 {code_block('''Get-FileHash frython.exe -Algorithm SHA256
 frython --version
 # Frython 3.5.0 — Python en français 🐓 (natif, sans Python)''', "powershell", "PowerShell")}
 """),
     ],
-    featured=True,
+    featured=False,
 ))
 
 ARTICLES.append(A(
@@ -514,6 +556,11 @@ ARTICLES.append(A(
 ))
 
 CHANGELOG = [
+    {
+        "date": "26 décembre 2026", "tag": "v3.5.1", "title": "Frython 3.5.1 — téléchargement natif WinHTTP, reprise et mise à jour complète",
+        "text": "Fini curl sous Windows : un module Rust commun (natif/src/telechargement.rs) écrit en flux (tampon de 256 Kio), reprend avec Range, réessaie 4 fois et découpe les fichiers de plus de 16 Mio en 4 à 8 segments parallèles ; fryfri affiche la taille, la durée et le débit réels (16,7 Ko en 86–97 ms avec DNS chaud, 0,4 à 1,5 s selon les essais, contre 0,8 s avec curl). frython --update installe frython.exe et fryfri.exe ensemble (SHA-256 et --version vérifiés) ; frython --install télécharge fryfri.exe automatiquement s'il manque. Release : frython.exe, fryfri.exe, Frython-Setup-3.5.1.exe et SHA256SUMS.txt.",
+        "href": REPO + "/releases/tag/v3.5.1",
+    },
     {
         "date": "26 décembre 2026", "tag": "v3.5.0", "title": "Frython 3.5 — mémoire affinée : textes plus légers et listes compactes unifiées",
         "text": "Les textes utilisent Rc<Box<str>> : 8 octets de moins par chaîne, avec un pic du benchmark texte qui passe de 62,7 Mo (3.4.0) à 57,4 Mo (3.5.0) ; la mesure est reproductible avec benchmarks/mesurer_memoire.py. Les listes partagent une seule fonction compact() et un seul seuil (64). frython.exe perd sa copie intégrée de fryfri et délègue --install à fryfri.exe. Nouveau 9e benchmark texte, tests Rust des listes compactes et de --update, CI garde-fou. Release : frython.exe, fryfri.exe, Frython-Setup-3.5.0.exe et SHA256SUMS.txt.",
