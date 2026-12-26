@@ -462,7 +462,7 @@ except ZeroDivisionError:
     body = hero + pillars + features_html + compare_section + bench_section + install_section
     html_page = layout(
         title="Frython™ — le langage de programmation français, natif et rapide",
-        desc="Frython™ est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l'exécution. Téléchargez Frython 3.5.0 ou essayez le Playground.",
+        desc="Frython™ est un langage de programmation français écrit en Rust : syntaxe Python, mots-clés français, modules natifs, sans Python à l'exécution. Téléchargez Frython 3.5.1 ou essayez le Playground.",
         path="", rel="", active="", body=body,
         extra_head='<script>window.FRYTHON_HERO = ' + hero_json + ';</script>',
         jsonld=jsonld,
@@ -472,7 +472,7 @@ except ZeroDivisionError:
     # Index de recherche — accueil
     add("home", "Accueil", "Frython — langage de programmation français natif", "Présentation, démo animée, cas d'usage, avantages, comparatif de syntaxe, benchmarks et installation rapide.", "", body="Frython Rust français natif Python modules natifs benchmarks installation", tags="accueil home langage rust")
     add("home", "Accueil · Démo", "Démo animée : bonjour, fibonacci, journal", "Trois exemples de code Frython avec sortie terminal : Bonjour, Fibonacci récursif fib(35), analyse de 2 millions de lignes de journal.", "#accueil", body="démo exemple fibonacci bonjour journal terminal")
-    add("home", "Accueil · Cas d'usage", "Cas d'usage : automatisation, journaux, images, outils CLI", "Les quatre piliers d'utilisation de Frython 3.5.0 et ce qui reste hors périmètre (Web, API, IA).", "#cas-usage", body="cas usage automatisation scripts journaux données images calcul parallèle outils CLI")
+    add("home", "Accueil · Cas d'usage", "Cas d'usage : automatisation, journaux, images, outils CLI", "Les quatre piliers d'utilisation de Frython 3.5.1 et ce qui reste hors périmètre (Web, API, IA).", "#cas-usage", body="cas usage automatisation scripts journaux données images calcul parallèle outils CLI")
     add("home", "Accueil · Avantages", "Six avantages techniques", "Vitesse native, syntaxe française, mémoire déterministe sans GIL, tooling tout-en-un, modules natifs Rust, zéro configuration.", "#fonctionnalites", body="avantages fonctionnalités vitesse native syntaxe française mémoire déterministe tooling modules natifs zéro configuration")
     add("home", "Accueil · Comparatif", "Comparatif de syntaxe Frython / Python", "Analyse de journal, crible d'Ératosthène, classes et exceptions : les mêmes programmes en Frython et en Python.", "#comparatif", body="comparatif syntaxe python crible classes exceptions journal")
     add("home", "Accueil · Benchmarks", "Benchmarks transparents : temps, mémoire, démarrage", "Graphiques animés des 8 benchmarks face à CPython 3.14.3, mémoire de travail et démarrage médian.", "#benchmarks", body="benchmarks performance temps exécution mémoire démarrage cpythons fib images journal")
