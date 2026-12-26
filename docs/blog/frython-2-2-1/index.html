@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée">
 <meta name="twitter:description" content="La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.">
 <meta name="twitter:image" content="https://frython.dev/assets/img/og-image.png">
-<link rel="stylesheet" href="../../assets/css/site.css?v=137536eb">
+<link rel="stylesheet" href="../../assets/css/site.css?v=17fc47f9">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée","description":"La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"fr-FR","author":{"@type":"Person","name":"Arthur Godart","url":"https://github.com/Artleboss2"},"publisher":{"@type":"Organization","name":"Frython","logo":{"@type":"ImageObject","url":"https://frython.dev/assets/img/icone-512.png"}},"mainEntityOfPage":"https://frython.dev/blog/frython-2-2-1/","articleSection":"Release"}</script>
 </head>
@@ -80,7 +80,7 @@
         <div class="post-meta"><span>Par Arthur Godart, mainteneur Frython</span><span>·</span><a href="../">Retour au blog</a></div>
       </header>
       <div class="article-body"><h2 id="corrections">Ce qui change dans cette version</h2>
-<p>Frython 2.2.1 reste la version stable recommandée : elle conserve le palier entier, les modules natifs Rust, les paquets <code>.fy</code> et les huit benchmarks publiés avec la 2.2. Les correctifs portent sur quatre zones :</p>
+<p>Frython 2.2.1 a remplacé Frython 2.2 sans changer la syntaxe : elle conserve le palier entier, les modules natifs Rust, les paquets <code>.fy</code> et les huit benchmarks publiés avec la 2.2. Les correctifs portent sur quatre zones :</p>
 <ul>
   <li><strong>Regex UTF-8</strong> : le point <code>.</code>, les classes de caractères et <code>\b</code> fonctionnent désormais sur les caractères accentués. <code>regex.chercher(".", "é")</code> renvoie <code>"é"</code>, sans panique dans <code>remplacer</code>.</li>
   <li><strong>Remplacements</strong> : les références multi-chiffres comme <code>$10</code> sont prises en charge, en plus de <code>$0</code>, <code>$1</code>, <code>$2</code>… et de <code>$$</code> pour un dollar littéral.</li>
@@ -102,12 +102,9 @@
 <span class="tok-fn">frython</span> <span class="tok-num">--retirer-paquet</span> mon_paquet     <span class="tok-com"># retire uniquement mon_paquet</span>
 <span class="tok-fn">frython</span> <span class="tok-num">--retirer-paquet</span> ..             <span class="tok-com"># refusé</span></code></pre></div>
 <p>Le chargement des sous-modules suit par ailleurs le comportement de Python : <code>de paquet importer sous_module</code> charge <code>paquet/sous_module.fy</code> même si <code>__init__.fy</code> ne l'importe pas explicitement. Les sous-modules restent attachés au paquet parent.</p>
-<h2 id="mise-a-jour">Mettre à jour et vérifier l&#x27;intégrité</h2>
-<p>Remplacez simplement votre binaire ou relancez l'installateur Windows :</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>Taille</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-3.5.0.exe</code></td><td>3,37 Mo</td><td><span class="small"><code>98c67a21e564e1c624aaa33839dba8b88b6e9a188d88aae8c3934daf2a03c0be</code></span></td></tr><tr><td><code>frython.exe</code></td><td>1,39 Mo</td><td><span class="small"><code>35606e2fa67e27eb4ab73d4c925c6796c403c55f9ad8a8bf8c95f0be44025f65</code></span></td></tr></tbody></table></div>
-<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.0" target="_blank" rel="noopener">page de la version 3.5.0</a> et sur la page <a href="../../download/">Téléchargements</a>, avec le fichier <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
-<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">Get-FileHash</span> .\frython.exe <span class="tok-num">-Algorithm</span> SHA256
-<span class="tok-fn">frython</span> <span class="tok-num">--version</span>
+<h2 id="mise-a-jour">Mettre à jour depuis la 2.2.0</h2>
+<p>La 2.2.1 remplace la 2.2 sans changement de syntaxe. Les fichiers publiés le 20 décembre 2026 sont <code>Frython-Setup-2.2.1.exe</code>, <code>frython.exe</code> et <code>SHA256SUMS.txt</code> ; ils restent disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v2.2.1" target="_blank" rel="noopener">page de la version 2.2.1</a> et sur la page <a href="../../download/">Téléchargements</a>.</p>
+<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">frython</span> <span class="tok-num">--version</span>
 <span class="tok-com"># Frython 2.2.1 — Python en français 🐓 (natif, sans Python)</span></code></pre></div>
 <div class="callout callout-info"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Info</strong><p>La note de mesure des benchmarks rappelle que <code>journal</code>, <code>images</code> et <code>empreintes</code> utilisent les modules natifs Rust et leurs threads côté Frython, face à la bibliothèque standard pure Python côté CPython ; les cinq autres benchmarks comparent du code de langage pur. Les limites des paquets (pas de packages namespace sans <code>__init__.fy</code>, pas d'API <code>Thread</code> générique, paquets Python externes non chargeables) sont désormais explicitées dans la documentation.</p></div></div>
 </div>
@@ -118,7 +115,7 @@
     </article>
     <aside class="docs-toc" aria-label="Sommaire de l'article">
       <h3>Sur cette page</h3>
-      <nav class="toc-list" aria-label="Sur cette page"><span class="toc-indicator" aria-hidden="true"></span><a href="#corrections">Ce qui change dans cette version</a><a href="#regex">Regex : le détail UTF-8</a><a href="#paquets">Paquets : une désinstallation plus sûre</a><a href="#mise-a-jour">Mettre à jour et vérifier l&#x27;intégrité</a></nav>
+      <nav class="toc-list" aria-label="Sur cette page"><span class="toc-indicator" aria-hidden="true"></span><a href="#corrections">Ce qui change dans cette version</a><a href="#regex">Regex : le détail UTF-8</a><a href="#paquets">Paquets : une désinstallation plus sûre</a><a href="#mise-a-jour">Mettre à jour depuis la 2.2.0</a></nav>
       <a class="edit-link" href="https://github.com/Artleboss2/frython/issues/new" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg> Suggérer une correction</a>
     </aside>
   </div>
@@ -197,6 +194,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../../";</script>
 <script src="../../assets/js/search-index.js?v=3.5.0" defer></script>
-<script src="../../assets/js/site.js?v=61d3aa9d" defer></script>
+<script src="../../assets/js/site.js?v=b709454b" defer></script>
 </body>
 </html>
