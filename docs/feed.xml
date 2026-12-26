@@ -13,6 +13,14 @@
       <link>https://frython.dev/blog/</link>
     </image>
     <item>
+      <title>Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides</title>
+      <link>https://frython.dev/blog/frython-3-5-1-telechargement-natif/</link>
+      <guid isPermaLink="true">https://frython.dev/blog/frython-3-5-1-telechargement-natif/</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Release</category>
+      <description>Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s'il manque.</description>
+    </item>
+    <item>
       <title>Frython 3.5.0 : des textes plus légers et un binaire allégé</title>
       <link>https://frython.dev/blog/frython-3-5-0-memoire-affinee/</link>
       <guid isPermaLink="true">https://frython.dev/blog/frython-3-5-0-memoire-affinee/</guid>
