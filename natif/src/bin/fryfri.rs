@@ -13,6 +13,9 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+#[path = "../telechargement.rs"]
+mod telechargement;
+
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const DEPOT_DEFAUT: &str = "https://raw.githubusercontent.com/Artleboss2/fryfri/main/paquets";
 const API_LISTE_DEFAUT: &str = "https://api.github.com/repos/Artleboss2/fryfri/contents/paquets";
@@ -252,17 +255,11 @@ fn nom_paquet_valide(nom: &str) -> bool {
 }
 
 fn taille_lisible(octets: u64) -> String {
-    if octets < 1024 {
-        format!("{} o", octets)
-    } else if octets < 1024 * 1024 {
-        format!("{:.1} Ko", octets as f64 / 1024.0).replace('.', ",")
-    } else {
-        format!("{:.1} Mo", octets as f64 / (1024.0 * 1024.0)).replace('.', ",")
-    }
+    telechargement::taille_lisible(octets)
 }
 
 fn duree_lisible(secondes: f64) -> String {
-    format!("{:.1} s", secondes).replace('.', ",")
+    telechargement::duree_lisible(secondes)
 }
 
 fn sans_prefixe_verbeux(chemin: &Path) -> PathBuf {
@@ -481,23 +478,6 @@ fn afficher_succes(style: &Style, nom: &str, destination: &Path, mise_a_jour: bo
     println!();
 }
 
-fn trouver_curl() -> Option<&'static str> {
-    for programme in ["curl", "curl.exe"] {
-        let ok = Command::new(programme)
-            .arg("--version")
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false);
-        if ok {
-            return Some(programme);
-        }
-    }
-    None
-}
-
 fn trouver_frython() -> Option<PathBuf> {
     if let Some(valeur) = env::var_os("FRYTHON_BINAIRE") {
         let candidat = PathBuf::from(valeur);
@@ -529,85 +509,46 @@ fn trouver_frython() -> Option<PathBuf> {
 }
 
 fn telecharger(
-    curl: &'static str,
     url: &str,
     destination: &Path,
     nom: &str,
-) -> Result<(u64, String), Echec> {
-    let _ = fs::remove_file(destination);
-    let sortie = Command::new(curl)
-        .args([
-            "-sSL",
-            "--retry",
-            "2",
-            "--connect-timeout",
-            "15",
-            "--max-time",
-            "180",
-            "-H",
-            "User-Agent: fryfri",
-            "-o",
-        ])
-        .arg(destination)
-        .args(["-w", "%{http_code}"])
-        .arg(url)
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|_| {
-            Echec::nouveau(
-                "Téléchargement impossible",
-                vec!["Le programme « curl » n'a pas pu démarrer.".to_string()],
-            )
-        })?;
-    if !sortie.status.success() {
-        let _ = fs::remove_file(destination);
-        return Err(Echec::nouveau(
-            "Téléchargement impossible",
-            vec![
-                "Impossible de joindre le dépôt fryfri (vérifiez votre connexion Internet)."
-                    .to_string(),
-                format!("Adresse tentée : {}", url),
-            ],
-        ));
-    }
-    let code = String::from_utf8_lossy(&sortie.stdout).trim().to_string();
-    if !code.starts_with('2') {
-        let _ = fs::remove_file(destination);
-        if code == "404" {
-            return Err(Echec::nouveau(
+    progres: &telechargement::Progres,
+) -> Result<u64, Echec> {
+    match telechargement::telecharger(url, destination, telechargement::Options::default(), progres) {
+        Ok(resultat) => Ok(resultat.octets),
+        Err(erreur) => match erreur.statut {
+            Some(404) => Err(Echec::nouveau(
                 "Paquet introuvable",
                 vec![
                     format!("Le paquet « {} » n'existe pas dans le dépôt fryfri.", nom),
                     "Vérifiez l'orthographe du nom du paquet.".to_string(),
                     format!("Dépôt : {}/{}/{}.fy", URL_GITHUB, nom, nom),
                 ],
-            ));
-        }
-        let reponse = if code.is_empty() { "inconnu" } else { &code };
-        return Err(Echec::nouveau(
-            "Téléchargement impossible",
-            vec![
-                format!("Le dépôt a répondu avec le code HTTP {}.", reponse),
-                "Réessayez dans quelques instants.".to_string(),
-            ],
-        ));
+            )),
+            Some(code) => Err(Echec::nouveau(
+                "Téléchargement impossible",
+                vec![
+                    format!("Le dépôt a répondu avec le code HTTP {}.", code),
+                    if code == 403 || code == 429 {
+                        "Le dépôt limite temporairement les téléchargements. Réessayez dans quelques instants."
+                            .to_string()
+                    } else {
+                        "Réessayez dans quelques instants.".to_string()
+                    },
+                    format!("Adresse tentée : {}", url),
+                ],
+            )),
+            None => Err(Echec::nouveau(
+                "Téléchargement impossible",
+                vec![
+                    "Impossible de joindre le dépôt fryfri (vérifiez votre connexion Internet)."
+                        .to_string(),
+                    format!("Détail : {}", erreur.message),
+                    format!("Adresse tentée : {}", url),
+                ],
+            )),
+        },
     }
-    let taille = match fs::metadata(destination) {
-        Ok(m) => m.len(),
-        Err(_) => {
-            return Err(Echec::nouveau(
-                "Téléchargement incomplet",
-                vec!["Le fichier reçu n'a pas pu être enregistré.".to_string()],
-            ))
-        }
-    };
-    if taille == 0 {
-        return Err(Echec::nouveau(
-            "Téléchargement incomplet",
-            vec!["Le fichier reçu est vide.".to_string()],
-        ));
-    }
-    Ok((taille, code))
 }
 
 fn verifier_nom_fichier_integre(chemin: &str) -> Result<(), &'static str> {
@@ -950,9 +891,9 @@ fn installer_paquet_mode(
     let dossier_temp = env::temp_dir().join(format!("fryfri-{}", timestamp_unique()));
     let fichier_temp = dossier_temp.join(format!("{}.fy", nom));
     let resultat = (|| -> Result<PathBuf, Echec> {
-        let (frython, curl) = animer(style, 1, 4, "Préparation de l'installation", || None, {
+        let frython = animer(style, 1, 4, "Préparation de l'installation", || None, {
             let dossier_temp = dossier_temp.clone();
-            move || -> Result<(PathBuf, &'static str), Echec> {
+            move || -> Result<PathBuf, Echec> {
                 let frython = trouver_frython().ok_or_else(|| {
                     Echec::nouveau(
                         "Frython introuvable",
@@ -961,16 +902,6 @@ fn installer_paquet_mode(
                                 .to_string(),
                             "Installez Frython (ou ajoutez-le au PATH), puis relancez la commande."
                                 .to_string(),
-                        ],
-                    )
-                })?;
-                let curl = trouver_curl().ok_or_else(|| {
-                    Echec::nouveau(
-                        "Outil de téléchargement introuvable",
-                        vec![
-                            "Le programme « curl » est nécessaire pour télécharger les paquets."
-                                .to_string(),
-                            "Installez curl, puis relancez la commande.".to_string(),
                         ],
                     )
                 })?;
@@ -983,7 +914,7 @@ fn installer_paquet_mode(
                         )],
                     )
                 })?;
-                Ok((frython, curl))
+                Ok(frython)
             }
         })?;
         ligne_etape(
@@ -991,7 +922,7 @@ fn installer_paquet_mode(
             1,
             4,
             "Préparation terminée",
-            Some("Frython et curl prêts"),
+            Some("Frython prêt"),
         );
 
         let base = env::var("FRYFRI_DEPOT")
@@ -1001,32 +932,37 @@ fn installer_paquet_mode(
             .unwrap_or_else(|| DEPOT_DEFAUT.to_string());
         let url = format!("{}/{}/{}.fy", base, nom, nom);
 
+        let progres = telechargement::Progres::nouveau();
         let debut_telechargement = Instant::now();
-        let (taille, _code) = animer(
+        let taille = animer(
             style,
             2,
             4,
             "Téléchargement du paquet",
             {
-                let fichier_temp = fichier_temp.clone();
+                let progres = progres.clone();
                 move || {
-                    fs::metadata(&fichier_temp)
-                        .ok()
-                        .filter(|m| m.len() > 0)
-                        .map(|m| taille_lisible(m.len()))
+                    if progres.octets() > 0 || progres.total().is_some() {
+                        Some(progres.resume())
+                    } else {
+                        None
+                    }
                 }
             },
             {
                 let fichier_temp = fichier_temp.clone();
                 let url = url.clone();
                 let nom = nom.to_string();
-                move || telecharger(curl, &url, &fichier_temp, &nom)
+                let progres = progres.clone();
+                move || telecharger(&url, &fichier_temp, &nom, &progres)
             },
         )?;
+        let secondes = debut_telechargement.elapsed().as_secs_f64().max(0.000_001);
         let detail_telechargement = format!(
-            "{} en {}",
+            "{} en {} — {}",
             taille_lisible(taille),
-            duree_lisible(debut_telechargement.elapsed().as_secs_f64())
+            duree_lisible(secondes),
+            telechargement::vitesse_lisible(taille as f64 / secondes)
         );
         ligne_etape(
             style,
@@ -1785,66 +1721,30 @@ fn url_liste_paquets() -> String {
         .unwrap_or_else(|| API_LISTE_DEFAUT.to_string())
 }
 
-fn recuperer_texte(curl: &'static str, url: &str) -> Result<String, Echec> {
-    let sortie = Command::new(curl)
-        .args([
-            "-sSL",
-            "--retry",
-            "2",
-            "--connect-timeout",
-            "15",
-            "--max-time",
-            "60",
-            "-H",
-            "User-Agent: fryfri",
-            "-w",
-            "\n%{http_code}",
-        ])
-        .arg(url)
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|_| {
-            Echec::nouveau(
-                "Téléchargement impossible",
-                vec!["Le programme « curl » n'a pas pu démarrer.".to_string()],
-            )
-        })?;
-    if !sortie.status.success() {
-        return Err(Echec::nouveau(
-            "Téléchargement impossible",
-            vec![
-                "Impossible de joindre le dépôt fryfri (vérifiez votre connexion Internet)."
-                    .to_string(),
-                format!("Adresse tentée : {}", url),
-            ],
-        ));
-    }
-    let brut = String::from_utf8_lossy(&sortie.stdout);
-    let Some(coupure) = brut.rfind('\n') else {
-        return Err(Echec::nouveau(
-            "Réponse illisible",
-            vec![format!(
-                "Le dépôt a renvoyé une réponse inattendue pour {}.",
-                url
-            )],
-        ));
-    };
-    let code = brut[coupure + 1..].trim();
-    if !code.starts_with('2') {
-        let code = if code.is_empty() { "inconnu" } else { code };
-        let mut details = vec![format!("Le dépôt a répondu avec le code HTTP {}.", code)];
-        if code == "403" || code == "429" {
-            details.push(
-                "La liste publique est peut-être limitée temporairement. Réessayez dans quelques instants."
-                    .to_string(),
-            );
-        } else {
-            details.push("Réessayez dans quelques instants.".to_string());
+fn recuperer_texte(url: &str) -> Result<String, Echec> {
+    let octets = telechargement::recuperer_texte(url, telechargement::MAX_TEXTE).map_err(|erreur| {
+        let mut details = Vec::new();
+        match erreur.statut {
+            Some(code) => {
+                details.push(format!("Le dépôt a répondu avec le code HTTP {}.", code));
+                if code == 403 || code == 429 {
+                    details.push(
+                        "La liste publique est peut-être limitée temporairement. Réessayez dans quelques instants."
+                            .to_string(),
+                    );
+                } else {
+                    details.push("Réessayez dans quelques instants.".to_string());
+                }
+            }
+            None => {
+                details.push("Impossible de joindre le dépôt fryfri (vérifiez votre connexion Internet).".to_string());
+                details.push(format!("Détail : {}", erreur.message));
+            }
         }
         details.push(format!("Adresse tentée : {}", url));
-        return Err(Echec::nouveau("Téléchargement impossible", details));
-    }
-    Ok(brut[..coupure].to_string())
+        Echec::nouveau("Téléchargement impossible", details)
+    })?;
+    Ok(String::from_utf8_lossy(&octets).to_string())
 }
 
 fn extraire_noms_json(json: &str) -> Vec<String> {
@@ -1875,18 +1775,8 @@ fn extraire_noms_json(json: &str) -> Vec<String> {
 }
 
 fn lister_paquets_depot(style: &Style) -> Result<(), Echec> {
-    let curl = trouver_curl().ok_or_else(|| {
-        Echec::nouveau(
-            "Outil de téléchargement introuvable",
-            vec![
-                "Le programme « curl » est nécessaire pour lire la liste du dépôt."
-                    .to_string(),
-                "Installez curl, puis relancez la commande.".to_string(),
-            ],
-        )
-    })?;
     let url = url_liste_paquets();
-    let json = recuperer_texte(curl, &url)?;
+    let json = recuperer_texte(&url)?;
     let noms = extraire_noms_json(&json);
     if noms.is_empty() {
         return Err(Echec::nouveau(
@@ -1938,8 +1828,7 @@ fn noms_depot_optionnels() -> Option<Vec<String>> {
     if depot_personnalise && !api_personnalisee {
         return None;
     }
-    let curl = trouver_curl()?;
-    let json = recuperer_texte(curl, &url_liste_paquets()).ok()?;
+    let json = recuperer_texte(&url_liste_paquets()).ok()?;
     let noms = extraire_noms_json(&json);
     if noms.is_empty() {
         None
