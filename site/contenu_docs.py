@@ -63,6 +63,7 @@ pour i dans intervalle(5):
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
 {callout("info", "<p>Frython 3.5.0 affine la mémoire : les textes utilisent <code>Rc&lt;Box&lt;str&gt;&gt;</code> (8 octets de moins par chaîne : le pic du benchmark texte passe de 62,7 Mo en 3.4.0 à 57,4 Mo en 3.5.0), les listes d'entiers sont stockées en <code>Vec&lt;i64&gt;</code> compact (8 octets par élément), les listes de booléens en un octet par élément et les valeurs font 16 octets. Les listes partagent une seule fonction <code>compact()</code> et un seuil unique (<code>64</code>). Un 9e benchmark, <code>benchmarks/texte.fy</code> (300 000 chaînes uniques, dictionnaire de 60 000 mots et recherches), suit la mémoire des textes via <code>benchmarks/mesurer_memoire.py</code> ; Frython consomme moins de mémoire que CPython 3.14.3 sur les huit benchmarks de temps.</p>")}
+{callout("info", "<p><strong>Frython 3.5.1</strong> — <code>curl</code> laisse la place à un téléchargeur natif WinHTTP : écriture en flux (tampon de 256 Kio), reprise <code>Range</code>, 4 réessais avec attente croissante et 4 à 8 segments parallèles au-delà de 16 Mio ; la mémoire reste constante, même pour un fichier de plusieurs Go. <code>frython --update</code> met à jour <code>frython.exe</code> et <code>fryfri.exe</code> ensemble, et <code>frython --install</code> télécharge <code>fryfri.exe</code> automatiquement (SHA-256 vérifié) s'il manque.</p>")}
 <h3>Ce que Frython n'est pas (encore)</h3>
 <p>Frython n'est pas un paquet Python : les paquets Python externes qui exigent CPython (pip, extensions C) ne sont pas chargeables. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
 """)
@@ -78,7 +79,7 @@ _sec("installation", "Installation", "Installation", f"""
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
-# Frython 3.5.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.5.1 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -149,8 +150,8 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>frython --version</code>", "Afficher la version"],
     ["<code>frython --mots-cles</code>", "Lister les mots-clés, fonctions intégrées et modules"],
     ["<code>frython --aide</code>", "Afficher l'aide"],
-    ["<code>frython --update</code>", "Mettre à jour <code>frython.exe</code> depuis GitHub Releases (vérification SHA-256, Windows)"],
-    ["<code>frython --install NOM</code>", "Installer un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> (ex. <code>geometrie</code>), via <code>fryfri.exe</code> placé à côté de <code>frython.exe</code> ou dans le <code>PATH</code>. Un argument <code>.fy</code> ou un chemin est refusé ; alias : <code>--installer</code>, <code>-i</code>"],
+    ["<code>frython --update</code>", "Mettre à jour <code>frython.exe</code> et <code>fryfri.exe</code> depuis GitHub Releases (téléchargeur natif sans <code>curl</code>, vérification SHA-256, Windows)"],
+    ["<code>frython --install NOM</code>", "Installer un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> (ex. <code>geometrie</code>), via <code>fryfri.exe</code> placé à côté de <code>frython.exe</code> ou dans le <code>PATH</code> ; s'il manque, il est téléchargé automatiquement (SHA-256 vérifié). Un argument <code>.fy</code> ou un chemin est refusé ; alias : <code>--installer</code>, <code>-i</code>"],
     ["<code>frython --ajouter-paquet CHEMIN</code>", "Installer un paquet local : module <code>.fy</code> ou dossier avec <code>__init__.fy</code>"],
     ["<code>frython --paquets</code>", "Lister les paquets installés et les chemins de recherche"],
     ["<code>frython --retirer-paquet NOM</code>", "Désinstaller un paquet de <code>~/.frython/paquets</code>"],
@@ -164,10 +165,11 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
     ["<code>fryfri --paquets</code>", "Alias de <code>--liste-mes-paquets</code> : lister les paquets installés"],
     ["<code>fryfri --version</code> / <code>--aide</code>", "Version ou aide de <code>fryfri</code>"],
 ])}
-<p><code>frython --install geometrie</code> délègue à <code>fryfri.exe</code> (à placer à côté de <code>frython.exe</code> ou dans le <code>PATH</code> ; l'installateur Windows l'installe déjà) et récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Le nom se donne <strong>sans <code>.fy</code></strong> : un argument terminé par <code>.fy</code> ou contenant un chemin est refusé avec un message explicite qui renvoie vers <code>frython --ajouter-paquet</code>. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés ; <code>frython --install</code> accepte plusieurs noms à la suite. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir), <code>FRYFRI_API</code> (URL de la liste des paquets) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>). <code>fryfri --creer-paquet CHEMIN [NOM]</code> crée un paquet autonome <code>&lt;nom&gt;.fy</code> depuis un dossier (<code>__init__.fy</code>, <code>source/</code>), un paquet installé <code>&lt;nom&gt;/&lt;nom&gt;.fy</code> ou un fichier <code>.fy</code> seul. <code>fryfri --updater-paquets</code> met à jour tous les paquets installés présents dans le dépôt (les paquets locaux absents sont ignorés), <code>fryfri --liste-paquets</code> liste les paquets du dépôt, <code>fryfri --liste-mes-paquets</code> liste les paquets installés et <code>fryfri --stats</code> affiche les compteurs des opérations fryfri (enregistrés dans <code>~/.frython/fryfri_stats.txt</code>).</p>
+<p><code>frython --install geometrie</code> délègue à <code>fryfri.exe</code> (à placer à côté de <code>frython.exe</code> ou dans le <code>PATH</code> ; l'installateur Windows l'installe déjà ; s'il manque, la commande le télécharge automatiquement avec vérification SHA-256) et récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Le nom se donne <strong>sans <code>.fy</code></strong> : un argument terminé par <code>.fy</code> ou contenant un chemin est refusé avec un message explicite qui renvoie vers <code>frython --ajouter-paquet</code>. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés ; <code>frython --install</code> accepte plusieurs noms à la suite. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir), <code>FRYFRI_API</code> (URL de la liste des paquets) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>). <code>fryfri --creer-paquet CHEMIN [NOM]</code> crée un paquet autonome <code>&lt;nom&gt;.fy</code> depuis un dossier (<code>__init__.fy</code>, <code>source/</code>), un paquet installé <code>&lt;nom&gt;/&lt;nom&gt;.fy</code> ou un fichier <code>.fy</code> seul. <code>fryfri --updater-paquets</code> met à jour tous les paquets installés présents dans le dépôt (les paquets locaux absents sont ignorés), <code>fryfri --liste-paquets</code> liste les paquets du dépôt, <code>fryfri --liste-mes-paquets</code> liste les paquets installés et <code>fryfri --stats</code> affiche les compteurs des opérations fryfri (enregistrés dans <code>~/.frython/fryfri_stats.txt</code>).</p>
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
-<p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
-{code_block('''🐓 Frython 3.5.0 — Python en français (natif)
+<p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code> et <code>fryfri.exe</code>, vérifie leurs empreintes SHA-256 avec <code>SHA256SUMS.txt</code> et remplace les binaires après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
+<p>Le téléchargement n'utilise pas <code>curl</code> : <code>frython --update</code> et <code>fryfri</code> s'appuient sur un module Rust commun (<code>natif/src/telechargement.rs</code>) et sur WinHTTP. Le fichier est écrit en flux (tampon de 256 Kio), reprend après une coupure avec <code>Range</code>, réessaie 4 fois avec une attente croissante (429, 500, 502, 503, 504) et découpe les fichiers de plus de 16 Mio en 4 à 8 segments parallèles quand le serveur accepte <code>Accept-Ranges</code>. La mémoire reste constante, même pour un fichier de plusieurs Go ; <code>fryfri</code> affiche la taille, la durée et le débit réels.</p>
+{code_block('''🐓 Frython 3.5.1 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -217,7 +219,7 @@ prix = 1234.5
 afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
 liste = [10, 20, 30, 40, 50]
 afficher(liste[1:4], liste[::-1], liste[-1])
-d = {"langage": "Frython", "version": "3.5.0"}
+d = {"langage": "Frython", "version": "3.5.1"}
 afficher(d["langage"], longueur(d))''', "frython", "types.fy")}
 """)
 
