@@ -757,47 +757,49 @@
     });
   });
 
+  /* ---------- Filtres et recherche du registre de paquets ---------- */
+  const pkgSearch = $("[data-pkg-search]");
+
+  function applyPkgFilters() {
+    const cards = $$("[data-pkg-card]");
+    const activeFilter = $("[data-pkg-filter].is-active");
+    const cat = activeFilter ? activeFilter.dataset.pkgFilter : "all";
+    const q = pkgSearch ? normalize(pkgSearch.value.trim()) : "";
+    let shown = 0;
+    cards.forEach((card) => {
+      const okCat = cat === "all" || (card.dataset.category || "").split(" ").includes(cat);
+      const okQ = !q || normalize(card.dataset.search || card.textContent).includes(q);
+      card.hidden = !(okCat && okQ);
+      if (!card.hidden) shown += 1;
+    });
+    const empty = $("[data-pkg-empty]");
+    if (empty) empty.hidden = shown > 0 || !!$(".pkg-live-message");
+  }
+  window.FrythonFiltrerPaquets = applyPkgFilters;
+
   /* ---------- Filtres génériques (blog, packages) ---------- */
   function initFilterGroup(filterSel, itemSel) {
     const buttons = $$(filterSel);
     if (!buttons.length) return;
-    const items = $$(itemSel);
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const cat = btn.dataset.filter || btn.dataset.postFilter || btn.dataset.pkgFilter || "all";
         buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
-        const q = pkgSearch ? normalize(pkgSearch.value.trim()) : "";
-        items.forEach((item) => {
-          const okCat = cat === "all" || (item.dataset.category || "").split(" ").includes(cat);
-          const okQ = !q || normalize(item.dataset.search || item.textContent).includes(q);
-          item.hidden = !(okCat && okQ);
+        if (filterSel === "[data-pkg-filter]") {
+          applyPkgFilters();
+          return;
+        }
+        $$(itemSel).forEach((item) => {
+          item.hidden = !(cat === "all" || (item.dataset.category || "").split(" ").includes(cat));
         });
-        const empty = $("[data-pkg-empty]");
-        if (empty) empty.hidden = items.some((item) => !item.hidden);
       });
     });
   }
   initFilterGroup("[data-post-filter]", "[data-post-card]");
   initFilterGroup("[data-pkg-filter]", "[data-pkg-card]");
 
-  /* ---------- Recherche dans le registre de paquets ---------- */
-  const pkgSearch = $("[data-pkg-search]");
   if (pkgSearch) {
-    const cards = $$("[data-pkg-card]");
-    const empty = $("[data-pkg-empty]");
-    pkgSearch.addEventListener("input", () => {
-      const q = normalize(pkgSearch.value.trim());
-      let shown = 0;
-      cards.forEach((card) => {
-        const activeFilter = $("[data-pkg-filter].is-active");
-        const cat = activeFilter ? activeFilter.dataset.pkgFilter : "all";
-        const okCat = cat === "all" || (card.dataset.category || "").split(" ").includes(cat);
-        const okQ = !q || normalize(card.dataset.search || card.textContent).includes(q);
-        card.hidden = !(okCat && okQ);
-        if (!card.hidden) shown += 1;
-      });
-      if (empty) empty.hidden = shown > 0;
-    });
+    pkgSearch.addEventListener("input", applyPkgFilters);
   }
 
   /* ---------- Modale de détail d'un paquet ---------- */
@@ -830,9 +832,12 @@
       const close = $(".modal-close", pkgModal);
       if (close) close.focus();
     };
-    $$("[data-pkg-open]").forEach((card) =>
-      card.addEventListener("click", () => openPkg(card.dataset.pkgOpen))
-    );
+    document.addEventListener("click", (e) => {
+      const target = e.target;
+      const card = target && typeof target.closest === "function" ? target.closest("[data-pkg-open]") : null;
+      if (!card || pkgModal.contains(card)) return;
+      openPkg(card.dataset.pkgOpen);
+    });
     const closePkg = () => {
       if (pkgModal.hidden) return;
       pkgModal.hidden = true;
