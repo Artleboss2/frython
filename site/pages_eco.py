@@ -1064,12 +1064,9 @@ def build_blog():
         '<button class="filter-pill" type="button" data-post-filter="%s">%s</button>' % (k, e(lbl)) for k, lbl in CATEGORIES
     )
     featured_code = code_block(
-        '''mots = [f"chaîne-numéro-{i}" pour i dans intervalle(300000)]
-dictionnaire = ensemble()
-pour i dans intervalle(60000):
-    dictionnaire.ajouter(f"chaîne-numéro-{i}")
-afficher(longueur(mots), longueur(dictionnaire))''',
-        "frython", "texte.fy", compact=True,
+        '''frython --update
+frython --install geometrie''',
+        "powershell", "PowerShell", compact=True,
     )
 
     cards = []
@@ -1094,7 +1091,7 @@ afficher(longueur(mots), longueur(dictionnaire))''',
   </div>
   <div class="spotlight-card" style="padding:8px">
     {featured_code}
-    <p class="small muted" style="margin:10px 8px 4px">Benchmark texte : pic de mémoire de <strong>62,7 Mo</strong> (3.4.0) à <strong>57,4 Mo</strong> (3.5.0).</p>
+    <p class="small muted" style="margin:10px 8px 4px">Téléchargeur natif 3.5.1 : WinHTTP sans curl, reprise Range, réessais et segments parallèles au-delà de 16 Mio.</p>
   </div>
 </article>"""
 
@@ -1146,7 +1143,7 @@ afficher(longueur(mots), longueur(dictionnaire))''',
     <div class="section-head">
       <div class="eyebrow">Changelog</div>
       <h2>Notes de version &amp; migration</h2>
-      <p>Chronologie des versions publiées. Pour migrer depuis la 3.4.x, remplacez le binaire ou relancez l'installateur : la 3.5.0 affine la mémoire (textes Rc<Box<str>>, listes compactes unifiées, benchmark texte) et allège frython.exe sans rupture de syntaxe.</p>
+      <p>Chronologie des versions publiées. Pour migrer depuis la 3.4.x, remplacez le binaire ou relancez l'installateur : la 3.5.0 affine la mémoire (textes Rc<Box<str>>, listes compactes unifiées, benchmark texte) et allège frython.exe ; la 3.5.1 passe au téléchargement natif WinHTTP (sans curl), met à jour frython.exe et fryfri.exe ensemble et installe fryfri.exe automatiquement au besoin, sans rupture de syntaxe.</p>
     </div>
     <div class="timeline reveal">{timeline}</div>
   </section>
@@ -1172,7 +1169,7 @@ afficher(longueur(mots), longueur(dictionnaire))''',
     write("blog/index.html", page)
 
     add("blog", "Blog", "Blog, annonces & changelog Frython", "Article à la une, grille filtrable par catégorie, flux RSS, newsletter à venir et chronologie des versions.", "blog/", body="blog annonces changelog releases ingénierie tutoriel sécurité communauté flux rss newsletter", tags="blog changelog")
-    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 3.5.0", "Notes de version de Frython 3.5.0 (mémoire affinée : textes Rc<Box<str>>, benchmark texte, listes compactes unifiées, CI garde-fou), 3.4.0 (listes compactes, valeurs 16 octets, tri en place) et 2.4.0, 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 3.5.0 3.4.0 2.4.0 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes mémoire textes listes compactes", tags="changelog versions")
+    add("blog", "Blog · Changelog", "Changelog — versions 2.0.0 à 3.5.1", "Notes de version de Frython 3.5.1 (téléchargeur natif WinHTTP sans curl, reprise et segments parallèles, mise à jour de frython.exe et fryfri.exe, secours automatique de fryfri.exe), 3.5.0 (mémoire affinée : textes Rc<Box<str>>, benchmark texte, listes compactes unifiées, CI garde-fou), 3.4.0 (listes compactes, valeurs 16 octets, tri en place) et 2.4.0, 2.3.0, 2.2.1, 2.2.0, 2.1.1, 2.1.0 et 2.0.0 avec points de migration.", "blog/#changelog", body="changelog versions 3.5.1 3.5.0 3.4.0 2.4.0 2.3.0 2.2.1 2.2.0 2.1.1 2.1.0 2.0.0 migration notes mémoire textes listes compactes", tags="changelog versions")
     add("blog", "Blog · RSS", "Flux RSS et lettre mensuelle", "S'abonner au flux RSS 2.0 du blog Frython ; la newsletter n'est pas encore ouverte.", "blog/#newsletter", body="rss flux newsletter lettre mensuelle double opt-in", tags="rss newsletter")
 
     for a in ARTICLES:
