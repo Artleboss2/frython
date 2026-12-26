@@ -655,6 +655,8 @@ pub struct Class {
     pub bases: Vec<Rc<Class>>,
     pub methods: FxMap<Rc<str>, Value>,
     pub attrs: FxMap<Rc<str>, Value>,
+    /// Vrai pour les classes d'erreur prédéfinies et leurs sous-classes.
+    pub is_error: bool,
 }
 
 impl Class {
@@ -706,6 +708,8 @@ pub struct Exception {
     pub kind: String,
     pub message: String,
     pub trace: Vec<String>,
+    /// Noms des classes d'erreur parentes (ex. « ErreurValeur », « Erreur »).
+    pub bases: Vec<String>,
 }
 
 pub struct FileObj {
@@ -862,6 +866,15 @@ pub fn dict_rc_frozen() -> Rc<RefCell<DictData>> {
     d.borrow_mut().frozen = true;
     d
 }
+
+/// Types d'erreur canoniques, du plus général au plus précis.
+pub const ERROR_KINDS: &[&str] = &[
+    "ErreurValeur", "ErreurType", "ErreurNom", "ErreurIndex", "ErreurCle",
+    "ErreurDivisionZero", "ErreurFichier", "ErreurPermission", "ErreurAttribut",
+    "ErreurRecursion", "ErreurSyntaxe", "ErreurAssertion", "ErreurImport",
+    "ErreurDebordement", "ErreurArret", "ErreurFinFichier", "InterruptionClavier",
+    "ErreurOS", "ErreurRuntime", "ErreurTimeout", "ErreurUnicode",
+];
 
 /// Noms canoniques des erreurs (français) et alias anglais pour compatibilité.
 pub fn canonical_error(name: &str) -> Option<&'static str> {
