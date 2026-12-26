@@ -27,7 +27,7 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - `frython -c "afficher('Bonjour')"` — run direct code
 - `frython` — interactive REPL (`quitter()` to exit)
 - `frython --version`, `frython --aide`, `frython --mots-cles`
-- `frython --install nom` — install a package from Artleboss2/fryfri by name only, without `.fy` (e.g. `frython --install geometrie`); a `.fy` argument or a path is refused and points to `--ajouter-paquet`. Aliases: `--installer`, `-i`
+- `frython --install nom` — install a package from Artleboss2/fryfri by name only, without `.fy` (e.g. `frython --install geometrie`); a `.fy` argument or a path is refused and points to `--ajouter-paquet`. Aliases: `--installer`, `-i`. If `fryfri.exe` is missing next to `frython.exe` and not in `PATH`, it is downloaded from the latest release and SHA-256 checked automatically
 - `frython --ajouter-paquet chemin` — install a local `.fy` module or a package folder with `__init__.fy` into `~/.frython/paquets`
 - `frython --paquets` — list installed packages and search paths
 - `frython --retirer-paquet nom` — uninstall a package
@@ -40,7 +40,7 @@ Frython™ est un langage de programmation natif en français (mots-clés `si`, 
 - `fryfri --stats` — show counters of fryfri operations: packages created, installed, updated, uninstalled, currently installed (stored in `~/.frython/fryfri_stats.txt`)
 - `fryfri --version`, `fryfri --aide`
 - Environment: `FRYFRI_DEPOT` (repository base URL), `FRYFRI_API` (package list URL), `FRYTHON_BINAIRE` (frython path), `FRYFRI_ANIMATION=1` / `FRYFRI_SANS_ANIMATION=1`
-- `frython --update` — update `frython.exe` from GitHub Releases (Windows; downloads the binary, checks SHA-256 with `SHA256SUMS.txt`, tests `--version`)
+- `frython --update` — update `frython.exe` and `fryfri.exe` from GitHub Releases (Windows; native WinHTTP downloader without `curl`: streams to disk, resumes with `Range`, retries, 4–8 parallel segments above 16 MiB; checks SHA-256 with `SHA256SUMS.txt`, tests `--version`)
 
 ## Native modules (Rust, no external dependency)
 
