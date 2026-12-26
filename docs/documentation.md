@@ -53,7 +53,7 @@ pour i dans intervalle(5):
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
 - ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 3.5 bat CPython 3.14.3 sur les huit benchmarks comparés (temps et mémoire) : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
-- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, paquets autonomes `paquets/<nom>/<nom>.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …), dépôt communautaire `Artleboss2/fryfri` installé avec `frython --install <nom>` (nom sans `.fy`, 39 paquets : 13 officiels, `exemple` et 25 paquets 100 % Frython, dont 15 nouveaux) et 49 exemples dans `examples/`.
+- 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, paquets autonomes `paquets/<nom>/<nom>.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …), dépôt communautaire `Artleboss2/fryfri` installé avec `frython --install <nom>` (nom sans `.fy`, 45 paquets : 13 officiels, `exemple` et 31 paquets 100 % Frython, dont 15 inspirés de bibliothèques Python et 6 utilitaires) et 49 exemples dans `examples/`.
 - 📦 **Autonome** : un seul fichier `frython.exe` (environ 1,4 Mo), installateur Windows, aucune dépendance.
 - 🤖 **Amical avec les IA** : `llms.txt` et `llms-full.txt` permettent aux modèles de langage d'apprendre et de générer du code Frython correct.
 - 🎓 **Lisible** : la syntaxe par indentation et les mots-clés français en font un excellent langage d'apprentissage.
@@ -315,6 +315,22 @@ lever ErreurValeur("valeur invalide")
 affirmer x > 0, "x doit être positif"
 ```
 
+Les erreurs prédéfinies sont de vraies classes : on peut en hériter pour créer ses propres erreurs, attrapées par leur type ou par leurs parents.
+
+```python
+classe ErreurReseau(ErreurValeur):
+    passer
+
+classe ErreurConfig(Erreur):
+    déf __init__(soi, cle, detail):
+        soi.message = "configuration invalide pour « " + cle + " » : " + detail
+
+essayer:
+    lever ErreurReseau("délai dépassé")
+sauf ErreurValeur comme e:
+    afficher(e.type, e.message)   # ErreurReseau délai dépassé
+```
+
 ### Fichiers
 
 ```python
@@ -486,7 +502,7 @@ afficher(mesoutils.saluer("Frython"), mu.maths.carre(7))
 - Chaque module possède `__name__`, `__file__` et, pour un paquet, `__paquet__`.
 - **Chemins de recherche** : dossier du script, dossier courant, `bibliotheque/` du dossier courant, `bibliotheque/` et `paquets/` à côté de l'exécutable, `FRYTHONPATH` (séparateur `;` sous Windows, `:` ailleurs), `~/.frython/paquets`.
 - **Installation locale** : `frython --ajouter-paquet .\mon_paquet` copie un dossier avec `__init__.fy`, `<nom>.fy` ou un fichier `.fy` dans `~/.frython/paquets` ; `frython --paquets` liste le tout ; `frython --retirer-paquet nom` désinstalle.
-- **fryfri** : `frython --install nom` (nom **sans `.fy`**) délègue à `fryfri.exe` placé à côté de `frython.exe` (ou dans le `PATH`) et récupère `https://github.com/Artleboss2/fryfri/tree/main/paquets/nom/nom.fy`, vérifie le fichier, lance son script d'installation Frython et installe le paquet dans `~/.frython/paquets/nom/` (`nom.fy` et sous-modules éventuels). Un argument en `.fy` ou un chemin est refusé avec un message qui renvoie vers `frython --ajouter-paquet`. Les alias `frython --installer nom`, `frython -i nom` et `fryfri --installer nom` restent acceptés ; `fryfri --desinstaller nom` désinstalle, `fryfri --updater-paquets` met à jour tous les paquets installés, `fryfri --liste-mes-paquets` (alias `--paquets`) liste les paquets installés, `fryfri --liste-paquets` liste les paquets du dépôt et `fryfri --stats` affiche les compteurs des opérations fryfri (enregistrés dans `~/.frython/fryfri_stats.txt`). `fryfri --creer-paquet chemin [nom]` crée le fichier autonome `<nom>.fy` à partir d'un dossier `source/`, d'un dossier contenant `__init__.fy`, d'un paquet installé `<nom>/<nom>.fy` ou d'un fichier `.fy` seul. Le dépôt `fryfri` contient 39 paquets : les 13 paquets officiels, `exemple` et 25 paquets 100 % Frython (aucun appel Python) : les 10 paquets ajoutés en 2.4.0 (`analyseur_html`, `barre_progression`, `chemins`, `configuration`, `couleurs_terminal`, `donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml`, `videos`) et 15 nouveaux paquets inspirés de bibliothèques Python : `analyse_numerique` (scipy), `analyse_reseau` (python-nmap), `apprentissage` (scikit-learn), `arguments_cli` (argparse, click), `chiffrement` (cryptography), `donnees_fictives` (Faker), `gabarits` (Jinja2), `graphes` (networkx), `graphiques_texte` (matplotlib), `liens_web` (requests, urllib), `matrices` (numpy), `processeur` (Unicorn), `requetes_sql` (sqlite3, SQLAlchemy), `schemas` (pydantic) et `tableaux_donnees` (pandas). Son workflow GitHub Actions génère automatiquement `paquets/<nom>/<nom>.fy` à partir de `paquets/<nom>/source/`. La page Packages du site lit aussi la liste du dépôt en direct depuis GitHub.
+- **fryfri** : `frython --install nom` (nom **sans `.fy`**) délègue à `fryfri.exe` placé à côté de `frython.exe` (ou dans le `PATH`) et récupère `https://github.com/Artleboss2/fryfri/tree/main/paquets/nom/nom.fy`, vérifie le fichier, lance son script d'installation Frython et installe le paquet dans `~/.frython/paquets/nom/` (`nom.fy` et sous-modules éventuels). Un argument en `.fy` ou un chemin est refusé avec un message qui renvoie vers `frython --ajouter-paquet`. Les alias `frython --installer nom`, `frython -i nom` et `fryfri --installer nom` restent acceptés ; `fryfri --desinstaller nom` désinstalle, `fryfri --updater-paquets` met à jour tous les paquets installés, `fryfri --liste-mes-paquets` (alias `--paquets`) liste les paquets installés, `fryfri --liste-paquets` liste les paquets du dépôt et `fryfri --stats` affiche les compteurs des opérations fryfri (enregistrés dans `~/.frython/fryfri_stats.txt`). `fryfri --creer-paquet chemin [nom]` crée le fichier autonome `<nom>.fy` à partir d'un dossier `source/`, d'un dossier contenant `__init__.fy`, d'un paquet installé `<nom>/<nom>.fy` ou d'un fichier `.fy` seul. Le dépôt `fryfri` contient 45 paquets : les 13 paquets officiels, `exemple` et 31 paquets 100 % Frython (aucun appel Python) : les 10 paquets ajoutés en 2.4.0 (`analyseur_html`, `barre_progression`, `chemins`, `configuration`, `couleurs_terminal`, `donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml`, `videos`) et 15 nouveaux paquets inspirés de bibliothèques Python : `analyse_numerique` (scipy), `analyse_reseau` (python-nmap), `apprentissage` (scikit-learn), `arguments_cli` (argparse, click), `chiffrement` (cryptography), `donnees_fictives` (Faker), `gabarits` (Jinja2), `graphes` (networkx), `graphiques_texte` (matplotlib), `liens_web` (requests, urllib), `matrices` (numpy), `processeur` (Unicorn), `requetes_sql` (sqlite3, SQLAlchemy), `schemas` (pydantic), `tableaux_donnees` (pandas), ainsi que 6 nouveaux paquets utilitaires (`cache_lru`, `version_semantique`, `diff_texte`, `suggestions`, `planificateur`, `etats`). Son workflow GitHub Actions génère automatiquement `paquets/<nom>/<nom>.fy` à partir de `paquets/<nom>/source/`. La page Packages du site lit aussi la liste du dépôt en direct depuis GitHub.
 - La bibliothèque officielle `bibliotheque/` fournit 13 paquets prêts à l'emploi : `statistiques`, `geometrie`, `probabilites`, `chaines`, `structures`, `algorithmes`, `fractions`, `csv_simple`, `dates`, `validation`, `markdown_simple`, `unites` et `pourcentages`. Chaque paquet est un dossier avec `__init__.fy`, souvent complété par des sous-modules ; voir `bibliotheque/README.md`.
 - Les modules utilisateur s'exécutent en mode arbre (toutes les fonctionnalités du langage) ; les scripts principaux avec imports restent compilés en bytecode pour le code courant.
 - **Modules `.py` et packages namespace** : les modules `.py` compatibles avec la syntaxe Frython (alias français ou anglais) et les dossiers sans `__init__.fy`/`__init__.py` sont chargeables. Les paquets Python externes qui exigent CPython ou des extensions C (pip) ne le sont pas, et il n'y a pas d'API `Thread` générique : le multithread passe par les fonctions natives `parallelisme.*`.
@@ -533,6 +549,10 @@ Noms canoniques français (les alias anglais sont acceptés) :
 | `ErreurUnicode` | `UnicodeError` | erreur d'encodage |
 
 Un objet erreur expose `.message` et `.type`. Les traces d'appels sont affichées en français (« Pile d'appels (du plus ancien au plus récent) »).
+
+Les erreurs de syntaxe affichent le fichier, la ligne et la colonne, un extrait du code avec une flèche `^`, le message et un conseil. Les erreurs d'exécution affichent un titre lisible, le fichier, la pile d'appels et un conseil adapté au type d'erreur ; les assertions indiquent aussi la ligne fautive.
+
+Les noms d'erreurs prédéfinis sont des classes : `classe MonErreur(ErreurValeur): passer` crée une erreur personnalisée, attrapée par `sauf MonErreur`, `sauf ErreurValeur` ou `sauf Erreur`. Une sous-classe avec `__init__` peut construire son message ; `est_sous_classe` et `estinstance` tiennent compte de la hiérarchie.
 
 ---
 
