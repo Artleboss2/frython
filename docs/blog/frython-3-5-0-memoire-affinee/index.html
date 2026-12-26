@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frython 3.5.0 : des textes plus légers et un binaire allégé — Blog Frython™</title>
+<meta name="description" content="Frython 3.5.0 affine la mémoire des textes avec Rc&lt;Box&lt;str&gt;&gt;, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://frython.dev/blog/frython-3-5-0-memoire-affinee/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frython™">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Frython 3.5.0 : des textes plus légers et un binaire allégé">
+<meta property="og:description" content="Frython 3.5.0 affine la mémoire des textes avec Rc&lt;Box&lt;str&gt;&gt;, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.">
+<meta property="og:url" content="https://frython.dev/blog/frython-3-5-0-memoire-affinee/">
+<meta property="og:image" content="https://frython.dev/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython™ — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frython 3.5.0 : des textes plus légers et un binaire allégé">
+<meta name="twitter:description" content="Frython 3.5.0 affine la mémoire des textes avec Rc&lt;Box&lt;str&gt;&gt;, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.">
+<meta name="twitter:image" content="https://frython.dev/assets/img/og-image.png">
+<link rel="stylesheet" href="../../assets/css/site.css?v=17fc47f9">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Frython 3.5.0 : des textes plus légers et un binaire allégé","description":"Frython 3.5.0 affine la mémoire des textes avec Rc<Box<str>>, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"fr-FR","author":{"@type":"Person","name":"Arthur Godart","url":"https://github.com/Artleboss2"},"publisher":{"@type":"Organization","name":"Frython","logo":{"@type":"ImageObject","url":"https://frython.dev/assets/img/icone-512.png"}},"mainEntityOfPage":"https://frython.dev/blog/frython-3-5-0-memoire-affinee/","articleSection":"Release"}</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../../" aria-label="Frython™ — accueil">
+      <img src="../../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython™<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../../docs/">Docs</a><a href="../../playground/">Playground</a><a href="../../packages/">Packages</a><a href="../../blog/" class="is-current" aria-current="page">Blog</a><a href="../../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v3.5.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../../download/"><span>v3.5.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython™">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<div class="article-shell">
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <div class="post-meta"><span class="cat">Release</span><span>26 décembre 2026</span><span>6 min de lecture</span></div>
+        <h1>Frython 3.5.0 : des textes plus légers et un binaire allégé</h1>
+        <p class="lead">Frython 3.5.0 est la version de l&#x27;audit 3.4.0 : elle s&#x27;attaque à un poste resté en retrait, les chaînes de caractères, et range la mécanique interne sans changer la syntaxe. Le pic de mémoire du nouveau benchmark texte descend de 62,7 à 57,4 Mo, et frython.exe perd 116 224 octets.</p>
+        <div class="post-meta"><span>Par Arthur Godart, mainteneur Frython</span><span>·</span><a href="../">Retour au blog</a></div>
+      </header>
+      <div class="article-body"><h2 id="chaines">Chaînes plus légères : Rc&lt;Box&lt;str&gt;&gt;</h2>
+<p>En 3.4.0, les listes d'entiers et de booléens étaient déjà compactes, mais chaque texte portait encore un emballage plus large que nécessaire. La 3.5.0 remplace <code>Rc&lt;String&gt;</code> par <code>Rc&lt;Box&lt;str&gt;&gt;</code> : <code>Value</code> garde un pointeur de 8 octets et l'en-tête de chaque texte perd 8 octets. Sur un programme qui stocke des centaines de milliers de chaînes, la différence se voit directement sur le pic de mémoire de travail.</p>
+<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">texte.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython">mots <span class="tok-op">=</span> [<span class="tok-str">f&quot;chaîne-numéro-{i}&quot;</span> <span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">300000</span>)]
+<span class="tok-bi">dictionnaire</span> <span class="tok-op">=</span> <span class="tok-bi">ensemble</span>()
+<span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">60000</span>):
+    <span class="tok-bi">dictionnaire</span>.ajouter(<span class="tok-str">f&quot;chaîne-numéro-{i}&quot;</span>)
+<span class="tok-bi">afficher</span>(<span class="tok-bi">longueur</span>(mots), <span class="tok-bi">longueur</span>(<span class="tok-bi">dictionnaire</span>))</code></pre></div>
+<p>Ce programme est le cœur du nouveau 9e benchmark <code>benchmarks/texte.fy</code> : il construit 300 000 chaînes uniques, un dictionnaire de 60 000 mots et lance des recherches. Son pic de mémoire de travail passe de <strong>62,7 Mo en 3.4.0 à 57,4 Mo en 3.5.0</strong>, soit 5,3 Mo de moins. Le script <code>benchmarks/mesurer_memoire.py</code> mesure ce pic et accepte un binaire de référence pour comparer deux versions côte à côte.</p>
+<h2 id="listes">Un seul chef pour les listes compactes</h2>
+<p>Les listes d'entiers, de booléens et de valeurs savaient déjà devenir compactes, mais la règle était recopiée à plusieurs endroits avec un seuil de 64 parfois inclus, parfois exclu. La 3.5.0 regroupe la décision dans une seule fonction <code>compact()</code> et une seule constante <code>SEUIL_COMPACTAGE = 64</code>. Le comportement devient prévisible, et les conversions ne divergent plus d'un chemin de code à l'autre.</p>
+<h2 id="binaire">frython.exe perd sa copie de fryfri</h2>
+<p>Jusqu'à la 3.4.0, <code>frython.exe</code> embarquait une copie complète du code de <code>fryfri</code> pour la commande <code>frython --install</code>. La 3.5.0 retire cette copie : <code>frython --install</code> délègue à <code>fryfri.exe</code>, placé à côté de <code>frython.exe</code> ou dans le <code>PATH</code>. L'installateur Windows installe déjà les deux binaires.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Binaire</th><th>3.4.0</th><th>3.5.0</th><th>Écart</th></tr></thead><tbody><tr><td><code>frython.exe</code></td><td>1 506 304 octets</td><td>1 390 080 octets</td><td>−116 224 octets (−7,7 %)</td></tr></tbody></table></div><div class="callout callout-info"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Info</strong><p><strong>Mise à jour depuis une archive portable :</strong> si vous remplacez seulement <code>frython.exe</code>, ajoutez aussi <code>fryfri.exe</code> dans le même dossier pour continuer à utiliser <code>frython --install</code>. L'installateur et la page Téléchargements fournissent les deux fichiers.</p></div></div><h2 id="memoire">Les huit benchmarks mémoire restent devant CPython</h2>
+<p>Le travail sur les textes ne touche pas l'avantage mémoire des listes compactes : sur les huit benchmarks historiques, Frython 3.5 consomme moins de mémoire que CPython 3.14.3. Pic de mémoire de travail mesuré :</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Benchmark</th><th>Frython 3.5</th><th>CPython 3.14.3</th></tr></thead><tbody><tr><td><code>boucle</code></td><td>3,8 Mo</td><td>10,1 Mo</td></tr><tr><td><code>crible</code></td><td>9,4 Mo</td><td>55,8 Mo</td></tr><tr><td><code>comprehension</code></td><td>104,5 Mo</td><td>524 Mo</td></tr><tr><td><code>matrices</code></td><td>7,1 Mo</td><td>14,2 Mo</td></tr><tr><td><code>fibonacci</code></td><td>3,8 Mo</td><td>10,1 Mo</td></tr><tr><td><code>journal</code></td><td>5,1 Mo</td><td>13,2 Mo</td></tr><tr><td><code>images</code></td><td>7,6 Mo</td><td>17,2 Mo</td></tr><tr><td><code>empreintes</code></td><td>24,6 Mo</td><td>28,7 Mo</td></tr></tbody></table></div>
+<p>Le pic du benchmark <code>texte</code> s'ajoute à cette liste : 57,4 Mo en 3.5.0 contre 62,7 Mo en 3.4.0. La mesure est reproductible avec <code>python benchmarks/mesurer_memoire.py --reference &lt;frython-3.4.0.exe&gt;</code>.</p>
+<h2 id="tests">Tests et garde-fous</h2>
+<p>La version ajoute des tests unitaires Rust pour les listes compactes : promotion au 64e élément, copie indépendante, tri en place, taille de <code>Value</code> de 16 octets et de <code>StrRc</code> de 8 octets. Un test d'intégration couvre aussi <code>frython --update</code> de bout en bout : téléchargement simulé, vérification SHA-256, remplacement du binaire et retour arrière en cas d'échec.</p>
+<p>Le workflow GitHub Actions sert de garde-fou : tests Rust, 60 tests Python, 6 suites <code>.fy</code>, 49 exemples et vérification de cohérence des tailles et des empreintes. Le code mort, les paramètres ignorés et les branches dupliquées ont aussi été retirés.</p>
+<h2 id="telecharger">Télécharger Frython 3.5.0</h2>
+<p>La 3.5.0 ne change pas la syntaxe : remplacez le binaire ou relancez l'installateur Windows. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>Taille</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-3.5.0.exe</code></td><td>3,37 Mo</td><td><span class="small"><code>98c67a21e564e1c624aaa33839dba8b88b6e9a188d88aae8c3934daf2a03c0be</code></span></td></tr><tr><td><code>frython.exe</code></td><td>1,39 Mo</td><td><span class="small"><code>35606e2fa67e27eb4ab73d4c925c6796c403c55f9ad8a8bf8c95f0be44025f65</code></span></td></tr><tr><td><code>fryfri.exe</code></td><td>0,52 Mo</td><td><span class="small"><code>c3a0420579f7d9e0e0c5abe47b3dbf4fae98f1684d1ac863b1bbb050d3eccd68</code></span></td></tr></tbody></table></div>
+<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.0" target="_blank" rel="noopener">page de la version 3.5.0</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">Get-FileHash</span> frython.exe <span class="tok-num">-Algorithm</span> SHA256
+<span class="tok-fn">frython</span> <span class="tok-num">--version</span>
+<span class="tok-com"># Frython 3.5.0 — Python en français 🐓 (natif, sans Python)</span></code></pre></div>
+</div>
+      <div class="dl-actions mt-4">
+        <a class="btn btn-secondary btn-sm" href="../"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Tous les articles</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Réagir sur GitHub</a>
+      </div>
+    </article>
+    <aside class="docs-toc" aria-label="Sommaire de l'article">
+      <h3>Sur cette page</h3>
+      <nav class="toc-list" aria-label="Sur cette page"><span class="toc-indicator" aria-hidden="true"></span><a href="#chaines">Chaînes plus légères : Rc&lt;Box&lt;str&gt;&gt;</a><a href="#listes">Un seul chef pour les listes compactes</a><a href="#binaire">frython.exe perd sa copie de fryfri</a><a href="#memoire">Les huit benchmarks mémoire restent devant CPython</a><a href="#tests">Tests et garde-fous</a><a href="#telecharger">Télécharger Frython 3.5.0</a></nav>
+      <a class="edit-link" href="https://github.com/Artleboss2/frython/issues/new" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg> Suggérer une correction</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../../assets/img/logo.png" alt="Frython™" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v3.5.0</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> frython.dev · en ligne</div>
+        <div class="footer-sponsor">
+          <span class="footer-sponsor-label">Soutenir Frython™</span>
+          <span class="sponsor-embed"><iframe src="https://github.com/sponsors/Artleboss2/button" title="Sponsor Artleboss2" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe></span>
+        </div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../../download/">Télécharger</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../packages/">Packages</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../../docs/">Référence du langage</a></li><li><a href="../../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../../docs/#modules-natifs">Modules natifs</a></li><li><a href="../../docs/#benchmarks">Benchmarks</a></li><li><a href="../../llms.txt">llms.txt</a></li><li><a href="mailto:support@frython.dev">Support</a></li><li><a href="../../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../../community/">Rejoindre la communauté</a></li><li><a href="../../community/#contribuer">Devenir contributeur</a></li><li><a href="../../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/discussions" target="_blank" rel="noopener">Discussions GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../../community/#gouvernance">Gouvernance</a></li><li><a href="mailto:contact@frython.dev">Contact</a></li><li><a href="../../security/">Sécurité</a></li><li><a href="../../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../../community/#sponsors">Sponsors</a></li><li><a href="https://github.com/sponsors/Artleboss2" target="_blank" rel="noopener">GitHub Sponsors</a></li><li><a href="../../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../../legal/notice/">Mentions légales</a></li><li><a href="../../legal/pdf/">Documents PDF</a></li><li><a href="../../legal/privacy/">Confidentialité</a></li><li><a href="../../legal/cookies/">Cookies</a></li><li><a href="../../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../../legal/license/">Licence MIT</a></li><li><a href="../../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython™ · Code source sous <a href="../../legal/license/">licence MIT</a> · <a href="../../legal/trademarks/">marque &amp; logo</a></span>
+      <div class="legal-links"><a href="../../legal/notice/">Mentions légales</a><a href="../../legal/pdf/">Documents PDF</a><a href="../../legal/privacy/">Confidentialité</a><a href="../../legal/cookies/">Cookies</a><a href="../../legal/terms/">Conditions d&#x27;utilisation</a><a href="../../legal/license/">Licence</a><a href="../../legal/trademarks/">Marques</a><a href="../../security/">Sécurité</a><a href="../../legal/code-of-conduct/">Code de conduite</a><a href="../../legal/accessibility/">Accessibilité</a><a href="../../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../../legal/cookies/">politique de cookies</a> et <a href="../../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../../";</script>
+<script src="../../assets/js/search-index.js?v=3.5.0" defer></script>
+<script src="../../assets/js/site.js?v=b709454b" defer></script>
+</body>
+</html>
