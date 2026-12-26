@@ -3,6 +3,7 @@
 mod ast;
 mod builtins;
 mod crypto;
+mod diagnostic;
 mod ext_bytes;
 mod ext_str;
 mod extensions;
@@ -109,16 +110,56 @@ fn paquets_dir() -> PathBuf {
     PathBuf::from(home).join(".frython").join("paquets")
 }
 
-fn copier_dossier(src: &Path, dst: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(dst)?;
-    for ent in std::fs::read_dir(src)? {
-        let ent = ent?;
+const MAX_FICHIERS_PAQUET: usize = 1000;
+
+/// Vrai pour un lien symbolique ou un point de réparation Windows (jonction…).
+fn est_lien_ou_reparse(meta: &std::fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Copie un dossier de paquet en refusant les liens symboliques et les
+/// fichiers spéciaux (sécurité : rien ne doit sortir du dossier source).
+fn copier_dossier(src: &Path, dst: &Path, compteur: &mut usize) -> Result<(), String> {
+    std::fs::create_dir_all(dst)
+        .map_err(|e| format!("impossible de créer « {} » : {}", dst.display(), e))?;
+    let rd = std::fs::read_dir(src)
+        .map_err(|e| format!("impossible de lire « {} » : {}", src.display(), e))?;
+    for ent in rd {
+        let ent = ent.map_err(|e| format!("lecture de « {} » impossible : {}", src.display(), e))?;
         let p = ent.path();
         let d = dst.join(ent.file_name());
-        if p.is_dir() {
-            copier_dossier(&p, &d)?;
+        let meta = std::fs::symlink_metadata(&p)
+            .map_err(|e| format!("impossible d'inspecter « {} » : {}", p.display(), e))?;
+        if est_lien_ou_reparse(&meta) {
+            return Err(format!(
+                "lien symbolique ou jonction refusé dans le paquet : « {} »",
+                p.display()
+            ));
+        }
+        *compteur += 1;
+        if *compteur > MAX_FICHIERS_PAQUET {
+            return Err(format!(
+                "le paquet contient trop de fichiers (limite : {})",
+                MAX_FICHIERS_PAQUET
+            ));
+        }
+        if meta.is_dir() {
+            copier_dossier(&p, &d, compteur)?;
+        } else if meta.is_file() {
+            std::fs::copy(&p, &d)
+                .map_err(|e| format!("copie de « {} » impossible : {}", p.display(), e))?;
         } else {
-            std::fs::copy(&p, &d)?;
+            return Err(format!("type de fichier refusé dans le paquet : « {} »", p.display()));
         }
     }
     Ok(())
@@ -126,10 +167,23 @@ fn copier_dossier(src: &Path, dst: &Path) -> std::io::Result<()> {
 
 fn ajouter_paquet(chemin: &str) -> Result<String, String> {
     let src = Path::new(chemin);
+    let meta = match std::fs::symlink_metadata(src) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Err(format!("chemin introuvable : « {}", chemin));
+        }
+        Err(e) => return Err(format!("impossible d'inspecter « {} » : {}", chemin, e)),
+    };
+    if est_lien_ou_reparse(&meta) {
+        return Err(format!("lien symbolique ou jonction refusé : « {}", chemin));
+    }
     let dest_root = paquets_dir();
     std::fs::create_dir_all(&dest_root).map_err(|e| format!("impossible de créer « {} » : {}", dest_root.display(), e))?;
-    if src.is_dir() {
+    if meta.is_dir() {
         let nom = src.file_name().and_then(|n| n.to_str()).ok_or("nom de dossier invalide")?.to_string();
+        if !nom_paquet_valide(&nom) {
+            return Err(format!("nom de paquet invalide : « {}", nom));
+        }
         let a_init = src.join("__init__.fy").is_file();
         let a_principal = src.join(format!("{}.fy", nom)).is_file();
         if !a_init && !a_principal {
@@ -143,14 +197,18 @@ fn ajouter_paquet(chemin: &str) -> Result<String, String> {
         if dest.exists() {
             std::fs::remove_dir_all(&dest).map_err(|e| e.to_string())?;
         }
-        copier_dossier(src, &dest).map_err(|e| e.to_string())?;
+        let mut compteur = 0;
+        copier_dossier(src, &dest, &mut compteur)?;
         Ok(format!("Paquet « {} » installé dans {}", nom, dest.display()))
-    } else if src.is_file() {
+    } else if meta.is_file() {
         let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("");
         if ext != "fy" {
             return Err("un paquet fichier doit avoir l'extension .fy".to_string());
         }
         let nom = src.file_stem().and_then(|n| n.to_str()).ok_or("nom de fichier invalide")?;
+        if !nom_paquet_valide(nom) {
+            return Err(format!("nom de paquet invalide : « {} »", nom));
+        }
         let dest = dest_root.join(format!("{}.fy", nom));
         std::fs::copy(src, &dest).map_err(|e| e.to_string())?;
         Ok(format!("Module « {} » installé dans {}", nom, dest.display()))
@@ -325,7 +383,7 @@ fn execute_repl_source(interp: &mut Interpreter, source: &str) {
     let stmts = match parse_source(source) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("{}", e);
+            eprintln!("{}", crate::diagnostic::formater_source(source, "<console>", &e));
             return;
         }
     };
@@ -339,11 +397,17 @@ fn execute_repl_source(interp: &mut Interpreter, source: &str) {
                         if !matches!(v, Value::None) {
                             match interp.to_display(&v, true) {
                                 Ok(s) => println!("{}", s),
-                                Err(exc) => eprintln!("{}", interp.format_exception(&exc)),
+                                Err(exc) => eprintln!(
+                                    "{}",
+                                    interp.format_exception_source(&exc, Some(source), Some("<console>"))
+                                ),
                             }
                         }
                     }
-                    Err(exc) => eprintln!("{}", interp.format_exception(&exc)),
+                    Err(exc) => eprintln!(
+                        "{}",
+                        interp.format_exception_source(&exc, Some(source), Some("<console>"))
+                    ),
                 }
                 continue;
             }
@@ -351,7 +415,10 @@ fn execute_repl_source(interp: &mut Interpreter, source: &str) {
         match interp.exec_block(std::slice::from_ref(stmt), &globals) {
             Ok(_) => {}
             Err(exc) => {
-                eprintln!("{}", interp.format_exception(&exc));
+                eprintln!(
+                    "{}",
+                    interp.format_exception_source(&exc, Some(source), Some("<console>"))
+                );
                 break;
             }
         }
@@ -760,8 +827,25 @@ fn main() {
         path => {
             let source = match std::fs::read_to_string(path) {
                 Ok(s) => s,
-                Err(_) => {
-                    eprintln!("ErreurFichier: impossible de lire le fichier « {} »", path);
+                Err(e) => {
+                    let (genre, message) = match e.kind() {
+                        std::io::ErrorKind::NotFound => (
+                            "ErreurFichier",
+                            format!("le fichier « {} » est introuvable", path),
+                        ),
+                        std::io::ErrorKind::PermissionDenied => (
+                            "ErreurPermission",
+                            format!("accès refusé pour le fichier « {} »", path),
+                        ),
+                        _ => (
+                            "ErreurOS",
+                            format!("impossible de lire le fichier « {} » : {}", path, e),
+                        ),
+                    };
+                    eprintln!(
+                        "{}",
+                        diagnostic::formater_execution(path, None, genre, &message, &[])
+                    );
                     std::process::exit(1);
                 }
             };
