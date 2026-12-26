@@ -82,8 +82,9 @@ impl Sha256 {
             }
         }
         while data.len() >= 64 {
-            let block: &[u8; 64] = data[..64].try_into().unwrap();
-            Self::compress(&mut self.state, block);
+            let mut block = [0u8; 64];
+            block.copy_from_slice(&data[..64]);
+            Self::compress(&mut self.state, &block);
             data = &data[64..];
         }
         if !data.is_empty() {
