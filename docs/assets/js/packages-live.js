@@ -154,7 +154,8 @@
 
     var meta = make("div", "pkg-meta");
     if (info) {
-      meta.appendChild(make("span", "verified", "Vérifié"));
+      var nonOfficiel = info.badge && info.badge.indexOf("Non officiel") === 0;
+      meta.appendChild(make("span", nonOfficiel ? "" : "verified", nonOfficiel ? "Non officiel" : "Vérifié"));
       meta.appendChild(make("span", "", info.license || "MIT"));
       meta.appendChild(make("span", "", info.downloads || "Dépôt fryfri"));
       if (info.updated) meta.appendChild(make("span", "", info.updated));
