@@ -464,12 +464,55 @@ FRYFRI_PAQUETS = [
       "<code>filtrer</code>, <code>trier_par</code>, <code>grouper_par</code>, <code>joindre</code> et <code>pivoter</code> reproduisent les opérations courantes sans copie complète inutile.",
       "<code>formater(table, colonnes)</code> aligne les colonnes en texte pour l'affichage."],
      "tableaux donnees pandas tableau colonnes filtrer trier grouper joindre pivoter statistiques formater data"),
+    ("cache_lru", "cl", "data",
+     "Cache en mémoire à éviction LRU (least recently used) et mémorisation de fonctions.",
+     "CacheLRU, ranger, obtenir, obtenir_ou, contient, taille, est_vide, retirer, vider, cles, statistiques, instantane, memoise.",
+     ["Cache LRU de capacité fixe avec compteurs de succès, manques et évictions.",
+      "<code>ranger(cle, valeur)</code> évince la clé la moins récemment utilisée quand le cache est plein.",
+      "<code>memoise(fonction, capacite)</code> renvoie une version mémorisée de la fonction."],
+     "cache lru eviction memoise statistiques obtenir ranger retirer cles data"),
+    ("diff_texte", "dt", "data",
+     "Différences entre deux textes par lignes, mots ou caractères : opérations, similarité et diff unifié.",
+     "difference, similarite, plus_longue_sous_sequence, format_unifie, resume.",
+     ["<code>difference(a, b, mode)</code> renvoie les opérations egal, supprimer et ajouter.",
+      "<code>format_unifie(a, b, contexte, nom_a, nom_b)</code> produit un diff unifié avec hunks @@.",
+      "Limite de 1 000 000 de cases pour la plus longue sous-séquence commune."],
+     "diff texte difference similarite lcs format unifie lignes mots caracteres data"),
+    ("etats", "et", "cli data",
+     "Machines à états finis : transitions, gardes, actions, historique et diagramme Mermaid.",
+     "MachineEtats, ajouter_etat, ajouter_transition, declencher, peut_declencher, evenements_possibles, etat_courant, etats, transitions, historique, reinitialiser, etats_atteignables, verifier, diagramme_mermaid.",
+     ["<code>MachineEtats(etat_initial, nom)</code> crée une machine déterministe.",
+      "Une garde et une action reçoivent le contexte ; si l'action échoue, l'état ne change pas.",
+      "<code>diagramme_mermaid()</code> produit un diagramme stateDiagram-v2."],
+     "etats machine etats finis transition garde action historique mermaid cli data"),
+    ("planificateur", "pl", "cli data",
+     "Expressions cron à 5 champs : analyse, description en français, correspondance et prochaines dates.",
+     "analyser, decrire, correspond, prochaines, prochaine.",
+     ["Syntaxe cron : *, listes, plages, pas /n et alias @quotidien, @horaire, @hebdomadaire, @mensuel, @annuel.",
+      "<code>prochaine(expression, depart)</code> renvoie la première date AAAA-MM-JJ HH:MM.",
+      "<code>decrire(expression)</code> produit une phrase lisible en français."],
+     "planificateur cron planification date heure tache analyser decrire prochaine cli data"),
+    ("suggestions", "sg", "cli data",
+     "Distance d'édition de Levenshtein, similarité et propositions de correction.",
+     "distance, ratio, proches, meilleur, vouliez_vous_dire.",
+     ["<code>distance(a, b)</code> calcule la distance de Levenshtein.",
+      "<code>proches(terme, candidats, nombre, seuil)</code> classe les candidats par score.",
+      "<code>vouliez_vous_dire</code> renvoie une phrase prête à afficher."],
+     "suggestions levenshtein distance similarite correction faute frappe proches cli data"),
+    ("version_semantique", "vs", "cli data",
+     "Versions sémantiques : analyse, comparaison, plages, tri et incréments.",
+     "analyser, formater, comparer, comparer_texte, est_stable, satisfait, augmenter, trier, derniere.",
+     ["Plages avec virgules (ET), || (OU), =, !=, >, >=, <, <=, ^, ~ et jokers * x X.",
+      "<code>augmenter(version, niveau)</code> incrémente majeur, mineur ou correction.",
+      "<code>trier(versions)</code> classe du plus récent au plus ancien."],
+     "version semantique semver comparer satisfait plage trier augmenter cli data"),
 ]
 
 _PAQUETS_15_NOUVEAUX = {
     "analyse_numerique", "analyse_reseau", "apprentissage", "arguments_cli", "chiffrement",
     "donnees_fictives", "gabarits", "graphes", "graphiques_texte", "liens_web", "matrices",
     "processeur", "requetes_sql", "schemas", "tableaux_donnees",
+    "cache_lru", "diff_texte", "etats", "planificateur", "suggestions", "version_semantique",
 }
 
 for _p in FRYFRI_PAQUETS:
@@ -599,7 +642,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
       <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
     </div>
     {code_block(cmd_install, "powershell", "PowerShell")}
-    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Le dépôt compte 39 paquets : les 13 paquets officiels, <code>exemple</code> et " + str(nb_fryfri) + " paquets 100 % Frython, dont les " + str(len(nouveaux_noms)) + " nouveaux (" + liste_nouveaux + "), tous écrits en Frython pur, sans aucun appel Python. Les " + str(nb_fryfri) + " paquets du dépôt présents dans le catalogue : " + tous_liens + ".</p>
+    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Le dépôt compte 45 paquets : les 13 paquets officiels, <code>exemple</code> et " + str(nb_fryfri) + " paquets 100 % Frython, dont les " + str(len(nouveaux_noms)) + " nouveaux (" + liste_nouveaux + "), tous écrits en Frython pur, sans aucun appel Python. Les " + str(nb_fryfri) + " paquets du dépôt présents dans le catalogue : " + tous_liens + ".</p>
     {callout("warning", "<p><strong>Limites.</strong> Les packages namespace et les modules <code>.py</code> compatibles sont pris en charge depuis la 2.3.0. Pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes exigeant CPython ou des extensions C non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
     <div class="two-col mt-3">
       <div class="dl-card">
@@ -631,7 +674,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des {nb_fryfri} paquets 100 % Frython du dépôt fryfri (dont {len(nouveaux_noms)} nouveaux). Liste des paquets du dépôt lue en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib", tags="packages registre modules paquets en direct github")
+    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des {nb_fryfri} paquets 100 % Frython du dépôt fryfri (dont {len(nouveaux_noms)} nouveaux). Liste des paquets du dépôt lue en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib cache lru version semantique diff texte suggestions levenshtein planificateur cron etats machine mermaid", tags="packages registre modules paquets en direct github")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
