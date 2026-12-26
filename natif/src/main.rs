@@ -42,11 +42,11 @@ UTILISATION :
   frython -c \"afficher('Bonjour')\"  Exécute du code direct
   frython                       Lance la console interactive
   frython --mots-cles          Affiche les mots-clés et fonctions
-  frython --install NOM        Installe un paquet depuis le dépôt fryfri (via fryfri.exe, sans .fy)
+  frython --install NOM        Installe un paquet du dépôt fryfri (télécharge fryfri.exe s'il manque, sans .fy)
   frython --ajouter-paquet D   Installe un paquet local (.fy ou dossier avec __init__.fy)
   frython --paquets            Liste les paquets installés et les chemins de recherche
   frython --retirer-paquet N   Désinstalle un paquet
-  frython --update              Met à jour frython.exe depuis GitHub Releases
+  frython --update              Met à jour frython.exe et fryfri.exe depuis GitHub Releases
   frython --version             Affiche la version
   frython --aide                Affiche cette aide
 
@@ -554,32 +554,38 @@ fn installer_binaire_avec(
             dossier_parent, e
         )
     })?;
-    renommer(exe, &ancien).map_err(|e| {
-        format!(
-            "impossible de remplacer {} : {} (fermez les autres instances de Frython puis réessayez)",
-            exe.display(),
-            e
-        )
-    })?;
+    let ancien_present = exe.exists();
+    if ancien_present {
+        renommer(exe, &ancien).map_err(|e| {
+            format!(
+                "impossible de remplacer {} : {} (fermez les autres instances de Frython puis réessayez)",
+                exe.display(),
+                e
+            )
+        })?;
+    }
     if let Err(e) = renommer(&temporaire_local, exe) {
-        let _ = renommer(&ancien, exe);
+        if ancien_present {
+            let _ = renommer(&ancien, exe);
+        }
         let _ = std::fs::remove_file(&temporaire_local);
         return Err(format!("impossible d'installer le nouveau binaire : {}", e));
     }
     Ok(())
 }
 
-/// Vérifie que le binaire téléchargé répond bien `Frython <derniere>`.
+/// Vérifie que le binaire téléchargé répond bien `<Nom> <derniere>`.
 #[cfg_attr(not(windows), allow(dead_code))]
-fn verifier_version_executable(nouveau: &Path, derniere: &str) -> Result<(), String> {
+fn verifier_version_executable(nom: &str, nouveau: &Path, derniere: &str) -> Result<(), String> {
     let verif = Command::new(nouveau)
         .arg("--version")
         .output()
-        .map_err(|e| format!("le binaire téléchargé ne démarre pas : {}", e))?;
+        .map_err(|e| format!("le binaire {} téléchargé ne démarre pas : {}", nom, e))?;
     let texte = String::from_utf8_lossy(&verif.stdout);
-    if !verif.status.success() || !texte.contains(&format!("Frython {}", derniere)) {
+    if !verif.status.success() || !texte.contains(&format!("{} {}", nom, derniere)) {
         return Err(format!(
-            "le binaire téléchargé ne correspond pas à la version {} (sortie : {})",
+            "le binaire {} téléchargé ne correspond pas à la version {} (sortie : {})",
+            nom,
             derniere,
             texte.trim()
         ));
@@ -587,51 +593,72 @@ fn verifier_version_executable(nouveau: &Path, derniere: &str) -> Result<(), Str
     Ok(())
 }
 
-/// Télécharge les fichiers d'une mise à jour, vérifie l'empreinte SHA-256 et la version,
-/// puis remplace le binaire. Le téléchargement et la vérification de version sont injectables.
+/// Vérifie l'empreinte SHA-256 d'un fichier présent dans `sommes`.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn verifier_sha256(nom: &str, fichier: &Path, sommes: &str) -> Result<(), String> {
+    let attendu = extraire_empreinte(sommes, nom)
+        .ok_or_else(|| format!("empreinte SHA-256 de {} absente de SHA256SUMS.txt", nom))?;
+    let obtenu = crypto::sha256_file_hex(fichier)
+        .map_err(|e| format!("calcul SHA-256 impossible : {}", e))?;
+    if obtenu != attendu {
+        return Err(format!(
+            "empreinte SHA-256 incorrecte pour {} (attendu {}, obtenu {}) — téléchargement annulé",
+            nom, attendu, obtenu
+        ));
+    }
+    println!("Empreinte SHA-256 vérifiée pour {} : {}", nom, obtenu);
+    Ok(())
+}
+
+/// Télécharge `SHA256SUMS.txt` depuis `base` et renvoie son contenu.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn telecharger_sommes(
+    base: &str,
+    dossier: &Path,
+    telecharger: &mut dyn FnMut(&str, &Path, u64) -> Result<(), String>,
+) -> Result<String, String> {
+    let sommes = dossier.join("SHA256SUMS.txt");
+    telecharger(&format!("{}/SHA256SUMS.txt", base), &sommes, 32)?;
+    std::fs::read_to_string(&sommes)
+        .map_err(|e| format!("lecture de SHA256SUMS.txt impossible : {}", e))
+}
+
+/// Télécharge les fichiers d'une mise à jour, vérifie leur empreinte SHA-256 et leur version,
+/// puis remplace `frython.exe` et `fryfri.exe`. Le téléchargement et la vérification de version sont injectables.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn appliquer_mise_a_jour(
     exe: &Path,
     dossier: &Path,
     derniere: &str,
     telecharger: &mut dyn FnMut(&str, &Path, u64) -> Result<(), String>,
-    verifier_version: &dyn Fn(&Path, &str) -> Result<(), String>,
+    verifier_version: &dyn Fn(&str, &Path, &str) -> Result<(), String>,
 ) -> Result<(), String> {
+    let base = "https://github.com/Artleboss2/frython/releases/latest/download";
     let nouveau = dossier.join("frython.exe");
-    let sommes = dossier.join("SHA256SUMS.txt");
-    telecharger(
-        "https://github.com/Artleboss2/frython/releases/latest/download/frython.exe",
-        &nouveau,
-        100_000,
-    )?;
-    telecharger(
-        "https://github.com/Artleboss2/frython/releases/latest/download/SHA256SUMS.txt",
-        &sommes,
-        32,
-    )?;
-    let contenu = std::fs::read_to_string(&sommes)
-        .map_err(|e| format!("lecture de SHA256SUMS.txt impossible : {}", e))?;
-    let attendu = extraire_empreinte(&contenu, "frython.exe")
-        .ok_or_else(|| "empreinte SHA-256 de frython.exe absente de SHA256SUMS.txt".to_string())?;
-    let obtenu = crypto::sha256_file_hex(&nouveau)
-        .map_err(|e| format!("calcul SHA-256 impossible : {}", e))?;
-    if obtenu != attendu {
-        return Err(format!(
-            "empreinte SHA-256 incorrecte (attendu {}, obtenu {}) — mise à jour annulée",
-            attendu, obtenu
-        ));
-    }
-    println!("Empreinte SHA-256 vérifiée : {}", obtenu);
-    verifier_version(&nouveau, derniere)?;
+    let nouveau_fryfri = dossier.join("fryfri.exe");
+    telecharger(&format!("{}/frython.exe", base), &nouveau, 100_000)?;
+    let contenu = telecharger_sommes(base, dossier, telecharger)?;
+    verifier_sha256("frython.exe", &nouveau, &contenu)?;
+    telecharger(&format!("{}/fryfri.exe", base), &nouveau_fryfri, 100_000)?;
+    verifier_sha256("fryfri.exe", &nouveau_fryfri, &contenu)?;
+    verifier_version("Frython", &nouveau, derniere)?;
+    verifier_version("Fryfri", &nouveau_fryfri, derniere)?;
+    installer_binaire(&exe.with_file_name("fryfri.exe"), &nouveau_fryfri)?;
     installer_binaire(exe, &nouveau)
 }
 
-/// Supprime le reste d'une mise à jour précédente (`frython.exe.old`).
+/// Supprime les restes d'une mise à jour précédente (`frython.exe.old`, `fryfri.exe.old`).
 fn nettoyer_ancien_binaire() {
     if let Ok(exe) = std::env::current_exe() {
-        let ancien = PathBuf::from(format!("{}.old", exe.display()));
-        if ancien.is_file() {
-            let _ = std::fs::remove_file(&ancien);
+        let nom = if cfg!(windows) { "fryfri.exe" } else { "fryfri" };
+        let mut chemins = vec![PathBuf::from(format!("{}.old", exe.display()))];
+        if let Some(dossier) = exe.parent() {
+            chemins.push(PathBuf::from(format!("{}.old", dossier.join(nom).display())));
+        }
+        for ancien in chemins {
+            if ancien.is_file() {
+                let _ = std::fs::remove_file(&ancien);
+            }
         }
     }
 }
@@ -661,7 +688,7 @@ fn mettre_a_jour() -> Result<(), String> {
         return Ok(());
     }
     println!(
-        "Version {} disponible (actuelle : {}). Téléchargement de frython.exe…",
+        "Version {} disponible (actuelle : {}). Téléchargement de frython.exe et fryfri.exe…",
         derniere, VERSION
     );
     let exe = std::env::current_exe()
@@ -682,7 +709,7 @@ fn mettre_a_jour() -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&dossier);
     resultat?;
     println!(
-        "✅ Frython mis à jour vers {}. Relancez « frython » pour utiliser la nouvelle version.",
+        "✅ Frython et fryfri mis à jour vers {}. Relancez « frython » pour utiliser la nouvelle version.",
         derniere
     );
     Ok(())
@@ -708,13 +735,56 @@ fn trouver_fryfri() -> Option<PathBuf> {
     None
 }
 
+/// Télécharge `fryfri.exe` depuis la release de cette version, vérifie son SHA-256 et sa version,
+/// puis l'installe à côté de `frython.exe`. Sert quand `frython.exe` a été mis à jour seul depuis la 3.5.0.
+#[cfg(windows)]
+fn telecharger_fryfri_compagnon() -> Result<PathBuf, String> {
+    let exe = std::env::current_exe()
+        .map_err(|e| format!("impossible de trouver le binaire courant : {}", e))?;
+    let cible = exe.with_file_name("fryfri.exe");
+    let dossier = std::env::temp_dir().join(format!("fryfri-compagnon-{}", std::process::id()));
+    if dossier.exists() {
+        let _ = std::fs::remove_dir_all(&dossier);
+    }
+    std::fs::create_dir_all(&dossier)
+        .map_err(|e| format!("impossible de créer le dossier temporaire : {}", e))?;
+    let resultat = (|| -> Result<(), String> {
+        let base = format!("https://github.com/Artleboss2/frython/releases/download/v{}", VERSION);
+        let binaire = dossier.join("fryfri.exe");
+        println!("fryfri.exe est absent : téléchargement du binaire compagnon…");
+        let mut telecharger = |url: &str, destination: &Path, taille_min: u64| {
+            telecharger_fichier(url, destination, taille_min)
+        };
+        telecharger(&format!("{}/fryfri.exe", base), &binaire, 100_000)?;
+        let sommes = telecharger_sommes(&base, &dossier, &mut telecharger)?;
+        verifier_sha256("fryfri.exe", &binaire, &sommes)?;
+        verifier_version_executable("Fryfri", &binaire, VERSION)?;
+        installer_binaire(&cible, &binaire)
+    })();
+    let _ = std::fs::remove_dir_all(&dossier);
+    resultat?;
+    Ok(cible)
+}
+
+#[cfg(not(windows))]
+fn telecharger_fryfri_compagnon() -> Result<PathBuf, String> {
+    Err("les binaires précompilés ne sont publiés que pour Windows".to_string())
+}
+
 /// Délègue l'installation des paquets à fryfri.exe (binaire compagnon).
 fn installer_paquets_depot(noms: &[String]) -> i32 {
-    let Some(fryfri) = trouver_fryfri() else {
-        eprintln!("Erreur : fryfri.exe est introuvable à côté de frython.exe (ni dans le PATH).");
-        eprintln!("Téléchargez fryfri.exe depuis https://github.com/Artleboss2/frython/releases/latest");
-        eprintln!("ou utilisez l'installateur Windows, qui installe les deux binaires.");
-        return 1;
+    let fryfri = match trouver_fryfri() {
+        Some(chemin) => chemin,
+        None => match telecharger_fryfri_compagnon() {
+            Ok(chemin) => chemin,
+            Err(e) => {
+                eprintln!("Erreur : fryfri.exe est introuvable à côté de frython.exe (ni dans le PATH).");
+                eprintln!("Téléchargement automatique impossible : {}", e);
+                eprintln!("Téléchargez fryfri.exe depuis https://github.com/Artleboss2/frython/releases/latest");
+                eprintln!("ou utilisez l'installateur Windows, qui installe les deux binaires.");
+                return 1;
+            }
+        },
     };
     match Command::new(&fryfri).arg("--installer").args(noms).status() {
         Ok(statut) => statut.code().unwrap_or(1),
@@ -892,6 +962,18 @@ mod tests {
     }
 
     #[test]
+    fn installe_le_nouveau_binaire_sans_ancien() {
+        let base = dossier_test("maj-sans-ancien");
+        let exe = base.join("fryfri.exe");
+        let nouveau = base.join("nouveau.exe");
+        std::fs::write(&nouveau, b"nouveau").unwrap();
+        installer_binaire(&exe, &nouveau).unwrap();
+        assert_eq!(std::fs::read(&exe).unwrap(), b"nouveau");
+        assert!(!PathBuf::from(format!("{}.old", exe.display())).exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn echec_si_le_nouveau_binaire_est_absent() {
         let dossier = std::env::temp_dir().join(format!("frython-test-echec-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dossier);
@@ -921,31 +1003,42 @@ mod tests {
     }
 
     #[test]
-    fn mise_a_jour_complete_verifie_empreinte_et_remplace_le_binaire() {
+    fn mise_a_jour_complete_verifie_empreinte_et_remplace_les_binaires() {
         let base = dossier_test("maj-complete");
         let exe = base.join("frython.exe");
+        let fryfri = base.join("fryfri.exe");
         let fixtures = base.join("fixtures");
         let temporaire = base.join("temp");
         std::fs::create_dir_all(&fixtures).unwrap();
         std::fs::create_dir_all(&temporaire).unwrap();
         std::fs::write(&exe, b"ancien binaire").unwrap();
+        std::fs::write(&fryfri, b"ancien fryfri").unwrap();
         std::fs::write(fixtures.join("frython.exe"), b"nouveau binaire de test").unwrap();
+        std::fs::write(fixtures.join("fryfri.exe"), b"nouveau fryfri de test").unwrap();
         let empreinte = crypto::sha256_hex(b"nouveau binaire de test");
+        let empreinte_fryfri = crypto::sha256_hex(b"nouveau fryfri de test");
         std::fs::write(
             fixtures.join("SHA256SUMS.txt"),
-            format!("{} *frython.exe\n", empreinte),
+            format!("{} *frython.exe\n{} *fryfri.exe\n", empreinte, empreinte_fryfri),
         )
         .unwrap();
         let mut telecharger = faux_telechargement(fixtures);
-        let verifier = |nouveau: &Path, derniere: &str| {
+        let verifier = |nom: &str, nouveau: &Path, derniere: &str| {
             assert_eq!(derniere, "9.9.9");
-            assert_eq!(std::fs::read(nouveau).unwrap(), b"nouveau binaire de test");
+            match nom {
+                "Frython" => assert_eq!(std::fs::read(nouveau).unwrap(), b"nouveau binaire de test"),
+                "Fryfri" => assert_eq!(std::fs::read(nouveau).unwrap(), b"nouveau fryfri de test"),
+                autre => panic!("nom de binaire inattendu : {}", autre),
+            }
             Ok(())
         };
         appliquer_mise_a_jour(&exe, &temporaire, "9.9.9", &mut telecharger, &verifier).unwrap();
         assert_eq!(std::fs::read(&exe).unwrap(), b"nouveau binaire de test");
+        assert_eq!(std::fs::read(&fryfri).unwrap(), b"nouveau fryfri de test");
         let ancien = PathBuf::from(format!("{}.old", exe.display()));
+        let ancien_fryfri = PathBuf::from(format!("{}.old", fryfri.display()));
         assert_eq!(std::fs::read(&ancien).unwrap(), b"ancien binaire");
+        assert_eq!(std::fs::read(&ancien_fryfri).unwrap(), b"ancien fryfri");
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -965,7 +1058,7 @@ mod tests {
         )
         .unwrap();
         let mut telecharger = faux_telechargement(fixtures);
-        let verifier = |_: &Path, _: &str| -> Result<(), String> {
+        let verifier = |_: &str, _: &Path, _: &str| -> Result<(), String> {
             panic!("la version ne doit pas être vérifiée si l'empreinte est fausse")
         };
         let erreur = appliquer_mise_a_jour(&exe, &temporaire, "9.9.9", &mut telecharger, &verifier).unwrap_err();
@@ -973,6 +1066,38 @@ mod tests {
         assert_eq!(std::fs::read(&exe).unwrap(), b"ancien binaire");
         let ancien = PathBuf::from(format!("{}.old", exe.display()));
         assert!(!ancien.exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn mise_a_jour_annulee_si_l_empreinte_de_fryfri_est_fausse() {
+        let base = dossier_test("maj-empreinte-fryfri");
+        let exe = base.join("frython.exe");
+        let fryfri = base.join("fryfri.exe");
+        let fixtures = base.join("fixtures");
+        let temporaire = base.join("temp");
+        std::fs::create_dir_all(&fixtures).unwrap();
+        std::fs::create_dir_all(&temporaire).unwrap();
+        std::fs::write(&exe, b"ancien binaire").unwrap();
+        std::fs::write(&fryfri, b"ancien fryfri").unwrap();
+        std::fs::write(fixtures.join("frython.exe"), b"nouveau binaire de test").unwrap();
+        std::fs::write(fixtures.join("fryfri.exe"), b"nouveau fryfri de test").unwrap();
+        let empreinte = crypto::sha256_hex(b"nouveau binaire de test");
+        std::fs::write(
+            fixtures.join("SHA256SUMS.txt"),
+            format!("{} *frython.exe\n{} *fryfri.exe\n", empreinte, "0".repeat(64)),
+        )
+        .unwrap();
+        let mut telecharger = faux_telechargement(fixtures);
+        let verifier = |_: &str, _: &Path, _: &str| -> Result<(), String> {
+            panic!("la version ne doit pas être vérifiée si l'empreinte est fausse")
+        };
+        let erreur = appliquer_mise_a_jour(&exe, &temporaire, "9.9.9", &mut telecharger, &verifier).unwrap_err();
+        assert!(erreur.contains("fryfri.exe"), "{}", erreur);
+        assert_eq!(std::fs::read(&exe).unwrap(), b"ancien binaire");
+        assert_eq!(std::fs::read(&fryfri).unwrap(), b"ancien fryfri");
+        assert!(!PathBuf::from(format!("{}.old", exe.display())).exists());
+        assert!(!PathBuf::from(format!("{}.old", fryfri.display())).exists());
         let _ = std::fs::remove_dir_all(&base);
     }
 
