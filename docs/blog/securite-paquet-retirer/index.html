@@ -48,10 +48,10 @@
     </nav>
     <div class="nav-actions">
       <details class="version-menu">
-        <summary aria-label="Choisir la version">v3.4.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <summary aria-label="Choisir la version">v3.5.0 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="menu-panel">
-          <a href="../../download/"><span>v3.4.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
-          <a href="https://github.com/Artleboss2/frython/releases/tag/v3.4.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="../../download/"><span>v3.5.0 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.0" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
       </details>
@@ -88,8 +88,8 @@
 <span class="tok-fn">frython</span> <span class="tok-num">--paquets</span>                       <span class="tok-com"># liste les paquets installés</span>
 <span class="tok-fn">frython</span> <span class="tok-num">--retirer-paquet</span> mon_paquet     <span class="tok-com"># retire mon_paquet</span>
 <span class="tok-fn">frython</span> <span class="tok-num">--retirer-paquet</span> ..             <span class="tok-com"># refusé depuis la 2.2.1</span></code></pre></div><h2 id="integrite">Intégrité des binaires : SHA-256, pas encore de PGP</h2>
-<p>La sécurité d'une chaîne d'outils ne s'arrête pas au code : il faut aussi pouvoir vérifier ce que l'on télécharge. Chaque version publiée de Frython inclut un fichier <code>SHA256SUMS.txt</code> et les empreintes sont reproduites sur la page <a href="../../download/">Téléchargements</a>. Pour la version 3.4.0 :</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-3.4.0.exe</code></td><td><span class="small"><code>81c5cfd50dcbd56d88500bc9d840c146a3b55f193ad4a243d46f7369157ed7ba</code></span></td></tr><tr><td><code>frython.exe</code></td><td><span class="small"><code>a7e6957e4ccdd31ce0ffc2dfd8e6e67eed44dd52db5b35321e3e0ca25c9d57f7</code></span></td></tr></tbody></table></div>
+<p>La sécurité d'une chaîne d'outils ne s'arrête pas au code : il faut aussi pouvoir vérifier ce que l'on télécharge. Chaque version publiée de Frython inclut un fichier <code>SHA256SUMS.txt</code> et les empreintes sont reproduites sur la page <a href="../../download/">Téléchargements</a>. Pour la version 3.5.0 :</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-3.5.0.exe</code></td><td><span class="small"><code>98c67a21e564e1c624aaa33839dba8b88b6e9a188d88aae8c3934daf2a03c0be</code></span></td></tr><tr><td><code>frython.exe</code></td><td><span class="small"><code>35606e2fa67e27eb4ab73d4c925c6796c403c55f9ad8a8bf8c95f0be44025f65</code></span></td></tr></tbody></table></div>
 <div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">Get-FileHash</span> .\Frython-Setup-2.2.1.exe <span class="tok-num">-Algorithm</span> SHA256
 <span class="tok-fn">Get-FileHash</span> .\frython.exe <span class="tok-num">-Algorithm</span> SHA256</code></pre></div>
 <div class="callout callout-warning"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17h.01"/></svg><div><strong>Attention</strong><p><strong>Pas encore de signature PGP.</strong> Aucune clé PGP publique n'est publiée à ce jour et les binaires ne sont pas signés cryptographiquement. SHA-256 vérifie que le fichier n'a pas été altéré après la publication, mais provient du même canal HTTPS (GitHub Releases). Une signature détachée et une clé publiée sont souhaitables pour renforcer la chaîne de confiance.</p></div></div>
@@ -120,7 +120,7 @@
         <div class="footer-badges">
           <span class="badge">MIT</span>
           <span class="badge">Rust natif</span>
-          <span class="badge">v3.4.0</span>
+          <span class="badge">v3.5.0</span>
         </div>
         <div class="footer-status"><span class="dot dot-pulse"></span> frython.dev · en ligne</div>
         <div class="footer-sponsor">
@@ -182,7 +182,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../../";</script>
-<script src="../../assets/js/search-index.js?v=3.4.0" defer></script>
+<script src="../../assets/js/search-index.js?v=3.5.0" defer></script>
 <script src="../../assets/js/site.js?v=61d3aa9d" defer></script>
 </body>
 </html>
