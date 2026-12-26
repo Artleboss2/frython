@@ -7,7 +7,7 @@
 ### *Python en français, natif, sans Python à l'exécution — et plus rapide que CPython sur les scripts courants comme sur les gros travaux*
 
 [![Rust](https://img.shields.io/badge/Rust-natif-orange?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Version](https://img.shields.io/badge/Version-3.5.0-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
+[![Version](https://img.shields.io/badge/Version-3.5.1-blue?style=for-the-badge)](https://github.com/Artleboss2/frython/releases)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-✅%20Passés-brightgreen?style=for-the-badge)](tests_natif/)
 [![Docs](https://img.shields.io/badge/Documentation-📚-yellow?style=for-the-badge)](documentation.md)
@@ -144,7 +144,7 @@ Un paquet est un dossier avec `__init__.fy` ; un sous-module est un fichier `.fy
 
 **Chemins de recherche :** dossier du script, dossier courant, `bibliotheque/` (livré avec Frython et 13 paquets officiels), `FRYTHONPATH`, `~/.frython/paquets` (paquets installés par `frython --install NOM`).
 
-**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 3.5.0) propose les mêmes opérations. `frython --install` lui délègue l'installation : placez `fryfri.exe` à côté de `frython.exe` (ou dans le `PATH`) ; l'installateur Windows installe déjà les deux binaires.
+**fryfri — le dépôt de paquets Frython.** `frython --install NOM` installe un paquet du dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri) en donnant **seulement le nom, sans `.fy`** (ex. `frython --install geometrie`). Un argument terminé par `.fy` ou contenant un chemin est refusé : pour un fichier ou un dossier local, utilisez `frython --ajouter-paquet`. Le binaire `fryfri.exe` (publié avec Frython 3.5.1) propose les mêmes opérations. `frython --install` lui délègue l'installation : placez `fryfri.exe` à côté de `frython.exe` (ou dans le `PATH`) ; s'il manque, `frython --install` le télécharge automatiquement (SHA-256 vérifié) et l'installe à côté de `frython.exe`. L'installateur Windows installe déjà les deux binaires. `frython --update` met à jour `frython.exe` et `fryfri.exe` ensemble avec le téléchargeur natif WinHTTP (reprise `Range`, réessais, segments parallèles au-delà de 16 Mio, sans `curl`).
 
 ```powershell
 frython --install geometrie        # installe le paquet geometrie (nom sans .fy)
@@ -192,21 +192,21 @@ La bibliothèque officielle `bibliotheque/` contient 13 paquets : `statistiques`
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) ou la page [Téléchargements](https://frython.dev/download/) :
 
-- `Frython-Setup-3.5.0.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
-- `frython.exe` — l'exécutable natif autonome (environ 1,4 Mo), si vous ne voulez pas d'installateur.
+- `Frython-Setup-3.5.1.exe` — **installateur sombre moderne** (Inno Setup 6.6, titre sombre, fond personnalisé, page d'accueil et page d'options sur mesure, page de fin personnalisée). Installer pour l'utilisateur courant, sans droits administrateur ; ajoute `frython.exe` au `PATH`, associe les fichiers `.fy`, copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`.
+- `frython.exe` — l'exécutable natif autonome (1,46 Mo), si vous ne voulez pas d'installateur.
 - `fryfri.exe` — le binaire compagnon pour gérer les paquets du dépôt `fryfri` (également inclus dans l'installateur).
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
-> **fryfri** : la release 3.5.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.5.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
+> **fryfri** : la release 3.5.1 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.5.1.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
 
 ```powershell
 frython --version
-# Frython 3.5.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.5.1 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
 frython --mots-cles
-frython --update                   # mettre à jour frython.exe (Windows, SHA-256 vérifié)
+frython --update                   # mettre à jour frython.exe et fryfri.exe (Windows, SHA-256 vérifié, sans curl)
 frython --ajouter-paquet .\mon_paquet   # paquet local (.fy ou dossier)
 frython --install geometrie             # paquet du dépôt fryfri, nom sans .fy
 fryfri --version
@@ -264,7 +264,7 @@ frython
 ```
 
 ```text
-🐓 Frython 3.5.0 — Python en français (natif)
+🐓 Frython 3.5.1 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
