@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Articles du blog Frython et notes de version (changelog)."""
-from site_core import code_block, callout, table, icon, REPO, ISSUES, DISCUSSIONS, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE, SIZE_SETUP_COURT, SIZE_EXE_COURT
+from site_core import code_block, callout, table, icon, REPO, ISSUES, DISCUSSIONS, RELEASES, DL_SETUP, DL_EXE, DL_SUMS, VERSION, SHA_SETUP, SHA_EXE, SHA_FRIFRI, SIZE_SETUP_COURT, SIZE_EXE_COURT, SIZE_FRIFRI_COURT
 
 CATEGORIES = [
     ("release", "Release"),
@@ -28,6 +28,221 @@ def A(slug, title, category, date_iso, date_fr, read_time, excerpt, lead, sectio
 ARTICLES = []
 
 ARTICLES.append(A(
+    "frython-3-5-0-memoire-affinee",
+    "Frython 3.5.0 : des textes plus légers et un binaire allégé",
+    "release",
+    "2026-12-26", "26 décembre 2026", "6 min",
+    "Frython 3.5.0 affine la mémoire des textes avec Rc<Box<str>>, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.",
+    "Frython 3.5.0 est la version de l'audit 3.4.0 : elle s'attaque à un poste resté en retrait, les chaînes de caractères, et range la mécanique interne sans changer la syntaxe. Le pic de mémoire du nouveau benchmark texte descend de 62,7 à 57,4 Mo, et frython.exe perd 116 224 octets.",
+    [
+        S("chaines", "Chaînes plus légères : Rc<Box<str>>", f"""
+<p>En 3.4.0, les listes d'entiers et de booléens étaient déjà compactes, mais chaque texte portait encore un emballage plus large que nécessaire. La 3.5.0 remplace <code>Rc&lt;String&gt;</code> par <code>Rc&lt;Box&lt;str&gt;&gt;</code> : <code>Value</code> garde un pointeur de 8 octets et l'en-tête de chaque texte perd 8 octets. Sur un programme qui stocke des centaines de milliers de chaînes, la différence se voit directement sur le pic de mémoire de travail.</p>
+{code_block('''mots = [f"chaîne-numéro-{i}" pour i dans intervalle(300000)]
+dictionnaire = ensemble()
+pour i dans intervalle(60000):
+    dictionnaire.ajouter(f"chaîne-numéro-{i}")
+afficher(longueur(mots), longueur(dictionnaire))''', "frython", "texte.fy")}
+<p>Ce programme est le cœur du nouveau 9e benchmark <code>benchmarks/texte.fy</code> : il construit 300 000 chaînes uniques, un dictionnaire de 60 000 mots et lance des recherches. Son pic de mémoire de travail passe de <strong>62,7 Mo en 3.4.0 à 57,4 Mo en 3.5.0</strong>, soit 5,3 Mo de moins. Le script <code>benchmarks/mesurer_memoire.py</code> mesure ce pic et accepte un binaire de référence pour comparer deux versions côte à côte.</p>
+"""),
+        S("listes", "Un seul chef pour les listes compactes", """
+<p>Les listes d'entiers, de booléens et de valeurs savaient déjà devenir compactes, mais la règle était recopiée à plusieurs endroits avec un seuil de 64 parfois inclus, parfois exclu. La 3.5.0 regroupe la décision dans une seule fonction <code>compact()</code> et une seule constante <code>SEUIL_COMPACTAGE = 64</code>. Le comportement devient prévisible, et les conversions ne divergent plus d'un chemin de code à l'autre.</p>
+"""),
+        S("binaire", "frython.exe perd sa copie de fryfri", """
+<p>Jusqu'à la 3.4.0, <code>frython.exe</code> embarquait une copie complète du code de <code>fryfri</code> pour la commande <code>frython --install</code>. La 3.5.0 retire cette copie : <code>frython --install</code> délègue à <code>fryfri.exe</code>, placé à côté de <code>frython.exe</code> ou dans le <code>PATH</code>. L'installateur Windows installe déjà les deux binaires.</p>
+""" + table(["Binaire", "3.4.0", "3.5.0", "Écart"], [
+    ["<code>frython.exe</code>", "1 506 304 octets", "1 390 080 octets", "−116 224 octets (−7,7 %)"],
+]) + callout("info", "<p><strong>Mise à jour depuis une archive portable :</strong> si vous remplacez seulement <code>frython.exe</code>, ajoutez aussi <code>fryfri.exe</code> dans le même dossier pour continuer à utiliser <code>frython --install</code>. L'installateur et la page Téléchargements fournissent les deux fichiers.</p>")),
+        S("memoire", "Les huit benchmarks mémoire restent devant CPython", f"""
+<p>Le travail sur les textes ne touche pas l'avantage mémoire des listes compactes : sur les huit benchmarks historiques, Frython 3.5 consomme moins de mémoire que CPython 3.14.3. Pic de mémoire de travail mesuré :</p>
+{table(["Benchmark", "Frython 3.5", "CPython 3.14.3"], [
+    ["<code>boucle</code>", "3,8 Mo", "10,1 Mo"],
+    ["<code>crible</code>", "9,4 Mo", "55,8 Mo"],
+    ["<code>comprehension</code>", "104,5 Mo", "524 Mo"],
+    ["<code>matrices</code>", "7,1 Mo", "14,2 Mo"],
+    ["<code>fibonacci</code>", "3,8 Mo", "10,1 Mo"],
+    ["<code>journal</code>", "5,1 Mo", "13,2 Mo"],
+    ["<code>images</code>", "7,6 Mo", "17,2 Mo"],
+    ["<code>empreintes</code>", "24,6 Mo", "28,7 Mo"],
+])}
+<p>Le pic du benchmark <code>texte</code> s'ajoute à cette liste : 57,4 Mo en 3.5.0 contre 62,7 Mo en 3.4.0. La mesure est reproductible avec <code>python benchmarks/mesurer_memoire.py --reference &lt;frython-3.4.0.exe&gt;</code>.</p>
+"""),
+        S("tests", "Tests et garde-fous", """
+<p>La version ajoute des tests unitaires Rust pour les listes compactes : promotion au 64e élément, copie indépendante, tri en place, taille de <code>Value</code> de 16 octets et de <code>StrRc</code> de 8 octets. Un test d'intégration couvre aussi <code>frython --update</code> de bout en bout : téléchargement simulé, vérification SHA-256, remplacement du binaire et retour arrière en cas d'échec.</p>
+<p>Le workflow GitHub Actions sert de garde-fou : tests Rust, 60 tests Python, 6 suites <code>.fy</code>, 49 exemples et vérification de cohérence des tailles et des empreintes. Le code mort, les paramètres ignorés et les branches dupliquées ont aussi été retirés.</p>
+"""),
+        S("telecharger", "Télécharger Frython 3.5.0", f"""
+<p>La 3.5.0 ne change pas la syntaxe : remplacez le binaire ou relancez l'installateur Windows. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</p>
+{table(["Fichier", "Taille", "SHA-256"], [
+    [f"<code>Frython-Setup-{VERSION}.exe</code>", SIZE_SETUP_COURT, f"<span class=\"small\"><code>{SHA_SETUP}</code></span>"],
+    ["<code>frython.exe</code>", SIZE_EXE_COURT, f"<span class=\"small\"><code>{SHA_EXE}</code></span>"],
+    ["<code>fryfri.exe</code>", SIZE_FRIFRI_COURT, f"<span class=\"small\"><code>{SHA_FRIFRI}</code></span>"],
+])}
+<p>Les fichiers sont disponibles sur la <a href="{RELEASES}/tag/v{VERSION}" target="_blank" rel="noopener">page de la version {VERSION}</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+{code_block('''Get-FileHash frython.exe -Algorithm SHA256
+frython --version
+# Frython 3.5.0 — Python en français 🐓 (natif, sans Python)''', "powershell", "PowerShell")}
+"""),
+    ],
+    featured=True,
+))
+
+ARTICLES.append(A(
+    "frython-3-4-0-listes-compactes",
+    "Frython 3.4.0 : listes compactes et valeurs de 16 octets",
+    "release",
+    "2026-12-21", "21 décembre 2026", "6 min",
+    "Les listes d'entiers et de booléens passent en stockage compact, les valeurs tiennent en 16 octets et le tri comme les recherches s'effectuent en place. Pic de mémoire de comprehension : 360,9 Mo → 104,5 Mo.",
+    "Frython 3.4.0 est une version de mémoire. Elle change la façon dont les listes et les valeurs sont rangées en mémoire, sans modifier la syntaxe ni les fonctionnalités du langage. Le résultat est visible sur les huit benchmarks : Frython consomme désormais moins de mémoire que CPython 3.14.3 sur chacun d'eux.",
+    [
+        S("listes", "Des listes vraiment compactes", f"""
+<p>Jusqu'à la version précédente, une liste d'entiers rangeait des <code>Value</code> de 24 octets. La 3.4.0 stocke les listes d'entiers dans un <code>Vec&lt;i64&gt;</code> compact — 8 octets par élément — et les listes de booléens dans un octet par élément. Les créations en série comme <code>[1] * n</code> et les compréhensions d'entiers en profitent directement.</p>
+{code_block('''nombres = [i * i pour i dans intervalle(1_000_000)]
+afficher(nombres[999_999], longueur(nombres))''', "frython", "listes_compactes.fy")}
+<p>La conversion est déclenchée au-delà du seuil de 64 éléments ; une liste qui mélange plusieurs types reste une liste de valeurs classique. Les tests ajoutés en 3.5.0 protègent cette promotion, la copie indépendante et le tri en place.</p>
+"""),
+        S("valeurs", "Valeurs de 16 octets et tri en place", """
+<p>Les variantes chaîne, module, type et nombre complexe n'élargissent plus <code>Value</code> à 24 octets : une assertion vérifiée à la compilation garantit la taille de 16 octets. Le tri simple des listes d'entiers, de chaînes et de booléens, sans argument <code>key</code>, s'effectue désormais en place. Les opérations <code>retirer</code>, <code>compter</code>, <code>indice</code>, <code>dans</code> et les comparaisons de listes évitent aussi la copie complète de la liste.</p>
+""" + code_block('''nombres = [3, 1, 2]
+nombres.trier()
+afficher(nombres)          # [1, 2, 3]''', "frython", "tri_en_place.fy") + """
+<p>Le résultat est le même qu'avant, mais sans allocer une seconde liste pour trier.</p>
+"""),
+        S("memoire", "Ce que la mémoire montre", f"""
+<p>Le pic de mémoire de travail baisse sur quatre benchmarks :</p>
+{table(["Benchmark", "Mesure précédente", "Frython 3.4.0", "CPython 3.14.3"], [
+    ["<code>comprehension</code>", "360,9 Mo", "104,5 Mo", "524 Mo"],
+    ["<code>matrices</code>", "10,2 Mo", "7,1 Mo", "14,2 Mo"],
+    ["<code>images</code>", "9,3 Mo", "7,6 Mo", "17,2 Mo"],
+    ["<code>empreintes</code>", "26,1 Mo", "24,6 Mo", "28,7 Mo"],
+])}
+<p>Sur les huit benchmarks, Frython 3.4.0 passe sous CPython 3.14.3 en mémoire : <code>boucle</code> 3,8 Mo contre 10,1 Mo, <code>crible</code> 9,4 Mo contre 55,8 Mo, <code>fibonacci</code> 3,8 Mo contre 10,1 Mo et <code>journal</code> 5,1 Mo contre 13,2 Mo. Les temps d'exécution des huit benchmarks comparés restent mesurés à l'avantage de Frython, avec <code>fib(35)</code> en 0,014 s grâce au palier entier mémoïsé.</p>
+{callout("info", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython utilisent les modules natifs Rust et leurs threads, alors que les scripts Python s'appuient sur la bibliothèque standard sans extension C. La mémoire est le pic de mémoire de travail relevé pendant l'exécution du même script dans les deux langages.</p>")}
+"""),
+        S("mettre-a-jour", "Mettre à jour vers 3.4.0", f"""
+<p>La 3.4.0 est compatible avec le code écrit pour la 2.4.0 : aucune syntaxe ne change. Remplacez <code>frython.exe</code> ou relancez l'installateur Windows ; les paquets de <code>~/.frython/paquets</code> sont conservés. La release publie <code>frython.exe</code>, <code>fryfri.exe</code>, <code>Frython-Setup-3.4.0.exe</code> et <code>SHA256SUMS.txt</code>.</p>
+<p>Fichiers et notes d'origine : <a href="{RELEASES}/tag/v3.4.0" target="_blank" rel="noopener">page GitHub de la version 3.4.0</a>.</p>
+"""),
+    ],
+))
+
+ARTICLES.append(A(
+    "frython-2-4-0-install-et-paquets",
+    "Frython 2.4.0 : frython --install NOM et dix paquets 100 % Frython",
+    "release",
+    "2026-12-21", "21 décembre 2026", "6 min",
+    "La commande frython --install attend maintenant seulement le nom du paquet, sans .fy. Dix nouveaux paquets Frython rejoignent le dépôt fryfri, et fryfri.exe entre dans la release et l'installateur.",
+    "Frython 2.4.0 simplifie l'installation des paquets et étoffe le catalogue. Le binaire compagnon fryfri.exe devient un composant officiel de la release, et dix paquets écrits en Frython pur — sans aucun appel Python — arrivent dans le dépôt Artleboss2/fryfri.",
+    [
+        S("install", "frython --install NOM, sans .fy", f"""
+<p>Avec la 2.4.0, <code>frython --install geometrie</code> suffit : le nom se donne seul, sans extension ni chemin. La commande, qui s'appuie encore sur le code <code>fryfri</code> intégré au binaire, récupère le fichier <code>paquets/geometrie/geometrie.fy</code> du dépôt <code>Artleboss2/fryfri</code>, vérifie sa structure, lance son script d'installation et l'installe dans <code>~/.frython/paquets/geometrie/</code>.</p>
+{code_block('''frython --install geometrie          # nom du paquet seulement, sans .fy
+frython --install donnees_json        # autre paquet du dépôt fryfri
+frython --ajouter-paquet mon_paquet   # paquet local : dossier ou fichier .fy
+frython --install mon_paquet.fy       # refusé : renvoie vers --ajouter-paquet''', "powershell", "PowerShell")}
+<p>Un argument terminé par <code>.fy</code> ou contenant un chemin est refusé avec un message explicite qui renvoie vers <code>frython --ajouter-paquet</code>, réservé aux paquets locaux. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés.</p>
+<p>Chaque fichier <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code> est un paquet autonome généré automatiquement par GitHub Actions à partir du dossier <code>source/</code> du paquet. Le dépôt contient, à la sortie de la 2.4.0, 24 paquets : les 13 paquets officiels, <code>exemple</code> et les 10 nouveaux paquets 100 % Frython.</p>
+"""),
+        S("paquets", "Dix nouveaux paquets 100 % Frython", f"""
+<p>Les dix paquets ajoutés en 2.4.0 fonctionnent tous sur des chaînes ou des structures Frython, sans appel Python et sans dépendance externe :</p>
+{table(["Paquet", "Inspiré de", "Ce qu'il fait"], [
+    ["<code>donnees_json</code>", "json", "Analyse et génère du JSON (objets, tableaux, chaînes, nombres, booléens, Rien)."],
+    ["<code>texte_yaml</code>", "PyYAML", "Analyse et génère un sous-ensemble courant de YAML."],
+    ["<code>chemins</code>", "pathlib, os.path", "Normalise, joint et analyse des chemins de fichiers sur chaînes."],
+    ["<code>couleurs_terminal</code>", "colorama", "Produit des séquences ANSI : couleurs, styles et bandeaux."],
+    ["<code>barre_progression</code>", "tqdm", "Formate barres de progression, débits, durées et temps restant."],
+    ["<code>tableau_texte</code>", "tabulate", "Aligne des tableaux en texte (Unicode, ASCII, Markdown)."],
+    ["<code>analyseur_html</code>", "BeautifulSoup", "Extrait balises, attributs, liens, images, tableaux et texte brut."],
+    ["<code>videos</code>", "yt-dlp", "Analyse adresses vidéo, identifiants YouTube et manifestes M3U8."],
+    ["<code>texte_emballage</code>", "textwrap", "Emballage, indentation, troncature, centrage et colonnes."],
+    ["<code>configuration</code>", "configparser", "Lit et écrit des fichiers INI : sections, clés typées, fusion."],
+])}
+{code_block('''frython --install donnees_json
+importer donnees_json
+
+donnees = donnees_json.analyser('{"nom": "Frython", "version": 2}')
+afficher(donnees["nom"])''', "frython", "essai_json.fy")}
+<p>Le paquet <code>videos</code> illustre le choix du dépôt : il reconnaît les adresses <code>youtube.com/watch?v=ID</code>, <code>youtu.be/ID</code>, shorts, embed et live, analyse un manifeste HLS M3U8 et prépare un nom de fichier sûr, sans ouvrir de connexion réseau. Les neuf autres paquets suivent la même règle : des fonctions pures, testables, qui renvoient du texte ou des structures Frython.</p>
+"""),
+        S("fryfri-exe", "fryfri.exe dans la release et dans l'installateur", """
+<p>La 2.4.0 publie pour la première fois <code>fryfri.exe</code> à côté de <code>frython.exe</code>, dans l'archive de release comme dans l'installateur Windows. L'installateur ajoute les deux binaires au <code>PATH</code>. <code>fryfri.exe</code> sert aussi hors de <code>frython --install</code> :</p>
+""" + code_block('''fryfri --installer geometrie     # installer un paquet du dépôt
+fryfri --desinstaller geometrie   # retirer un paquet installé
+fryfri --paquets                    # lister les paquets installés''', "powershell", "PowerShell") + """
+"""),
+        S("benchmarks", "Performances et release", f"""
+<p>Les performances restent celles de la 2.3.0 : sur les huit benchmarks comparés à CPython 3.14.3, Frython mène sur les huit, avec par exemple <code>boucle</code> en 0,47 s contre 4,05 s, <code>comprehension</code> en 0,46 s contre 5,25 s et <code>fib(35)</code> en 0,014 s contre 2,61 s. La note de mesure reste la même : <code>journal</code>, <code>images</code> et <code>empreintes</code> utilisent les modules natifs Rust et leurs threads côté Frython, et <code>fibonacci</code> bénéficie de la mémoïsation automatique du palier entier.</p>
+<p>La release 2.4.0 publie <code>frython.exe</code>, <code>fryfri.exe</code>, <code>Frython-Setup-2.4.0.exe</code> et <code>SHA256SUMS.txt</code> : <a href="{RELEASES}/tag/v2.4.0" target="_blank" rel="noopener">page GitHub de la version 2.4.0</a>.</p>
+"""),
+    ],
+))
+
+ARTICLES.append(A(
+    "frython-2-3-0-generateurs-et-coroutines",
+    "Frython 2.3.0 : générateurs, coroutines et imports Python",
+    "release",
+    "2026-12-20", "20 décembre 2026", "7 min",
+    "Générateurs avec rendement, blocs avec, coroutines asynchrone/attendre, .format(), modules .py et packages namespace : Frython 2.3.0 comble les grands écarts avec Python et accélère les compréhensions, SHA-256 et le multithread.",
+    "Frython 2.3.0 est la version de compatibilité : elle ajoute les constructions Python qui manquaient encore et optimise plusieurs chemins internes. Les coroutines restent séquentielles, sans boucle d'événements intégrée, mais le langage couvre désormais générateurs, contextes, imports .py et paquets namespace.",
+    [
+        S("generateurs", "Générateurs paresseux avec rendement", f"""
+<p>La 2.3.0 introduit les fonctions génératrices : elles produisent leurs valeurs une par une avec <code>rendement</code> (ou <code>yield</code>). L'objet générateur se parcourt avec <code>pour</code>, se convertit avec <code>liste()</code> et accepte <code>envoyer()</code> pour transmettre une valeur au code suspendu. La syntaxe <code>(x pour x dans ...)</code> reste acceptée et évaluée comme une liste, par souci de simplicité.</p>
+{code_block('''déf compter_jusqua(n):
+    pour i dans intervalle(n):
+        rendement i
+
+afficher(liste(compter_jusqua(4)))   # [0, 1, 2, 3]''', "frython", "generateur.fy")}
+"""),
+        S("avec", "Blocs avec et coroutines", f"""
+<p>Le bloc <code>avec</code> (alias <code>with</code>) appelle les méthodes <code>__enter__</code>/<code>__exit__</code> d'un objet — ou <code>__entrer__</code>/<code>__sortir__</code> — et ferme automatiquement les fichiers. C'est le compagnon naturel des générateurs et des ressources à libérer.</p>
+{code_block('''classe Zone:
+    déf __init__(soi, nom):
+        soi.nom = nom
+    déf __enter__(soi):
+        afficher("entrée", soi.nom)
+        retourner soi
+    déf __exit__(soi, type_erreur, erreur, trace):
+        afficher("sortie", soi.nom)
+
+avec Zone("demo") comme z:
+    afficher("dans", z.nom)''', "frython", "bloc_avec.fy")}
+<p>Les coroutines utilisent <code>asynchrone</code> et <code>attendre</code>. Elles s'exécutent séquentiellement : <code>attendre</code> lance la coroutine appelée et rend son résultat, sans boucle d'événements intégrée. Le langage ne prétend pas remplacer un moteur asynchrone complet ; il rend la syntaxe et l'exécution de base disponibles.</p>
+{code_block('''asynchrone déf charger(nom):
+    retourner "contenu:" + nom
+
+asynchrone déf principal():
+    texte = attendre charger("config")
+    afficher(texte)
+
+attendre principal()''', "frython", "coroutine.fy")}
+"""),
+        S("python", "format, eval/exec, imports .py et packages namespace", f"""
+<p>La méthode <code>.format()</code> et son alias <code>.formater()</code> complètent les f-strings : <code>"{{}} et {{}}".format("un", "deux")</code> renvoie <code>un et deux</code>. Les fonctions intégrées <code>eval</code> et <code>exec</code> (alias <code>evaluer</code>/<code>executer</code>) sont disponibles pour les scripts qui en ont besoin.</p>
+<p>Le chargeur de modules accepte maintenant les modules <code>.py</code> compatibles avec la syntaxe Frython (alias français ou anglais) et les packages namespace, c'est-à-dire les dossiers sans <code>__init__.fy</code> ni <code>__init__.py</code>. Les imports <code>de … importer</code> et <code>from … import *</code> suivent le comportement de Python. Les paquets Python externes qui exigent CPython ou une extension C ne sont toujours pas chargeables.</p>
+{code_block('''afficher("{} et {}".format("un", "deux"))
+afficher("{} et {}".formater("un", "deux"))''', "frython", "format.fy")}
+"""),
+        S("optimisations", "Optimisations : compréhensions, SHA-256 et threads", f"""
+<p>La 2.3.0 ne fait pas que compléter le langage. Les compréhensions d'entiers passent par un chemin rapide, le calcul SHA-256 des gros fichiers utilise <code>mmap</code>, et le module <code>parallelisme</code> distribue le travail avec une file dynamique et un nombre de threads adapté aux cœurs disponibles. Les tests couvrent les générateurs, les blocs <code>avec</code>, les coroutines, <code>eval</code>, <code>.format()</code>, les modules <code>.py</code> et les packages namespace.</p>
+{table(["Script", "Frython 2.3", "CPython 3.14.3", "Écart"], [
+    ["<code>boucle</code> (10 M d'itérations)", "0,47 s", "4,05 s", "8,6×"],
+    ["<code>crible</code> (n = 6 000 000)", "0,64 s", "4,12 s", "6,4×"],
+    ["<code>comprehension</code> (36 M + tri 1,2 M)", "0,46 s", "5,25 s", "11,3×"],
+    ["<code>matrices</code> (260 × 260)", "0,73 s", "6,18 s", "8,5×"],
+    ["<code>fibonacci</code> (fib(35) récursif)", "0,014 s", "2,61 s", "186×"],
+    ["<code>journal</code> (2 M de lignes, regex + threads)", "0,35 s", "3,92 s", "11,3×"],
+    ["<code>images</code> (20 images 640 × 480, gris)", "0,14 s", "5,60 s", "40×"],
+    ["<code>empreintes</code> (SHA-256 de 50 000 fichiers)", "3,11 s", "13,85 s", "4,5×"],
+])}
+{callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, Frython utilise ses modules natifs Rust et leurs threads, alors que les scripts Python s'appuient sur la bibliothèque standard sans extension C. Pour <code>fibonacci</code>, le palier entier mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf. Les cinq autres benchmarks comparent du code de langage pur.</p>")}
+"""),
+        S("mettre-a-jour", "Mettre à jour vers 2.3.0", f"""
+<p>La 2.3.0 conserve la syntaxe et les paquets de la 2.2.x. Remplacez <code>frython.exe</code> ou relancez l'installateur Windows ; la release publie <code>frython.exe</code>, <code>Frython-Setup-2.3.0.exe</code> et <code>SHA256SUMS.txt</code>.</p>
+<p>Fichiers et notes d'origine : <a href="{RELEASES}/tag/v2.3.0" target="_blank" rel="noopener">page GitHub de la version 2.3.0</a>.</p>
+"""),
+    ],
+))
+
+ARTICLES.append(A(
     "frython-2-2-1",
     "Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée",
     "release",
@@ -36,7 +251,7 @@ ARTICLES.append(A(
     "Quelques heures après Frython 2.2, un audit du nouveau code natif a relevé plusieurs défauts précis. La version 2.2.1 les corrige, sans changer la syntaxe ni les performances d'ensemble. Voici ce qui évolue concrètement pour les développeurs.",
     [
         S("corrections", "Ce qui change dans cette version", """
-<p>Frython 2.2.1 reste la version stable recommandée : elle conserve le palier entier, les modules natifs Rust, les paquets <code>.fy</code> et les huit benchmarks publiés avec la 2.2. Les correctifs portent sur quatre zones :</p>
+<p>Frython 2.2.1 a remplacé Frython 2.2 sans changer la syntaxe : elle conserve le palier entier, les modules natifs Rust, les paquets <code>.fy</code> et les huit benchmarks publiés avec la 2.2. Les correctifs portent sur quatre zones :</p>
 <ul>
   <li><strong>Regex UTF-8</strong> : le point <code>.</code>, les classes de caractères et <code>\\b</code> fonctionnent désormais sur les caractères accentués. <code>regex.chercher(".", "é")</code> renvoie <code>"é"</code>, sans panique dans <code>remplacer</code>.</li>
   <li><strong>Remplacements</strong> : les références multi-chiffres comme <code>$10</code> sont prises en charge, en plus de <code>$0</code>, <code>$1</code>, <code>$2</code>… et de <code>$$</code> pour un dollar littéral.</li>
@@ -61,20 +276,13 @@ frython --retirer-paquet mon_paquet     # retire uniquement mon_paquet
 frython --retirer-paquet ..             # refusé''', "powershell", "PowerShell") + """
 <p>Le chargement des sous-modules suit par ailleurs le comportement de Python : <code>de paquet importer sous_module</code> charge <code>paquet/sous_module.fy</code> même si <code>__init__.fy</code> ne l'importe pas explicitement. Les sous-modules restent attachés au paquet parent.</p>
 """),
-        S("mise-a-jour", "Mettre à jour et vérifier l'intégrité", f"""
-<p>Remplacez simplement votre binaire ou relancez l'installateur Windows :</p>
-{table(["Fichier", "Taille", "SHA-256"], [
-    [f"<code>Frython-Setup-{VERSION}.exe</code>", SIZE_SETUP_COURT, f"<span class=\"small\"><code>{SHA_SETUP}</code></span>"],
-    [f"<code>frython.exe</code>", SIZE_EXE_COURT, f"<span class=\"small\"><code>{SHA_EXE}</code></span>"],
-])}
-<p>Les fichiers sont disponibles sur la <a href="{RELEASES}/tag/v{VERSION}" target="_blank" rel="noopener">page de la version {VERSION}</a> et sur la page <a href="../../download/">Téléchargements</a>, avec le fichier <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
-{code_block('''Get-FileHash .\\frython.exe -Algorithm SHA256
-frython --version
+        S("mise-a-jour", "Mettre à jour depuis la 2.2.0", f"""
+<p>La 2.2.1 remplace la 2.2 sans changement de syntaxe. Les fichiers publiés le 20 décembre 2026 sont <code>Frython-Setup-2.2.1.exe</code>, <code>frython.exe</code> et <code>SHA256SUMS.txt</code> ; ils restent disponibles sur la <a href="{RELEASES}/tag/v2.2.1" target="_blank" rel="noopener">page de la version 2.2.1</a> et sur la page <a href="../../download/">Téléchargements</a>.</p>
+{code_block('''frython --version
 # Frython 2.2.1 — Python en français 🐓 (natif, sans Python)''', "powershell", "PowerShell")}
 {callout("info", "<p>La note de mesure des benchmarks rappelle que <code>journal</code>, <code>images</code> et <code>empreintes</code> utilisent les modules natifs Rust et leurs threads côté Frython, face à la bibliothèque standard pure Python côté CPython ; les cinq autres benchmarks comparent du code de langage pur. Les limites des paquets (pas de packages namespace sans <code>__init__.fy</code>, pas d'API <code>Thread</code> générique, paquets Python externes non chargeables) sont désormais explicitées dans la documentation.</p>")}
 """),
     ],
-    featured=True,
 ))
 
 ARTICLES.append(A(
