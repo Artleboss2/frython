@@ -2,7 +2,7 @@
 """Pages légales, sécurité, lecteur PDF, 404 et redirections."""
 import json
 from site_core import (
-    DOCS, SITE, VERSION, DATE_FR, REPO, ISSUES, icon, e, layout, page_hero, toc_nav, write, callout,
+    DOCS, SITE, VERSION, DATE_FR, LASTMOD, REPO, ISSUES, icon, e, layout, page_hero, toc_nav, write, callout,
 )
 from contenu_legal import PAGES
 from search_index import add, strip_html
@@ -97,7 +97,7 @@ def build_legal():
             "description": page["desc"],
             "url": SITE + path,
             "inLanguage": "fr-FR",
-            "dateModified": "2026-12-21",
+            "dateModified": LASTMOD,
             "isPartOf": {"@type": "WebSite", "name": "Frython", "url": SITE},
         }
         html_page = layout(
@@ -218,7 +218,7 @@ def build_pdf_reader():
         "description": "Lecture en ligne des documents légaux, de sécurité et d'accessibilité de Frython.",
         "url": SITE + "legal/pdf/",
         "inLanguage": "fr-FR",
-        "dateModified": "2026-12-21",
+        "dateModified": LASTMOD,
         "isPartOf": {"@type": "WebSite", "name": "Frython", "url": SITE},
     }
     html_page = layout(
