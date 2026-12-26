@@ -8,14 +8,15 @@
 
 ### Optimisé
 
-- **Chaînes plus légères** — les textes utilisent désormais `Rc<Box<str>>` : `Value` garde un pointeur de 8 octets et l'en-tête de chaque texte perd 8 octets. Sur une liste de 1 000 000 de chaînes, le pic de mémoire de travail passe de 111,4 Mo (3.4.0) à 96,1 Mo (3.5.0).
+- **Chaînes plus légères** — les textes utilisent désormais `Rc<Box<str>>` : `Value` garde un pointeur de 8 octets et l'en-tête de chaque texte perd 8 octets. Sur le 9e benchmark `texte` (300 000 chaînes uniques, dictionnaire de 60 000 mots et recherches), le pic de mémoire de travail passe de 62,7 Mo (3.4.0) à 57,4 Mo (3.5.0).
 - **Listes compactes unifiées** — une seule fonction `compact()` et un seul seuil (`SEUIL_COMPACTAGE = 64`) décident du passage d'une liste en représentation compacte.
 - **`frython.exe` allégé** — `frython --install` délègue à `fryfri.exe` (placé à côté de `frython.exe` ou dans le `PATH`) ; la copie intégrée de `fryfri` est retirée du binaire. `frython.exe` passe de 1 506 304 à 1 390 080 octets (−111 104 octets, −7,4 %).
 - **Ménage** — code mort, paramètres ignorés et branches dupliquées supprimés.
 
 ### Ajouté
 
-- **Benchmark `texte`** — 9e benchmark (`benchmarks/texte.fy` et `benchmarks/texte.py`) : 300 000 chaînes, ensemble, liste de chaînes uniques, dictionnaire et recherches.
+- **Benchmark `texte`** — 9e benchmark (`benchmarks/texte.fy` et `benchmarks/texte.py`) : 300 000 chaînes uniques, dictionnaire de 60 000 mots et recherches.
+- **Mesure mémoire** — `benchmarks/mesurer_memoire.py` mesure le pic de mémoire de travail de `texte.fy` et le compare à un binaire de référence (`--reference`).
 - **Tests Rust** — tests unitaires des listes compactes (promotion au 64e élément, copie indépendante, tri en place, taille de `Value` de 16 octets et de `StrRc` de 8 octets) et test d'intégration complet de `frython --update` (téléchargement simulé, vérification SHA-256, remplacement, retour arrière).
 - **CI garde-fou** — le workflow GitHub vérifie les tests Rust, les 60 tests Python, les 6 suites `.fy`, les 49 exemples et la cohérence des tailles et des empreintes.
 
