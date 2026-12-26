@@ -15,6 +15,8 @@ mod parser;
 mod regex;
 mod resolver;
 mod stdlib;
+#[allow(dead_code)]
+mod telechargement;
 mod value;
 mod vm;
 
@@ -22,9 +24,11 @@ use ast::Stmt;
 use interp::Interpreter;
 use parser::parse_source;
 use std::cmp::Ordering;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
+use std::sync::Arc;
 use value::Value;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -475,43 +479,52 @@ fn extraire_empreinte(sommes: &str, nom_fichier: &str) -> Option<String> {
     None
 }
 
-fn lancer_curl(args: &[&str]) -> Result<std::process::Output, String> {
-    let mut derniere = String::from("curl introuvable");
-    for programme in ["curl", "curl.exe"] {
-        match Command::new(programme).args(args).output() {
-            Ok(sortie) => return Ok(sortie),
-            Err(e) => derniere = e.to_string(),
-        }
-    }
-    Err(format!("impossible de lancer curl : {}", derniere))
-}
-
 #[cfg_attr(not(windows), allow(dead_code))]
 fn telecharger_fichier(url: &str, destination: &Path, taille_min: u64) -> Result<(), String> {
-    let dest = destination.to_str().ok_or("chemin de destination invalide")?;
-    let sortie = lancer_curl(&[
-        "-fsSL",
-        "--retry",
-        "2",
-        "--connect-timeout",
-        "15",
-        "--max-time",
-        "300",
-        "-H",
-        "User-Agent: frython-updater",
-        "-o",
-        dest,
+    let progres = telechargement::Progres::nouveau();
+    let fini = Arc::new(AtomicBool::new(false));
+    let afficheur = if std::io::stdout().is_terminal() {
+        let progres_affiche = progres.clone();
+        let fini_affiche = Arc::clone(&fini);
+        Some(std::thread::spawn(move || {
+            while !fini_affiche.load(AtomicOrdering::Relaxed) {
+                print!("\r\x1b[2K  Téléchargement : {}   ", progres_affiche.resume());
+                let _ = std::io::stdout().flush();
+                std::thread::sleep(std::time::Duration::from_millis(120));
+            }
+        }))
+    } else {
+        None
+    };
+    let resultat = telechargement::telecharger(
         url,
-    ])?;
-    if !sortie.status.success() {
-        let err = String::from_utf8_lossy(&sortie.stderr);
-        return Err(format!("téléchargement échoué : {}", err.trim()));
+        destination,
+        telechargement::Options::default(),
+        &progres,
+    );
+    fini.store(true, AtomicOrdering::Relaxed);
+    if let Some(affichage) = afficheur {
+        let _ = affichage.join();
+        print!("\r\x1b[2K");
+        let _ = std::io::stdout().flush();
     }
-    let taille = std::fs::metadata(destination).map(|m| m.len()).unwrap_or(0);
-    if taille < taille_min {
-        return Err("le fichier téléchargé est vide ou incomplet".to_string());
+    match resultat {
+        Ok(res) => {
+            if res.octets < taille_min {
+                return Err("le fichier téléchargé est vide ou incomplet".to_string());
+            }
+            let secondes = progres.ecoule();
+            println!(
+                "  {} téléchargé : {} en {} ({})",
+                destination.file_name().and_then(|n| n.to_str()).unwrap_or("fichier"),
+                telechargement::taille_lisible(res.octets),
+                telechargement::duree_lisible(secondes),
+                telechargement::vitesse_lisible(res.octets as f64 / secondes)
+            );
+            Ok(())
+        }
+        Err(e) => Err(format!("téléchargement échoué : {}", e.message)),
     }
-    Ok(())
 }
 
 /// Installe un nouveau binaire à la place de `exe`, avec restauration en cas d'échec.
@@ -631,23 +644,12 @@ fn mettre_a_jour() -> Result<(), String> {
 #[cfg(windows)]
 fn mettre_a_jour() -> Result<(), String> {
     println!("Recherche de la dernière version de Frython…");
-    let sortie = lancer_curl(&[
-        "-fsSL",
-        "--connect-timeout",
-        "15",
-        "--max-time",
-        "60",
-        "-H",
-        "User-Agent: frython-updater",
-        "-H",
-        "Accept: application/vnd.github+json",
+    let octets = telechargement::recuperer_texte(
         "https://api.github.com/repos/Artleboss2/frython/releases/latest",
-    ])?;
-    if !sortie.status.success() {
-        let err = String::from_utf8_lossy(&sortie.stderr);
-        return Err(format!("impossible de joindre GitHub : {}", err.trim()));
-    }
-    let json = String::from_utf8_lossy(&sortie.stdout);
+        2 * 1024 * 1024,
+    )
+    .map_err(|e| format!("impossible de joindre GitHub : {}", e.message))?;
+    let json = String::from_utf8_lossy(&octets);
     let tag = extraire_tag_release(&json)
         .ok_or_else(|| "réponse GitHub inattendue (version introuvable)".to_string())?;
     let derniere = tag.trim().trim_start_matches(['v', 'V']).to_string();
