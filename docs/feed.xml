@@ -13,6 +13,38 @@
       <link>https://frython.dev/blog/</link>
     </image>
     <item>
+      <title>Frython 3.5.0 : des textes plus légers et un binaire allégé</title>
+      <link>https://frython.dev/blog/frython-3-5-0-memoire-affinee/</link>
+      <guid isPermaLink="true">https://frython.dev/blog/frython-3-5-0-memoire-affinee/</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Release</category>
+      <description>Frython 3.5.0 affine la mémoire des textes avec Rc&lt;Box&lt;str&gt;&gt;, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.</description>
+    </item>
+    <item>
+      <title>Frython 3.4.0 : listes compactes et valeurs de 16 octets</title>
+      <link>https://frython.dev/blog/frython-3-4-0-listes-compactes/</link>
+      <guid isPermaLink="true">https://frython.dev/blog/frython-3-4-0-listes-compactes/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Release</category>
+      <description>Les listes d'entiers et de booléens passent en stockage compact, les valeurs tiennent en 16 octets et le tri comme les recherches s'effectuent en place. Pic de mémoire de comprehension : 360,9 Mo → 104,5 Mo.</description>
+    </item>
+    <item>
+      <title>Frython 2.4.0 : frython --install NOM et dix paquets 100 % Frython</title>
+      <link>https://frython.dev/blog/frython-2-4-0-install-et-paquets/</link>
+      <guid isPermaLink="true">https://frython.dev/blog/frython-2-4-0-install-et-paquets/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Release</category>
+      <description>La commande frython --install attend maintenant seulement le nom du paquet, sans .fy. Dix nouveaux paquets Frython rejoignent le dépôt fryfri, et fryfri.exe entre dans la release et l'installateur.</description>
+    </item>
+    <item>
+      <title>Frython 2.3.0 : générateurs, coroutines et imports Python</title>
+      <link>https://frython.dev/blog/frython-2-3-0-generateurs-et-coroutines/</link>
+      <guid isPermaLink="true">https://frython.dev/blog/frython-2-3-0-generateurs-et-coroutines/</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Release</category>
+      <description>Générateurs avec rendement, blocs avec, coroutines asynchrone/attendre, .format(), modules .py et packages namespace : Frython 2.3.0 comble les grands écarts avec Python et accélère les compréhensions, SHA-256 et le multithread.</description>
+    </item>
+    <item>
       <title>Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée</title>
       <link>https://frython.dev/blog/frython-2-2-1/</link>
       <guid isPermaLink="true">https://frython.dev/blog/frython-2-2-1/</guid>
