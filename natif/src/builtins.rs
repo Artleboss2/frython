@@ -265,7 +265,17 @@ impl Interpreter {
                 None => String::new(),
                 Some(v) => self.to_display(v, false)?,
             };
-            return Ok(Value::Exc(Rc::new(Exception { kind: canon.to_string(), message: msg, trace: self.trace_strings() })));
+            let bases = if canon == "Erreur" {
+                Vec::new()
+            } else {
+                vec![canon.to_string(), "Erreur".to_string()]
+            };
+            return Ok(Value::Exc(Rc::new(Exception {
+                kind: canon.to_string(),
+                message: msg,
+                trace: self.trace_strings(),
+                bases,
+            })));
         }
         if let Some(res) = self.call_builtin_ext(name, args.clone(), kwargs.clone()) {
             return res;
@@ -274,8 +284,9 @@ impl Interpreter {
             "eval" | "évaluer" => {
                 let Some(src) = args.get(0) else { return self.err("ErreurType", "eval attend une chaîne") };
                 let code = self.to_display(src, false)?;
-                let expr = crate::parser::parse_expression_source(&code)
-                    .map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                let expr = crate::parser::parse_expression_source(&code).map_err(|e| {
+                    self.make_exc("ErreurSyntaxe", crate::diagnostic::formater_source(&code, "<eval>", &e))
+                })?;
                 let env = self.eval_env_for(args.get(1), args.get(2))?;
                 let result = self.eval(&expr, &env)?;
                 self.sync_eval_env(&env, args.get(1), args.get(2));
@@ -284,8 +295,9 @@ impl Interpreter {
             "exec" | "exécuter" => {
                 let Some(src) = args.get(0) else { return self.err("ErreurType", "exec attend une chaîne") };
                 let code = self.to_display(src, false)?;
-                let stmts = crate::parser::parse_source(&code)
-                    .map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                let stmts = crate::parser::parse_source(&code).map_err(|e| {
+                    self.make_exc("ErreurSyntaxe", crate::diagnostic::formater_source(&code, "<exec>", &e))
+                })?;
                 let env = self.eval_env_for(args.get(1), args.get(2))?;
                 let saved_fast = self.fast;
                 self.fast = false;
@@ -798,6 +810,9 @@ impl Interpreter {
                         }
                         found
                     },
+                    (Value::Exc(e), Value::Class(c)) if c.is_error => {
+                        e.kind == c.name.as_ref() || e.bases.iter().any(|b| b == c.name.as_ref())
+                    }
                     (v, Value::TypeName(t)) => v.type_name() == &***t,
                     _ => false,
                 };
