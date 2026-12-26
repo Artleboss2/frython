@@ -19,6 +19,7 @@ Ce registre conserve des preuves datées de l'utilisation publique du nom et du 
 | 2026-12-21 | Publication de Frython™ 2.4.0 (`frython --install NOM` sans `.fy`, 10 nouveaux paquets 100 % Frython, `fryfri.exe` publié), installateur Windows et mise à jour du site | v2.4.0 | tag `v2.4.0` (commit `14a917c`) ; release GitHub publiée le 2026-12-21T21:43:28Z |
 | 2026-12-21 | Publication de Frython™ 3.4.0 (optimisations mémoire : listes d'entiers et de booléens compactes, valeurs de 16 octets, tri en place), installateur Windows et mise à jour du site | v3.4.0 | tag `v3.4.0` (commit `2f8b89e`) ; release GitHub publiée le 2026-12-21T22:25:57Z |
 | 2026-12-26 (UTC) / 2026-12-25 (Québec) | Publication de Frython™ 3.5.0 (mémoire affinée : textes `Rc<Box<str>>`, benchmark texte, listes compactes unifiées, CI garde-fou), installateur Windows et mise à jour du site | v3.5.0 | tag `v3.5.0` ; release GitHub publiée le 2026-12-26T00:48:11Z <https://github.com/Artleboss2/frython/releases/tag/v3.5.0> |
+| 2026-12-26 | Publication de Frython™ 3.5.1 (téléchargeur natif WinHTTP avec reprise et segments parallèles, mise à jour de `frython.exe` et `fryfri.exe`, secours automatique de `fryfri.exe`), installateur Windows et mise à jour du site | v3.5.1 | tag `v3.5.1` (commit `80a6b78`) ; release GitHub publiée le 2026-12-26T17:55:19Z <https://github.com/Artleboss2/frython/releases/tag/v3.5.1> |
 
 ## Preuves conservées — 20 décembre 2026
 
