@@ -10,7 +10,7 @@
 
 - **Chaînes plus légères** — les textes utilisent désormais `Rc<Box<str>>` : `Value` garde un pointeur de 8 octets et l'en-tête de chaque texte perd 8 octets. Sur le 9e benchmark `texte` (300 000 chaînes uniques, dictionnaire de 60 000 mots et recherches), le pic de mémoire de travail passe de 62,7 Mo (3.4.0) à 57,4 Mo (3.5.0).
 - **Listes compactes unifiées** — une seule fonction `compact()` et un seul seuil (`SEUIL_COMPACTAGE = 64`) décident du passage d'une liste en représentation compacte.
-- **`frython.exe` allégé** — `frython --install` délègue à `fryfri.exe` (placé à côté de `frython.exe` ou dans le `PATH`) ; la copie intégrée de `fryfri` est retirée du binaire. `frython.exe` passe de 1 506 304 à 1 390 080 octets (−111 104 octets, −7,4 %).
+- **`frython.exe` allégé** — `frython --install` délègue à `fryfri.exe` (placé à côté de `frython.exe` ou dans le `PATH`) ; la copie intégrée de `fryfri` est retirée du binaire. `frython.exe` passe de 1 506 304 à 1 390 080 octets (−116 224 octets, −7,7 %).
 - **Ménage** — code mort, paramètres ignorés et branches dupliquées supprimés.
 
 ### Ajouté
