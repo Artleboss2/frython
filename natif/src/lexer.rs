@@ -32,12 +32,15 @@ pub enum Tok {
 pub struct Token {
     pub tok: Tok,
     pub line: u32,
+    /// Colonne de départ du jeton (1 = premier caractère de la ligne).
+    pub col: u32,
 }
 
 #[derive(Clone, Debug)]
 pub struct LexError {
     pub msg: String,
     pub line: u32,
+    pub col: u32,
 }
 
 pub fn keyword(s: &str) -> Option<Kw> {
@@ -121,14 +124,16 @@ impl Lexer {
         if c == '\n' {
             self.line += 1;
             self.col = 0;
+        } else if c == '\t' {
+            self.col = (self.col / 4 + 1) * 4;
         } else {
             self.col += 1;
         }
         Some(c)
     }
 
-    fn push(&mut self, tok: Tok, line: u32) {
-        self.toks.push(Token { tok, line });
+    fn push(&mut self, tok: Tok, line: u32, col: u32) {
+        self.toks.push(Token { tok, line, col: col.max(1) });
     }
 
     fn last_is_statement_end(&self) -> bool {
@@ -145,6 +150,7 @@ impl Lexer {
             }
             let Some(c) = self.peek() else { break };
             let line = self.line;
+            let col = self.col + 1;
             match c {
                 ' ' | '\t' => {
                     self.bump();
@@ -156,7 +162,7 @@ impl Lexer {
                     self.bump();
                     if self.depth == 0 {
                         if !self.last_is_statement_end() {
-                            self.push(Tok::Newline, line);
+                            self.push(Tok::Newline, line, col);
                         }
                         self.at_line_start = true;
                     }
@@ -172,7 +178,7 @@ impl Lexer {
                             self.bump();
                         }
                     } else {
-                        return Err(self.err("caractère « \\ » inattendu", line));
+                        return Err(self.err_at("caractère « \\ » inattendu", line, col));
                     }
                 }
                 '#' => {
@@ -185,11 +191,11 @@ impl Lexer {
                 }
                 '"' | '\'' => {
                     let tok = self.read_string(c, false, false)?;
-                    self.push(tok, line);
+                    self.push(tok, line, col);
                 }
                 '0'..='9' => {
                     let tok = self.read_number()?;
-                    self.push(tok, line);
+                    self.push(tok, line, col);
                 }
                 c if c.is_alphabetic() || c == '_' => {
                     // Préfixe de chaîne : f"...", r"...", fr"...", rf"..."
@@ -197,9 +203,9 @@ impl Lexer {
                     let lower = c.to_ascii_lowercase();
                     if (lower == 'f' || lower == 'r') && matches!(next, Some('"') | Some('\'')) {
                         self.bump();
-                        let q = self.peek().unwrap();
+                        let Some(q) = self.peek() else { break };
                         let tok = self.read_string(q, lower == 'r', lower == 'f')?;
-                        self.push(tok, line);
+                        self.push(tok, line, col);
                         continue;
                     }
                     if (lower == 'f' || lower == 'r')
@@ -210,13 +216,13 @@ impl Lexer {
                         let is_f = true;
                         self.bump();
                         self.bump();
-                        let q = self.peek().unwrap();
+                        let Some(q) = self.peek() else { break };
                         let tok = self.read_string(q, raw, is_f)?;
-                        self.push(tok, line);
+                        self.push(tok, line, col);
                         continue;
                     }
                     let tok = self.read_ident();
-                    self.push(tok, line);
+                    self.push(tok, line, col);
                 }
                 _ => {
                     let tok = self.read_operator()?;
@@ -227,24 +233,25 @@ impl Lexer {
                         }
                         _ => {}
                     }
-                    self.push(tok, line);
+                    self.push(tok, line, col);
                 }
             }
         }
         if !self.last_is_statement_end() {
-            self.push(Tok::Newline, self.line);
+            self.push(Tok::Newline, self.line, self.col + 1);
         }
         let line = self.line;
+        let col = self.col + 1;
         while self.indents.len() > 1 {
             self.indents.pop();
-            self.push(Tok::Dedent, line);
+            self.push(Tok::Dedent, line, col);
         }
-        self.push(Tok::Eof, line);
+        self.push(Tok::Eof, line, col);
         Ok(self.toks)
     }
 
-    fn err(&self, msg: &str, line: u32) -> LexError {
-        LexError { msg: msg.to_string(), line }
+    fn err_at(&self, msg: &str, line: u32, col: u32) -> LexError {
+        LexError { msg: msg.to_string(), line, col: col.max(1) }
     }
 
     fn handle_indentation(&mut self) -> Result<(), LexError> {
@@ -285,17 +292,18 @@ impl Lexer {
                 _ => {}
             }
             let line = self.line;
-            let top = *self.indents.last().unwrap();
+            let colonne = (self.col + 1) as u32;
+            let top = *self.indents.last().unwrap_or(&0);
             if col > top {
                 self.indents.push(col);
-                self.push(Tok::Indent, line);
+                self.push(Tok::Indent, line, colonne);
             } else if col < top {
-                while *self.indents.last().unwrap() > col {
+                while *self.indents.last().unwrap_or(&0) > col {
                     self.indents.pop();
-                    self.push(Tok::Dedent, line);
+                    self.push(Tok::Dedent, line, colonne);
                 }
-                if *self.indents.last().unwrap() != col {
-                    return Err(self.err("indentation incorrecte", line));
+                if *self.indents.last().unwrap_or(&0) != col {
+                    return Err(self.err_at("indentation incorrecte", line, colonne));
                 }
             }
             self.at_line_start = false;
@@ -322,6 +330,7 @@ impl Lexer {
 
     fn read_number(&mut self) -> Result<Tok, LexError> {
         let line = self.line;
+        let col = self.col + 1;
         let mut s = String::new();
         if self.peek() == Some('0') {
             if let Some(prefix) = self.peek_at(1) {
@@ -346,7 +355,7 @@ impl Lexer {
                     };
                     return i64::from_str_radix(&clean, radix)
                         .map(Tok::Int)
-                        .map_err(|_| self.err("nombre invalide", line));
+                        .map_err(|_| self.err_at("nombre invalide", line, col));
                 }
             }
         }
@@ -400,20 +409,21 @@ impl Lexer {
         if is_float {
             s.parse::<f64>()
                 .map(Tok::Float)
-                .map_err(|_| self.err("nombre décimal invalide", line))
+                .map_err(|_| self.err_at("nombre décimal invalide", line, col))
         } else {
             match s.parse::<i64>() {
                 Ok(v) => Ok(Tok::Int(v)),
                 Err(_) => s
                     .parse::<f64>()
                     .map(Tok::Float)
-                    .map_err(|_| self.err("nombre invalide", line)),
+                    .map_err(|_| self.err_at("nombre invalide", line, col)),
             }
         }
     }
 
     fn read_string(&mut self, quote: char, raw: bool, is_f: bool) -> Result<Tok, LexError> {
         let line = self.line;
+        let col = self.col + 1;
         let mut s = String::new();
         let triple = self.peek() == Some(quote) && self.peek_at(1) == Some(quote) && self.peek_at(2) == Some(quote);
         if triple {
@@ -425,7 +435,7 @@ impl Lexer {
         }
         loop {
             let Some(c) = self.bump() else {
-                return Err(self.err("chaîne de caractères non fermée", line));
+                return Err(self.err_at("chaîne de caractères non fermée", line, col));
             };
             if triple {
                 if c == quote && self.peek() == Some(quote) && self.peek_at(1) == Some(quote) {
@@ -437,11 +447,11 @@ impl Lexer {
                 break;
             }
             if c == '\n' && !triple {
-                return Err(self.err("chaîne de caractères non fermée", line));
+                return Err(self.err_at("chaîne de caractères non fermée", line, col));
             }
             if c == '\\' && !raw {
                 let Some(e) = self.bump() else {
-                    return Err(self.err("chaîne de caractères non fermée", line));
+                    return Err(self.err_at("chaîne de caractères non fermée", line, col));
                 };
                 s.push('\\');
                 s.push(e);
@@ -460,7 +470,8 @@ impl Lexer {
 
     fn read_operator(&mut self) -> Result<Tok, LexError> {
         let line = self.line;
-        let c = self.peek().unwrap();
+        let col = self.col + 1;
+        let Some(c) = self.peek() else { return Err(self.err_at("caractère inattendu", line, col)); };
         let n = self.peek_at(1);
         let n2 = self.peek_at(2);
         let take = |lexer: &mut Lexer, count: usize| {
@@ -519,7 +530,7 @@ impl Lexer {
                 '.' => Tok::Dot,
                 ';' => Tok::Semi,
                 '@' => Tok::At,
-                _ => return Err(self.err(&format!("caractère inattendu « {} »", c), line)),
+                _ => return Err(self.err_at(&format!("caractère inattendu « {} »", c), line, col)),
             };
             self.bump();
             t
