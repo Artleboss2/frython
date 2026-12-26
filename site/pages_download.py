@@ -46,7 +46,7 @@ def build_download():
     portable = f"""<div class="dl-card">
   <span class="badge">Portable</span>
   <h3>Exécutable autonome <code>frython.exe</code></h3>
-  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance. Installez les paquets du dépôt <code>fryfri</code> avec <code>frython --install NOM</code> (nom sans <code>.fy</code>) : placez pour cela <code>fryfri.exe</code> à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>), ce que fait déjà l'installateur Windows.</p>
+  <p>Un seul fichier natif écrit en Rust. Placez-le où vous voulez et lancez <code>frython.exe programme.fy</code> : aucun Python, aucune installation, aucune dépendance. Installez les paquets du dépôt <code>fryfri</code> avec <code>frython --install NOM</code> (nom sans <code>.fy</code>) : placez pour cela <code>fryfri.exe</code> à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>), ce que fait déjà l'installateur Windows. S'il manque, <code>frython --install</code> le télécharge automatiquement (SHA-256 vérifié).</p>
   <ul class="dl-meta-list">
     {check_li("<strong>Taille :</strong> " + SIZE_EXE)}
     {check_li("<strong>Usage :</strong> ligne de commande, CI, clé USB")}
@@ -61,7 +61,7 @@ def build_download():
     fryfri = f"""<div class="dl-card">
   <span class="badge">Compagnon</span>
   <h3><code>fryfri.exe</code> — paquets du dépôt fryfri</h3>
-  <p>Binaire compagnon pour créer, installer, mettre à jour, lister et désinstaller les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> lui délègue l'installation et accepte le nom seul, sans <code>.fy</code>. Placez-le à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>). Déjà inclus dans l'installateur Windows.</p>
+  <p>Binaire compagnon pour créer, installer, mettre à jour, lister et désinstaller les paquets du dépôt <code>Artleboss2/fryfri</code> ; <code>frython --install NOM</code> lui délègue l'installation et accepte le nom seul, sans <code>.fy</code>. Placez-le à côté de <code>frython.exe</code> (ou dans le <code>PATH</code>). Déjà inclus dans l'installateur Windows ; <code>frython --install</code> le télécharge automatiquement s'il manque.</p>
   <ul class="dl-meta-list">
     {check_li("<strong>Taille :</strong> " + SIZE_FRIFRI)}
     {check_li("<strong>Usage :</strong> <code>frython --install geometrie</code>")}
@@ -217,7 +217,7 @@ def build_download():
       <div class="dl-card">
         <h3>{icon('refresh', 16)} Mettre à jour</h3>
         <ol>
-          <li><strong>Mise à jour automatique (Windows) :</strong> <code>frython --update</code> interroge GitHub Releases, compare les versions, vérifie le SHA-256 et remplace <code>frython.exe</code>. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</li>
+          <li><strong>Mise à jour automatique (Windows) :</strong> <code>frython --update</code> interroge GitHub Releases, compare les versions, vérifie le SHA-256 et remplace <code>frython.exe</code> et <code>fryfri.exe</code> (téléchargeur natif WinHTTP avec reprise et segments parallèles, sans <code>curl</code>). Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</li>
           <li><strong>Installateur Windows :</strong> téléchargez le nouvel <code>Frython-Setup-{VERSION}.exe</code> et exécutez-le ; il remplace les fichiers et met à jour le <code>PATH</code>.</li>
           <li><strong>Portable :</strong> remplacez simplement <code>frython.exe</code> par la nouvelle version.</li>
           <li><strong>Sources :</strong> <code>git pull</code> puis <code>cd natif &amp;&amp; cargo build --release</code>.</li>
