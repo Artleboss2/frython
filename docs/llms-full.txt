@@ -481,7 +481,7 @@ PACKAGES AND USER MODULES (Python-like):
   builds <nom>.fy locally from a folder (__init__.fy or source/__init__.fy), an installed
   package <nom>/<nom>.fy, or a single .fy file; `fryfri --stats` shows counters of
   fryfri operations (stored in ~/.frython/fryfri_stats.txt). The repository
-  has 45 packages: 13 official, exemple, and 31 pure-Frython packages (no Python calls),
+  has 75 packages: 13 official, exemple, and 61 pure-Frython packages (no Python calls),
   including 10 packages added in 2.4.0 (analyseur_html, barre_progression, chemins, configuration,
   couleurs_terminal, donnees_json, tableau_texte, texte_emballage, texte_yaml, videos)
   and 15 new packages inspired by popular Python libraries: analyse_numerique (scipy),
@@ -489,7 +489,12 @@ PACKAGES AND USER MODULES (Python-like):
   chiffrement (cryptography), donnees_fictives (Faker), gabarits (Jinja2), graphes (networkx),
   graphiques_texte (matplotlib), liens_web (requests/urllib), matrices (numpy), processeur (Unicorn),
   requetes_sql (sqlite3/SQLAlchemy), schemas (pydantic), tableaux_donnees (pandas),
-  plus 6 utility packages: cache_lru, version_semantique, diff_texte, suggestions, planificateur and etats.
+  plus 6 utility packages: cache_lru, version_semantique, diff_texte, suggestions, planificateur and etats,
+  and 30 more packages inspired by Python libraries: affichage_joli, arbre_prefixes, automate_mots,
+  bissection, chemins_json, collections_triees, compression, compteurs, diff_donnees, encodage_texte,
+  file_double, filtres_probabilistes, fonctionnels, formats_humains, formules, hasard, iterateurs, jetons,
+  journal, jours_feries, motifs_noms, nombres_decimaux, nombres_lettres, similarite, structure_binaire,
+  tableau_bits, tas, telephones, texte_toml and xml_simple.
   The website page packages/ lists repository packages live via the GitHub API.
   GitHub Actions generates paquets/NOM/NOM.fy automatically from paquets/NOM/source/,
   or run `fryfri --creer-paquet` locally; the repository already holds the 13 official packages plus exemple. Installed
