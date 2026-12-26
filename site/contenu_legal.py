@@ -212,7 +212,7 @@ PAGES.append(L(
 <p>Les éléments de stockage décrits ci-dessous sont des technologies navigateur (<code>localStorage</code>, <code>sessionStorage</code>) et non des cookies HTTP : ils ne sont pas envoyés au serveur lors des requêtes. Leur finalité est le confort d'utilisation sur votre appareil. L'hébergement Vercel et GitHub Pages peut, de son côté, traiter des journaux techniques serveur, comme expliqué dans la <a href="../privacy/">politique de confidentialité</a> ; cela ne relève pas d'un cookie déposé par ce site.</p>
 """),
         S("tableau", "2. Tableau exhaustif des stockages", """
-<p>Le tableau ci-dessous recense l'intégralité des clés utilisées par le site à la date du 21 décembre 2026. Aucune autre clé n'est écrite par les scripts du site.</p>
+<p>Le tableau ci-dessous recense l'intégralité des clés utilisées par le site à la date du 26 décembre 2026. Aucune autre clé n'est écrite par les scripts du site.</p>
 """ + table(["Nom de la clé", "Technologie", "Catégorie", "Durée de vie", "Finalité"], [
             ["<code>frython_prefs</code>", "localStorage", "Préférence utilisateur", "Jusqu'à effacement (panneau de préférences ou navigateur)", "Enregistre le choix « préférences locales » (activées ou désactivées) afin de respecter votre décision. La mesure d'audience n'est pas active."],
             ["<code>frython_os</code>", "localStorage", "Préférence utilisateur", "Jusqu'à effacement — uniquement si les préférences locales sont activées", "Mémorise le système choisi (Windows, macOS, Linux) dans le sélecteur de la page Téléchargements."],
