@@ -307,6 +307,11 @@ ARTICLES.append(A(
 
 CHANGELOG = [
     {
+        "date": "26 décembre 2026", "tag": "v3.5.0", "title": "Frython 3.5 — mémoire affinée : textes plus légers et listes compactes unifiées",
+        "text": "Les textes utilisent Rc<Box<str>> : 8 octets de moins par chaîne, mesurés à 111,4 Mo → 96,1 Mo de pic sur une liste de 1 000 000 de chaînes. Les listes partagent une seule fonction compact() et un seul seuil (64). frython.exe perd sa copie intégrée de fryfri et délègue --install à fryfri.exe. Nouveau 9e benchmark texte, tests Rust des listes compactes et de --update, CI garde-fou. Release : frython.exe, fryfri.exe, Frython-Setup-3.5.0.exe et SHA256SUMS.txt.",
+        "href": REPO + "/releases/tag/v3.5.0",
+    },
+    {
         "date": "21 décembre 2026", "tag": "v3.4.0", "title": "Frython 3.4 — optimisations mémoire : listes compactes et valeurs 16 octets",
         "text": "Les listes d'entiers sont stockées en Vec<i64> compact (8 octets par élément) et les listes de booléens en un octet par élément ; les valeurs font réellement 16 octets, le tri simple des listes (sans clé key) et les recherches (retirer, compter, indice, dans, égalité) s'effectuent sans copie complète. Pic de mémoire de travail de comprehension : 360,9 Mo → 104,5 Mo ; matrices 10,2 → 7,1 Mo ; empreintes 26,1 → 24,6 Mo. Frython consomme moins de mémoire que CPython 3.14.3 sur les huit benchmarks. Release : frython.exe, fryfri.exe, Frython-Setup-3.4.0.exe et SHA256SUMS.txt.",
         "href": REPO + "/releases/tag/v3.4.0",
