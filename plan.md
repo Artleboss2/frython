@@ -164,6 +164,8 @@ Un robot GitHub vérifie à chaque poussée : les tests Rust, les 60 tests Pytho
 
 > ✅ **On passe à 3.6.0 quand :** les points ouverts de l'audit 3.4.0 sont soldés, le budget mémoire ne monte sur aucun benchmark, et la CI est verte et obligatoire.
 
+> 📦 **Publiée le 26 décembre 2026** — [release v3.5.0](https://github.com/Artleboss2/frython/releases/tag/v3.5.0).
+
 ---
 
 ## 🟣 Version 3.6.0 — Code rangé & tests béton
