@@ -84,6 +84,8 @@ impl Interpreter {
                     }
                     Ok(false)
                 }
+                Value::Exc(e) if c.is_error => Ok(e.kind == c.name.as_ref()
+                    || e.bases.iter().any(|b| b == c.name.as_ref())),
                 _ => Ok(false),
             },
             Value::Builtin(b) => match Self::type_name_of_builtin(b) {
@@ -911,6 +913,7 @@ impl Interpreter {
                         bases: Vec::new(),
                         methods: Default::default(),
                         attrs: Default::default(),
+                        is_error: false,
                     });
                     Ok(Value::Instance(Rc::new(Instance { class: cls, fields: RefCell::new(Default::default()) })))
                 }
@@ -997,10 +1000,14 @@ impl Interpreter {
                     };
                     match mode.as_str() {
                         "eval" | "expression" => {
-                            crate::parser::parse_expression_source(&src).map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                            crate::parser::parse_expression_source(&src).map_err(|e| {
+                                self.make_exc("ErreurSyntaxe", crate::diagnostic::formater_source(&src, "<compilation>", &e))
+                            })?;
                         }
                         _ => {
-                            crate::parser::parse_source(&src).map_err(|e| self.make_exc("ErreurSyntaxe", e))?;
+                            crate::parser::parse_source(&src).map_err(|e| {
+                                self.make_exc("ErreurSyntaxe", crate::diagnostic::formater_source(&src, "<compilation>", &e))
+                            })?;
                         }
                     }
                     Ok(Value::str(src))
