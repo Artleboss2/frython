@@ -270,6 +270,41 @@ sauf ErreurAssertion comme e:
     capture = e.message
 affirmer capture.finir_par("message")
 
+# --- Erreurs personnalisées (héritage des erreurs prédéfinies) ---
+classe ErreurReseau(ErreurValeur):
+    passer
+
+classe ErreurConfiguration(Erreur):
+    déf __init__(soi, cle, detail):
+        soi.message = "configuration invalide pour « " + cle + " » : " + detail
+
+essayer:
+    lever ErreurReseau("délai dépassé")
+sauf ErreurValeur comme e:
+    affirmer e.type == "ErreurReseau"
+    affirmer e.message == "délai dépassé"
+
+essayer:
+    lever ErreurConfiguration("port", "valeur absente")
+sauf Erreur comme e:
+    affirmer e.type == "ErreurConfiguration"
+    affirmer e.message == "configuration invalide pour « port » : valeur absente"
+
+affirmer est_sous_classe(ErreurReseau, ErreurValeur)
+affirmer est_sous_classe(ErreurReseau, Erreur)
+affirmer estinstance(ErreurConfiguration("x", "y"), Erreur)
+affirmer non estinstance(ErreurReseau("x"), ErreurType)
+
+# Une erreur personnalisée non attrapée garde son type et son message.
+essayer:
+    essayer:
+        lever ErreurReseau("injoignable")
+    sauf ErreurType:
+        capture = "faux"
+sauf ErreurValeur comme e:
+    capture = e.message
+affirmer capture == "injoignable"
+
 # --- Modules ---
 importer mathématiques
 affirmer mathématiques.plancher(2.9) == 2
