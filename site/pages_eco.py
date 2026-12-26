@@ -762,8 +762,10 @@ for _p in FRYFRI_PAQUETS:
 PKG_MAP = {
     p["id"]: {
         "badge": p["badge"], "name": p["name"], "summary": p["summary"], "version": p["version"],
-        "license": p["license"], "status": p["status"], "install": p["install"], "api": p["api"],
-        "readme": p["readme"], "deps": p["deps"], "history": p["history"], "report": REPORT_URL,
+        "icon": p["icon"], "category": p["category"], "downloads": p["downloads"], "updated": p["updated"],
+        "search": p["search"], "license": p["license"], "status": p["status"], "install": p["install"],
+        "api": p["api"], "readme": p["readme"], "deps": p["deps"], "history": p["history"],
+        "report": REPORT_URL,
     }
     for p in PACKAGES
 }
@@ -777,10 +779,13 @@ def build_packages():
         % (" is-active" if k == "all" else "", k, e(lbl))
         for k, lbl in PKG_FILTERS
     )
+    STATIC_BADGES = ("Vérifié · module natif", "Vérifié · paquet officiel")
     cards = []
     for p in PACKAGES:
+        if p["badge"] not in STATIC_BADGES:
+            continue
         cards.append(
-            f"""<button class="pkg-card reveal" type="button" data-pkg-open="{p['id']}" data-pkg-card data-category="{p['category']}" data-search="{e(p['search'])}" aria-label="Voir le détail de {e(p['name'])}">
+            f"""<button class="pkg-card reveal" type="button" data-pkg-open="{p['id']}" data-pkg-name="{e(p['name'])}" data-pkg-card data-category="{e(p['category'])}" data-search="{e(p['search'])}" aria-label="Voir le détail de {e(p['name'])}">
   <div class="pkg-card-top"><span class="pkg-icon" aria-hidden="true">{e(p['icon'])}</span><span class="badge badge-success">{icon('shield', 11)} {e(p['badge'])}</span></div>
   <h3>{e(p['name'])} <span class="small muted">v{e(p['version'])}</span></h3>
   <p>{e(p['summary'])}</p>
@@ -807,54 +812,42 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     tous_liens = ", ".join("<code>%s</code>" % n for n in noms_fryfri)
     live_css = (
         ".pkg-live-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 14px}"
-        ".pkg-live-status{margin:0;font-size:.9rem;color:var(--text-2)}"
-        ".pkg-live-list{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:flex-start}"
-        ".pkg-live-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--elevated);font-size:.86rem;line-height:1.3}"
-        ".pkg-live-chip.has-fiche{border-color:var(--primary-soft)}"
-        ".pkg-live-link{color:var(--text);text-decoration:none}"
-        ".pkg-live-link:hover{color:var(--primary-bright);text-decoration:underline}"
-        ".pkg-live-badge{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:var(--primary-soft);color:var(--primary-bright);font-weight:700}"
-        ".pkg-live-fiche{font:inherit;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--primary-bright);cursor:pointer}"
-        ".pkg-live-fiche:hover,.pkg-live-fiche:focus-visible{background:var(--primary);color:var(--inverse)}"
-        ".pkg-live-msg{margin:0;color:var(--text-2);font-size:.9rem}"
-        ".pkg-live-msg a{color:var(--primary-bright)}"
-        ".pkg-live-foot{margin-top:12px}"
-        "@media (max-width:640px){.pkg-live-bar{align-items:flex-start;flex-direction:column}.pkg-live-chip{font-size:.82rem}}"
+        ".pkg-live-status{margin:0;font-size:.9rem;color:var(--text-2);flex:1;min-width:220px}"
+        ".pkg-live-message{margin:0;color:var(--text-2);font-size:.9rem}"
+        ".pkg-live-message a{color:var(--primary-bright)}"
+        "@media (max-width:640px){.pkg-live-bar{align-items:flex-start;flex-direction:column}}"
     )
     body = page_hero(
         "Registre de packages",
-        f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython). Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
+        f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython) plus l'exemple. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
         [("Accueil", ""), ("Packages", None)],
         meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">{len(PACKAGES)} entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
         rel="../",
     ) + f"""
 <div class="container">
-  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert, mais les fiches ci-dessous décrivent les " + str(len(PACKAGES)) + " briques vérifiées : cinq modules natifs, " + str(nb_bibliotheque) + " paquets officiels livrés dans <code>bibliotheque/</code> et " + str(nb_fryfri) + " paquets du dépôt <code>fryfri</code> (dont " + str(len(nouveaux_noms)) + " nouveaux paquets 100 % Frython installés avec <code>frython --install NOM</code>, sans <code>.fy</code>). La section « Paquets du dépôt en direct » lit le dépôt GitHub à chaque visite. Seule la catégorie GUI n'a pas encore de paquet.</p>")}
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert. Les 5 modules natifs et les " + str(nb_bibliotheque) + " paquets officiels livrés dans Frython gardent une carte fixe ; les 62 autres entrées du dépôt <code>fryfri</code> — " + str(nb_fryfri) + " paquets 100 % Frython (dont " + str(len(nouveaux_noms)) + " nouveaux, installés avec <code>frython --install NOM</code>, sans <code>.fy</code>) et l'exemple — sont ajoutées et retirées automatiquement depuis GitHub. Seule la catégorie GUI n'a pas encore de paquet.</p>")}
 
   <section class="section" id="paquets-en-direct" data-repo-live data-repo="Artleboss2/fryfri" data-branch="main">
     <div class="section-head">
-      <div class="eyebrow">Dépôt GitHub en direct</div>
-      <h2>Paquets du dépôt <code>fryfri</code> en direct</h2>
-      <p>Cette liste est lue à l'instant dans <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets" target="_blank" rel="noopener">Artleboss2/fryfri</a>. Un paquet ajouté ou retiré dans le dépôt apparaît ici sans reconstruire le site. Le bouton « Voir » ouvre la fiche d'un paquet présent dans le catalogue.</p>
+      <div class="eyebrow">Catalogue en direct</div>
+      <h2>Les cartes des paquets du dépôt <code>fryfri</code></h2>
+      <p>Les cartes des paquets du dépôt <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets" target="_blank" rel="noopener">Artleboss2/fryfri</a> sont lues à l'instant dans le dépôt : un paquet ajouté ou retiré apparaît ou disparaît sans reconstruire le site. Cliquez sur une carte pour ouvrir sa fiche ; un paquet sans fiche détaillée ouvre son dossier GitHub.</p>
     </div>
     <div class="pkg-live-bar">
-      <p class="pkg-live-status" data-repo-live-status aria-live="polite"></p>
+      <p class="pkg-live-status" data-repo-live-status aria-live="polite">Chargement des paquets du dépôt…</p>
       <button class="btn btn-secondary btn-sm" type="button" data-repo-live-refresh>Actualiser</button>
     </div>
-    <div class="pkg-live-list" data-repo-live-list></div>
-    <p class="small muted pkg-live-foot" data-repo-live-foot hidden>Les paquets marqués « fiche » disposent aussi d'une fiche détaillée dans le catalogue ci-dessous. La liste est mise en cache cinq minutes dans cet onglet.</p>
-    <noscript><p class="callout callout-info">JavaScript est désactivé : la liste en direct ne peut pas se charger. Consultez directement le <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets">dépôt fryfri</a>.</p></noscript>
+    <div class="pkg-toolbar">
+      <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
+      <div class="search-filters" role="group" aria-label="Filtrer par catégorie">{pills}</div>
+    </div>
+    <div class="pkg-grid" data-reveal-group data-repo-live-grid>
+      {''.join(cards)}
+      <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et les paquets officiels (bibliothèque et dépôt fryfri) sont proposés.</div>
+    </div>
+    <p class="small muted mt-2">Cliquez sur une carte pour afficher la fiche d'un paquet (README, commande d'installation, dépendances et historique). Les cartes des paquets du dépôt sont relues à chaque visite, avec un cache de session de cinq minutes ; les paquets sans fiche détaillée renvoient vers GitHub. Badge « Vérifié » : contenu officiel livré avec Frython {VERSION}, pas une validation de tiers.</p>
+    <noscript><p class="callout callout-info">JavaScript est désactivé : les cartes des paquets du dépôt <code>fryfri</code> ne peuvent pas se charger. Les modules natifs et les paquets officiels restent affichés ; consultez directement le <a href="https://github.com/Artleboss2/fryfri/tree/main/paquets">dépôt fryfri</a> pour le reste.</p></noscript>
   </section>
-
-  <div class="pkg-toolbar">
-    <div class="pkg-search">{icon('search', 15)}<input type="search" placeholder="Rechercher un module, une fonction…" data-pkg-search aria-label="Rechercher dans le catalogue"></div>
-    <div class="search-filters" role="group" aria-label="Filtrer par catégorie">{pills}</div>
-  </div>
-  <div class="pkg-grid" data-reveal-group>
-    {''.join(cards)}
-    <div class="pkg-empty" data-pkg-empty hidden>Aucun paquet dans cette catégorie pour le moment. Le registre communautaire n'est pas encore ouvert : seuls les modules natifs et les paquets officiels (bibliothèque et dépôt fryfri) sont proposés.</div>
-  </div>
-  <p class="small muted mt-2">Cliquez sur une fiche pour afficher son README, sa commande d'installation, ses dépendances et son historique. Badge « Vérifié » : contenu officiel livré avec Frython {VERSION}, pas une validation de tiers.</p>
 
   <section class="section" id="installer-paquet">
     <div class="section-head">
@@ -888,14 +881,14 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
         title=f"Packages Frython™ — modules natifs, 13 paquets officiels et {nb_fryfri} paquets fryfri",
-        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et {nb_fryfri} paquets 100 % Frython du dépôt fryfri, dont {len(nouveaux_noms)} nouveaux (analyse_numerique, analyse_reseau, apprentissage, chiffrement, processeur, schemas, etc.). Liste des paquets du dépôt lue en direct depuis GitHub, recherche, catégories, README, commande d'installation, dépendances et historique.",
+        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et 62 entrées du dépôt fryfri (61 paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub, recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
         extra_head="<style>" + live_css + "</style>\n<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
         page_js='<script src="{rel}assets/js/packages-live.js?v=' + asset_rev("assets/js/packages-live.js") + '" defer></script>',
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des {nb_fryfri} paquets 100 % Frython du dépôt fryfri (dont {len(nouveaux_noms)} nouveaux). Liste des paquets du dépôt lue en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib cache lru version semantique diff texte suggestions levenshtein planificateur cron etats machine mermaid", tags="packages registre modules paquets en direct github")
+    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des 62 entrées du dépôt fryfri (61 paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib cache lru version semantique diff texte suggestions levenshtein planificateur cron etats machine mermaid", tags="packages registre modules paquets en direct github")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
@@ -1071,9 +1064,14 @@ def build_blog():
         '<button class="filter-pill" type="button" data-post-filter="%s">%s</button>' % (k, e(lbl)) for k, lbl in CATEGORIES
     )
     featured_code = code_block(
-        'importer regex\n\nafficher(regex.chercher(".", "é"))            # é\nafficher(regex.trouver_tous("\\\\w+", "été déjà"))   # [\'été\', \'déjà\']',
-        "frython", "regex_utf8.fy", compact=True,
+        '''mots = [f"chaîne-numéro-{i}" pour i dans intervalle(300000)]
+dictionnaire = ensemble()
+pour i dans intervalle(60000):
+    dictionnaire.ajouter(f"chaîne-numéro-{i}")
+afficher(longueur(mots), longueur(dictionnaire))''',
+        "frython", "texte.fy", compact=True,
     )
+
     cards = []
     for a in ARTICLES:
         if a["featured"]:
@@ -1096,7 +1094,7 @@ def build_blog():
   </div>
   <div class="spotlight-card" style="padding:8px">
     {featured_code}
-    <p class="small muted" style="margin:10px 8px 4px">Regex UTF-8 : <code>regex.chercher(".", "é")</code> renvoie désormais <code>"é"</code>.</p>
+    <p class="small muted" style="margin:10px 8px 4px">Benchmark texte : pic de mémoire de <strong>62,7 Mo</strong> (3.4.0) à <strong>57,4 Mo</strong> (3.5.0).</p>
   </div>
 </article>"""
 
