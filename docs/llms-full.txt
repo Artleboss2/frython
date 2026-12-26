@@ -603,9 +603,10 @@ Peak working-set memory is also lower than CPython 3.14.3 on all 8 benchmarks:
   boucle 3.8 MB vs 10.1 MB; crible 9.4 MB vs 55.8 MB; comprehension 104.5 MB vs 524 MB;
   matrices 7.1 MB vs 14.2 MB; fibonacci 3.8 MB vs 10.1 MB; journal 5.1 MB vs 13.2 MB;
   images 7.6 MB vs 17.2 MB; empreintes 24.6 MB vs 28.7 MB.
-A 9th benchmark, benchmarks/texte.fy (300,000 strings, set, unique list, dictionary and
-lookups), tracks text memory. On a list of 1,000,000 strings, the peak working set drops
-from 111.4 MB in 3.4 to 96.1 MB in 3.5 thanks to Rc<Box<str>>.
+A 9th benchmark, benchmarks/texte.fy (300,000 unique strings, a 60,000-word set and
+dictionary lookups), tracks text memory. Its peak working set drops from 62.7 MB in 3.4
+to 57.4 MB in 3.5 thanks to Rc<Box<str>>; reproduce it with
+`python benchmarks/mesurer_memoire.py --reference <frython-3.4.0.exe>`.
 For fibonacci, Frython's integer fast tier automatically memoizes pure single-argument
 recursive functions while the Python benchmark remains naive: the source code is the
 same, but the runtime does not pay the same algorithmic cost.
