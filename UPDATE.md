@@ -4,6 +4,27 @@
 
 ---
 
+## [3.5.1] — 2026-12-26
+
+### Ajouté
+
+- **Téléchargeur natif WinHTTP** — `frython --update`, `frython --install` et `fryfri` n'utilisent plus `curl` sous Windows : un module Rust commun (`natif/src/telechargement.rs`) écrit en flux (tampon de 256 Kio), reprend après une coupure avec `Range`, réessaie 4 fois avec une attente croissante (429, 500, 502, 503, 504) et découpe les fichiers de plus de 16 Mio en 4 à 8 segments parallèles quand le serveur accepte `Accept-Ranges`. La mémoire utilisée reste constante, même pour un fichier de plusieurs Go.
+- **Progression et débit** — `fryfri` affiche la taille, la durée et la vitesse réelles (mesures release sur la machine de test : jusqu'à 86–97 ms pour 16,7 Ko avec DNS chaud, soit 172–193 Ko/s ; selon les essais, 0,4 à 1,5 s, contre 0,3–0,9 s avec l'ancien téléchargeur `curl` sur la même machine). Les petits fichiers dépendent surtout du DNS et de TLS. `frython --update` affiche une ligne de progression dans un terminal.
+- **Secours automatique de `fryfri.exe`** — si `frython --install NOM` ne trouve pas `fryfri.exe` à côté de lui ni dans le `PATH`, il télécharge le binaire compagnon depuis la release de sa version, vérifie son SHA-256 et sa version, puis l'installe. `frython --update` met désormais à jour `frython.exe` et `fryfri.exe` ensemble.
+
+### Corrigé
+
+- **`frython --install` après `frython --update`** — la 3.5.0 remplaçait seulement `frython.exe` ; un utilisateur qui venait d'une version antérieure se retrouvait sans `fryfri.exe` et la commande échouait. La 3.5.1 installe le binaire manquant automatiquement et garde les deux binaires synchronisés.
+- **Message de préparation de `fryfri`** — « Frython prêt » remplace « Frython et curl prêts ».
+
+### Modifié
+
+- Le module `telechargement` ajoute 14 tests par binaire (flux, reprise, segments parallèles, annulation, redirections, 404/416, réessais, 503, réponses vides) ; la suite Rust passe à 31 tests pour `fryfri` et 42 tests pour `frython`.
+- Le site, la documentation, `llms.txt`, `llms-full.txt` et le README passent en 3.5.1.
+- La release 3.5.1 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.5.1.exe` et `SHA256SUMS.txt`.
+
+---
+
 ## [3.5.0] — 2026-12-26
 
 ### Optimisé
