@@ -1,4 +1,4 @@
-# 📚 Documentation Frython™ 3.4.0
+# 📚 Documentation Frython™ 3.5.0
 
 > Le langage de programmation **100 % français**, natif et rapide.
 > Frython™ est une marque de commerce non enregistrée ; le code est sous licence MIT, le nom et le logo restent réservés (voir [`TRADEMARK.md`](TRADEMARK.md)).
@@ -51,10 +51,10 @@ pour i dans intervalle(5):
 ### Pourquoi Frython ?
 
 - 🇫🇷 **Le français dans le code** : les francophones ont été oubliés dans l'industrie du logiciel. Frython leur donne un langage moderne, complet et natif, pour apprendre, enseigner et construire de grands projets en français.
-- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 3.4 bat CPython 3.14.3 sur les huit benchmarks comparés (temps et mémoire) : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
+- ⚡ **Rapide** : machine virtuelle à super-instructions + **palier entier** pour les fonctions récursives. Frython 3.5 bat CPython 3.14.3 sur les huit benchmarks comparés (temps et mémoire) : boucle, crible, compréhension, matrices, fibonacci `fib(35)`, analyse de 2M de lignes de journal, filtres d'images et SHA-256 de 50 000 fichiers (chiffres à jour dans la section 12).
 - 🧵 **Vrai multithread sans GIL** : le module `parallélisme` utilise `std::thread::scope` de Rust pour répartir journaux, images et empreintes sur tous les cœurs. Pas de ramasse-miettes : libération déterministe des valeurs.
 - 📦 **Paquets** : modules `.fy`, dossiers avec `__init__.fy`, paquets autonomes `paquets/<nom>/<nom>.fy`, sous-modules imbriqués, installation dans `~/.frython/paquets`, 13 paquets officiels livrés dans `bibliotheque/` (`statistiques`, `geometrie`, `dates`, …), dépôt communautaire `Artleboss2/fryfri` installé avec `frython --install <nom>` (nom sans `.fy`, 39 paquets : 13 officiels, `exemple` et 25 paquets 100 % Frython, dont 15 nouveaux) et 49 exemples dans `examples/`.
-- 📦 **Autonome** : un seul fichier `frython.exe` (environ 1,5 Mo), installateur Windows, aucune dépendance.
+- 📦 **Autonome** : un seul fichier `frython.exe` (environ 1,4 Mo), installateur Windows, aucune dépendance.
 - 🤖 **Amical avec les IA** : `llms.txt` et `llms-full.txt` permettent aux modèles de langage d'apprendre et de générer du code Frython correct.
 - 🎓 **Lisible** : la syntaxe par indentation et les mots-clés français en font un excellent langage d'apprentissage.
 
@@ -66,16 +66,16 @@ pour i dans intervalle(5):
 
 Téléchargez depuis [Releases](https://github.com/Artleboss2/frython/releases/latest) :
 
-- `Frython-Setup-3.4.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`. **Python n'est pas nécessaire.**
+- `Frython-Setup-3.5.0.exe` — **installateur personnalisé sombre moderne** (Inno Setup 6.6+) : titre sombre, fond de marque, page d'accueil et page d'options sur mesure, page de fin personnalisée. Il installe Frython pour l'utilisateur courant sans droits administrateur, ajoute `frython.exe` au `PATH`, associe les fichiers `.fy` à Frython et copie exemples, documentation et les 13 paquets officiels de `bibliotheque/`. **Python n'est pas nécessaire.**
 - `frython.exe` — l'exécutable autonome, si vous ne voulez pas d'installateur.
 - `fryfri.exe` — le binaire compagnon pour installer et gérer les paquets du dépôt `fryfri` (aussi inclus dans l'installateur).
 - `SHA256SUMS.txt` — empreintes SHA-256 des fichiers publiés.
 
-> **fryfri** : la release 3.4.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.4.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
+> **fryfri** : la release 3.5.0 publie `frython.exe`, `fryfri.exe`, `Frython-Setup-3.5.0.exe` et `SHA256SUMS.txt` ; l'installateur ajoute `frython.exe` et `fryfri.exe` au `PATH`.
 
 ```powershell
 frython --version
-# Frython 3.4.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.5.0 — Python en français 🐓 (natif, sans Python)
 frython bonjour.fy
 ```
 
@@ -96,7 +96,7 @@ Construire l'installateur Windows (nécessite [Inno Setup 6](https://jrsoftware.
 powershell -ExecutionPolicy Bypass -File installer\build_windows.ps1
 ```
 
-Résultat : `installer\build\dist\frython.exe`, `installer\build\dist\fryfri.exe` et `installer\output\Frython-Setup-3.4.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
+Résultat : `installer\build\dist\frython.exe`, `installer\build\dist\fryfri.exe` et `installer\output\Frython-Setup-3.5.0.exe`. Les visuels du fond de l'installateur sont générés par `python installer/generer_assets.py` (image `installer/assets/fond.png`).
 
 ### Ancien paquet Python (compatibilité 1.x)
 
@@ -575,7 +575,7 @@ Le mode rapide (`natif/src/resolver.rs`, `natif/src/vm.rs`) compile les modules 
 
 Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps sur 3 exécutions, mêmes calculs dans les deux langages — scripts dans `benchmarks/`) :
 
-| Benchmark | Frython 3.4 | CPython 3.14 | Résultat |
+| Benchmark | Frython 3.5 | CPython 3.14 | Résultat |
 |---|---|---|---|
 | `boucle` — 10 000 000 d'itérations | **0,41 s** | 3,66 s | **3,25 s plus rapide** (8,8×) |
 | `crible` — crible d'Ératosthène, n = 6 000 000 | **0,67 s** | 4,12 s | **3,45 s plus rapide** (6,2×) |
@@ -588,7 +588,7 @@ Mesures sur la même machine (Windows 4 cœurs, CPython 3.14.3, meilleur temps s
 
 Chaque benchmark comparé est plus rapide d'au moins 1 seconde. Pour `fibonacci`, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution. Les données des trois gros travaux (`journal`, `images`, `empreintes`) sont générées par `python benchmarks/preparer_donnees.py` dans le dossier temporaire (`frython_bench`). Les temps varient avec la charge de la machine ; relancez `benchmarks/*.fy` et `benchmarks/*.py` pour comparer.
 
-**Mémoire** (pic de mémoire de travail) : Frython 3.4 consomme moins que CPython 3.14.3 sur les huit benchmarks — `boucle` 3,8 Mo contre 10,1 Mo, `crible` 9,4 Mo contre 55,8 Mo, `comprehension` 104,5 Mo contre 524 Mo, `matrices` 7,1 Mo contre 14,2 Mo, `fibonacci` 3,8 Mo contre 10,1 Mo, `journal` 5,1 Mo contre 13,2 Mo, `images` 7,6 Mo contre 17,2 Mo et `empreintes` 24,6 Mo contre 28,7 Mo.
+**Mémoire** (pic de mémoire de travail) : Frython 3.5 consomme moins que CPython 3.14.3 sur les huit benchmarks — `boucle` 3,8 Mo contre 10,1 Mo, `crible` 9,4 Mo contre 55,8 Mo, `comprehension` 104,5 Mo contre 524 Mo, `matrices` 7,1 Mo contre 14,2 Mo, `fibonacci` 3,8 Mo contre 10,1 Mo, `journal` 5,1 Mo contre 13,2 Mo, `images` 7,6 Mo contre 17,2 Mo et `empreintes` 24,6 Mo contre 28,7 Mo. Depuis la 3.5.0, les textes utilisent `Rc<Box<str>>` (8 octets de moins par chaîne) : sur une liste de 1 000 000 de chaînes, le pic passe de 111,4 Mo à 96,1 Mo. Le 9e benchmark `benchmarks/texte.fy` suit la mémoire d'un grand dictionnaire de textes (300 000 chaînes, ensemble, liste et recherches).
 
 **Note de mesure** : pour `journal`, `images` et `empreintes`, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (`parallelisme.*`), alors que les scripts Python utilisent la bibliothèque standard (regex, `hashlib`, boucles Python) sans extension C. La comparaison porte sur des programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur.
 
@@ -687,7 +687,7 @@ natif/target/release/frython.exe benchmarks/boucle.fy
 python benchmarks/boucle.py
 ```
 
-Fichiers de benchmark : `boucle`, `crible`, `comprehension`, `matrices`, `fibonacci`, `journal`, `images`, `empreintes` (paires `.fy` / `.py`). Générez d'abord les données des trois gros travaux :
+Fichiers de benchmark : `boucle`, `crible`, `comprehension`, `matrices`, `fibonacci`, `journal`, `images`, `empreintes` (paires `.fy` / `.py`), plus le 9e benchmark mémoire `texte` (`texte.fy` / `texte.py`). Générez d'abord les données des trois gros travaux :
 
 ```bash
 python benchmarks/preparer_donnees.py          # crée journal.log (2M lignes), 20 images, 50 000 fichiers
@@ -703,7 +703,7 @@ python outils/tester_exemples.py
 python outils/verifier_coherence.py
 ```
 
-`python benchmarks/mesurer.py` relance les huit paires Frython / CPython et met à jour les tableaux du README, de la documentation, du site et de `llms-full.txt`. Le garde-fou GitHub Actions (`.github/workflows/ci.yml`) exécute à chaque poussée les tests Rust, les 60 tests Python, les six suites `.fy`, les 49 exemples et la vérification de cohérence du site.
+`python benchmarks/mesurer.py` relance les huit paires Frython / CPython et met à jour les tableaux du README, de la documentation, du site et de `llms-full.txt`. Le benchmark `benchmarks/texte.fy` (300 000 chaînes, ensemble, liste, dictionnaire et recherches) suit la mémoire des textes ; sur une liste de 1 000 000 de chaînes, le pic passe de 111,4 Mo en 3.4.0 à 96,1 Mo en 3.5.0. Le garde-fou GitHub Actions (`.github/workflows/ci.yml`) exécute à chaque poussée les tests Rust, les 60 tests Python, les six suites `.fy`, les 49 exemples et la vérification de cohérence du site.
 
 ---
 
