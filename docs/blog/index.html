@@ -30,9 +30,9 @@
 <meta name="twitter:title" content="Blog Frython™ — annonces, ingénierie, tutoriels et changelog">
 <meta name="twitter:description" content="Articles Frython : sortie de la 3.5.0, palier entier et modules natifs, anatomie de la VM, analyse de journaux avec regex et threads, sécurité des paquets, feuille de route.">
 <meta name="twitter:image" content="https://frython.dev/assets/img/og-image.png">
-<link rel="stylesheet" href="../assets/css/site.css?v=137536eb">
+<link rel="stylesheet" href="../assets/css/site.css?v=17fc47f9">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Blog Frython","url":"https://frython.dev/blog/","inLanguage":"fr-FR","description":"Notes de version, ingénierie, tutoriels et sécurité autour du langage Frython.","blogPost":[{"@type":"BlogPosting","headline":"Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée","url":"https://frython.dev/blog/frython-2-2-1/","datePublished":"2026-12-20"},{"@type":"BlogPosting","headline":"Frython 2.2 : palier entier, modules natifs et gros travaux","url":"https://frython.dev/blog/frython-2-2-palier-entier-et-gros-travaux/","datePublished":"2026-12-19"},{"@type":"BlogPosting","headline":"Anatomie de la VM Frython : super-instructions et palier entier","url":"https://frython.dev/blog/anatomie-vm-frython/","datePublished":"2026-12-18"},{"@type":"BlogPosting","headline":"Analyser 2 millions de lignes de journal avec regex et threads natifs","url":"https://frython.dev/blog/analyser-journal-2-millions-lignes/","datePublished":"2026-12-17"},{"@type":"BlogPosting","headline":"Sécurité des paquets : pourquoi --retirer-paquet refuse désormais les chemins","url":"https://frython.dev/blog/securite-paquet-retirer/","datePublished":"2026-12-16"},{"@type":"BlogPosting","headline":"Un site officiel et un registre communautaire en préparation","url":"https://frython.dev/blog/feuille-de-route-site-et-registre/","datePublished":"2026-12-15"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Blog Frython","url":"https://frython.dev/blog/","inLanguage":"fr-FR","description":"Notes de version, ingénierie, tutoriels et sécurité autour du langage Frython.","blogPost":[{"@type":"BlogPosting","headline":"Frython 3.5.0 : des textes plus légers et un binaire allégé","url":"https://frython.dev/blog/frython-3-5-0-memoire-affinee/","datePublished":"2026-12-26"},{"@type":"BlogPosting","headline":"Frython 3.4.0 : listes compactes et valeurs de 16 octets","url":"https://frython.dev/blog/frython-3-4-0-listes-compactes/","datePublished":"2026-12-21"},{"@type":"BlogPosting","headline":"Frython 2.4.0 : frython --install NOM et dix paquets 100 % Frython","url":"https://frython.dev/blog/frython-2-4-0-install-et-paquets/","datePublished":"2026-12-21"},{"@type":"BlogPosting","headline":"Frython 2.3.0 : générateurs, coroutines et imports Python","url":"https://frython.dev/blog/frython-2-3-0-generateurs-et-coroutines/","datePublished":"2026-12-20"},{"@type":"BlogPosting","headline":"Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée","url":"https://frython.dev/blog/frython-2-2-1/","datePublished":"2026-12-20"},{"@type":"BlogPosting","headline":"Frython 2.2 : palier entier, modules natifs et gros travaux","url":"https://frython.dev/blog/frython-2-2-palier-entier-et-gros-travaux/","datePublished":"2026-12-19"},{"@type":"BlogPosting","headline":"Anatomie de la VM Frython : super-instructions et palier entier","url":"https://frython.dev/blog/anatomie-vm-frython/","datePublished":"2026-12-18"},{"@type":"BlogPosting","headline":"Analyser 2 millions de lignes de journal avec regex et threads natifs","url":"https://frython.dev/blog/analyser-journal-2-millions-lignes/","datePublished":"2026-12-17"},{"@type":"BlogPosting","headline":"Sécurité des paquets : pourquoi --retirer-paquet refuse désormais les chemins","url":"https://frython.dev/blog/securite-paquet-retirer/","datePublished":"2026-12-16"},{"@type":"BlogPosting","headline":"Un site officiel et un registre communautaire en préparation","url":"https://frython.dev/blog/feuille-de-route-site-et-registre/","datePublished":"2026-12-15"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu principal</a>
@@ -83,17 +83,18 @@
 <div class="container">
   <article class="blog-featured reveal">
   <div>
-    <div class="post-meta"><span class="cat">À la une · Release</span><span>20 décembre 2026</span><span>5 min</span></div>
-    <h2><a href="frython-2-2-1/" style="color:inherit;text-decoration:none">Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée</a></h2>
-    <p>La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.</p>
-    <a class="btn btn-primary magnetic" href="frython-2-2-1/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/></svg> Lire l'article</a>
+    <div class="post-meta"><span class="cat">À la une · Release</span><span>26 décembre 2026</span><span>6 min</span></div>
+    <h2><a href="frython-3-5-0-memoire-affinee/" style="color:inherit;text-decoration:none">Frython 3.5.0 : des textes plus légers et un binaire allégé</a></h2>
+    <p>Frython 3.5.0 affine la mémoire des textes avec Rc&lt;Box&lt;str&gt;&gt;, unifie les listes compactes, ajoute le 9e benchmark texte et retire la copie intégrée de fryfri de frython.exe.</p>
+    <a class="btn btn-primary magnetic" href="frython-3-5-0-memoire-affinee/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/></svg> Lire l'article</a>
   </div>
   <div class="spotlight-card" style="padding:8px">
-    <div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">regex_utf8.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython"><span class="tok-kw">importer</span> regex
-
-<span class="tok-bi">afficher</span>(regex.chercher(<span class="tok-str">&quot;.&quot;</span>, <span class="tok-str">&quot;é&quot;</span>))            <span class="tok-com"># é</span>
-<span class="tok-bi">afficher</span>(regex.trouver_tous(<span class="tok-str">&quot;\\w+&quot;</span>, <span class="tok-str">&quot;été déjà&quot;</span>))   <span class="tok-com"># [&#x27;été&#x27;, &#x27;déjà&#x27;]</span></code></pre></div>
-    <p class="small muted" style="margin:10px 8px 4px">Regex UTF-8 : <code>regex.chercher(".", "é")</code> renvoie désormais <code>"é"</code>.</p>
+    <div class="code-block compact"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">frython</span><span class="code-file">texte.fy</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-frython">mots <span class="tok-op">=</span> [<span class="tok-str">f&quot;chaîne-numéro-{i}&quot;</span> <span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">300000</span>)]
+<span class="tok-bi">dictionnaire</span> <span class="tok-op">=</span> <span class="tok-bi">ensemble</span>()
+<span class="tok-kw">pour</span> i <span class="tok-kw">dans</span> <span class="tok-bi">intervalle</span>(<span class="tok-num">60000</span>):
+    <span class="tok-bi">dictionnaire</span>.ajouter(<span class="tok-str">f&quot;chaîne-numéro-{i}&quot;</span>)
+<span class="tok-bi">afficher</span>(<span class="tok-bi">longueur</span>(mots), <span class="tok-bi">longueur</span>(<span class="tok-bi">dictionnaire</span>))</code></pre></div>
+    <p class="small muted" style="margin:10px 8px 4px">Benchmark texte : pic de mémoire de <strong>62,7 Mo</strong> (3.4.0) à <strong>57,4 Mo</strong> (3.5.0).</p>
   </div>
 </article>
 
@@ -101,7 +102,27 @@
     <div class="section-head" style="margin-bottom:0"><div class="eyebrow">Tous les articles</div><h2 style="margin:6px 0 0">Derniers articles</h2></div>
     <div class="search-filters" role="group" aria-label="Filtrer les articles par catégorie"><button class="filter-pill is-active" type="button" data-post-filter="all">Tous</button><button class="filter-pill" type="button" data-post-filter="release">Release</button><button class="filter-pill" type="button" data-post-filter="ingenierie">Ingénierie</button><button class="filter-pill" type="button" data-post-filter="tutoriel">Tutoriel</button><button class="filter-pill" type="button" data-post-filter="securite">Sécurité</button><button class="filter-pill" type="button" data-post-filter="communaute">Communauté</button></div>
   </div>
-  <div class="post-grid" data-reveal-group><a class="post-card reveal" href="frython-2-2-palier-entier-et-gros-travaux/" data-post-card data-category="release">
+  <div class="post-grid" data-reveal-group><a class="post-card reveal" href="frython-3-4-0-listes-compactes/" data-post-card data-category="release">
+  <div class="post-meta"><span class="cat">Release</span><span>21 décembre 2026</span><span>6 min</span></div>
+  <h3>Frython 3.4.0 : listes compactes et valeurs de 16 octets</h3>
+  <p>Les listes d&#x27;entiers et de booléens passent en stockage compact, les valeurs tiennent en 16 octets et le tri comme les recherches s&#x27;effectuent en place. Pic de mémoire de comprehension : 360,9 Mo → 104,5 Mo.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="frython-2-4-0-install-et-paquets/" data-post-card data-category="release">
+  <div class="post-meta"><span class="cat">Release</span><span>21 décembre 2026</span><span>6 min</span></div>
+  <h3>Frython 2.4.0 : frython --install NOM et dix paquets 100 % Frython</h3>
+  <p>La commande frython --install attend maintenant seulement le nom du paquet, sans .fy. Dix nouveaux paquets Frython rejoignent le dépôt fryfri, et fryfri.exe entre dans la release et l&#x27;installateur.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="frython-2-3-0-generateurs-et-coroutines/" data-post-card data-category="release">
+  <div class="post-meta"><span class="cat">Release</span><span>20 décembre 2026</span><span>7 min</span></div>
+  <h3>Frython 2.3.0 : générateurs, coroutines et imports Python</h3>
+  <p>Générateurs avec rendement, blocs avec, coroutines asynchrone/attendre, .format(), modules .py et packages namespace : Frython 2.3.0 comble les grands écarts avec Python et accélère les compréhensions, SHA-256 et le multithread.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="frython-2-2-1/" data-post-card data-category="release">
+  <div class="post-meta"><span class="cat">Release</span><span>20 décembre 2026</span><span>5 min</span></div>
+  <h3>Frython 2.2.1 : regex UTF-8, paquets plus sûrs et VM affinée</h3>
+  <p>La version corrective de Frython 2.2 corrige le moteur regex sur les accents, sécurise la désinstallation des paquets et aligne le palier entier sur ses promesses.</p>
+  <span class="read">Lire l'article <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+</a><a class="post-card reveal" href="frython-2-2-palier-entier-et-gros-travaux/" data-post-card data-category="release">
   <div class="post-meta"><span class="cat">Release</span><span>19 décembre 2026</span><span>6 min</span></div>
   <h3>Frython 2.2 : palier entier, modules natifs et gros travaux</h3>
   <p>Comment Frython 2.2 passe devant CPython 3.14.3 sur huit benchmarks, ajoute le multithread natif sans GIL et ouvre les paquets .fy.</p>
@@ -234,6 +255,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>window.FRYTHON_ROOT = "../";</script>
 <script src="../assets/js/search-index.js?v=3.5.0" defer></script>
-<script src="../assets/js/site.js?v=61d3aa9d" defer></script>
+<script src="../assets/js/site.js?v=b709454b" defer></script>
 </body>
 </html>
