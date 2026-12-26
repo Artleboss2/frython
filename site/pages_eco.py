@@ -716,6 +716,34 @@ FRYFRI_PAQUETS = [
       "<code>preparer(motif, insensible_casse)</code> renvoie un <code>Motif</code> avec <code>correspond</code>, <code>filtrer</code> et <code>compter</code>.",
       "Jokers : <code>*</code>, <code>?</code>, <code>[abc]</code>, <code>[a-z]</code>, <code>[!abc]</code> et <code>[^abc]</code>."],
      "motifs noms fnmatch wcmatch joker wildcard correspond filtrer preparer noms cli data"),
+    ("pytorch", "py", "data",
+     "Tenseurs, différentiation automatique, couches, softmax, SGD et petits réseaux de neurones (non officiel, écrit par Artleboss2).",
+     "Tenseur, tenseur, zeros, uns, aleatoire, forme, vers_liste, detacher, effacer_grad, ajouter, soustraire, multiplier, produit_matriciel, transposee, somme, moyenne, relu, softmax, log_softmax, entropie_croisee, retropropager, Lineaire, ReLU, Sequence, SGD, entrainer, probabilites, predire, exactitude, encoder_etiquettes.",
+     ["<strong>Paquet non officiel</strong> écrit par Arthur Godart (@Artleboss2), sans affiliation ni approbation du projet PyTorch officiel ; ce n'est pas le dépôt PyTorch.",
+      "Tenseurs à deux dimensions avec gradient automatique (<code>requires_grad=Vrai</code>), couches <code>Lineaire</code>, <code>ReLU</code>, <code>Sequence</code>, optimiseur <code>SGD</code> avec momentum et pénalité L2.",
+      "Exemple : <code>frython --install pytorch</code> puis <code>importer pytorch</code> ; la démonstration du dépôt entraîne un petit réseau sur XOR et une classification."],
+     "pytorch tenseurs autograd gradient reseau neurones softmax entropie croisee sgd lineaire relu data non officiel"),
+    ("transformers", "tf", "data",
+     "Tokenizer BPE, attention masquée, blocs transformeurs et classeur de texte (non officiel, écrit par Artleboss2).",
+     "Tokenizer, entrainer_tokenizer, encodage_positionnel, softmax_lignes, masque_causal, poids_attention, attention, normalisation_couche, poids_bloc, attention_multi_tetes, bloc_encodeur, ModeleTexte, ClasseurTexte.",
+     ["<strong>Paquet non officiel</strong> écrit par Arthur Godart (@Artleboss2), sans affiliation ni approbation du projet Hugging Face Transformers officiel ; ce n'est pas le dépôt officiel.",
+      "Tokenizer BPE entraînable, attention causale masquée, bloc encodeur avec attention multi-têtes et normalisation, et <code>ClasseurTexte</code> pour classer de courtes phrases.",
+      "Exemple : <code>frython --install transformers</code> puis <code>importer transformers</code> ; la démonstration classe des phrases et prédit des mots."],
+     "transformers hugging face tokenizer bpe attention masquee multi tetes encodeur transformeur classification texte data non officiel"),
+    ("scikit_learn", "sk", "data",
+     "Arbre CART, forêt aléatoire, Bayes, régressions, KMeans, Pipeline et validation croisée (non officiel, écrit par Artleboss2).",
+     "Normaliseur, KPlusProchesVoisins, NaifBayesMultinomial, ArbreDecision, ForetAleatoire, RegressionLineaire, RegressionLogistique, KMeans, Pipeline, exactitude_score, matrice_confusion, precision_score, rappel_score, f1_score, erreur_quadratique_moyenne, r2_score, diviser_apprentissage_test, valider_croisee.",
+     ["<strong>Paquet non officiel</strong> écrit par Arthur Godart (@Artleboss2), sans affiliation ni approbation du projet scikit-learn officiel ; ce n'est pas le dépôt scikit-learn.",
+      "Apprentissage supervisé et non supervisé : k plus proches voisins, Bayes multinomial, arbre CART, forêt aléatoire, régressions, KMeans, <code>Pipeline</code>, métriques et validation croisée.",
+      "Exemple : <code>frython --install scikit_learn</code> puis <code>importer scikit_learn</code> ; distinct du paquet <code>apprentissage</code>, plus complet."],
+     "scikit learn sklearn arbre cart foret aleatoire bayes regression logistique lineaire kmeans pipeline validation croisee metriques data non officiel"),
+    ("langgraph", "lg", "data cli",
+     "Graphes d'états, routage conditionnel, branches parallèles, points de contrôle et reprise (non officiel, écrit par Artleboss2).",
+     "DEBUT, FIN, reducteur_remplacer, reducteur_ajouter, reducteur_unique, reducteur_fusionner, reducteur_additionner, reducteur_maximum, reducteur_minimum, Memoire, GrapheEtat, GrapheCompile, invoke, reprendre, flux, point, diagramme_mermaid.",
+     ["<strong>Paquet non officiel</strong> écrit par Arthur Godart (@Artleboss2), sans affiliation ni approbation du projet LangGraph officiel ; ce n'est pas le dépôt LangGraph.",
+      "Nœuds, arêtes, routage conditionnel, branches parallèles, réducteurs d'état, suspension avant un nœud, mémoire de points de contrôle en RAM et reprise d'un fil.",
+      "Exemple : <code>frython --install langgraph</code> puis <code>importer langgraph</code> ; <code>GrapheEtat(...).finaliser().invoke(etat)</code> et diagramme Mermaid."],
+     "langgraph graphe etats noeuds aretes conditionnel parallele reducteur memoire point controle reprise interruption mermaid agents data cli non officiel"),
 ]
 
 _PAQUETS_15_NOUVEAUX = {
@@ -734,16 +762,27 @@ _PAQUETS_30_NOUVEAUX = {
     "tas", "telephones", "texte_toml", "xml_simple",
 }
 _PAQUETS_15_NOUVEAUX |= _PAQUETS_30_NOUVEAUX
+_PAQUETS_NON_OFFICIELS = {"pytorch", "transformers", "scikit_learn", "langgraph"}
+_PAQUETS_15_NOUVEAUX |= _PAQUETS_NON_OFFICIELS
 
 for _p in FRYFRI_PAQUETS:
     _nom, _icone, _categorie, _resume, _api, _readme, _recherche = _p
     _est_nouveau = _nom in _PAQUETS_15_NOUVEAUX
-    _date_maj = "26 déc. 2026" if _nom in _PAQUETS_30_NOUVEAUX else ("25 déc. 2026" if _est_nouveau else "21 déc. 2026")
+    _non_officiel = _nom in _PAQUETS_NON_OFFICIELS
+    _date_maj = "26 déc. 2026" if (_nom in _PAQUETS_30_NOUVEAUX or _non_officiel) else ("25 déc. 2026" if _est_nouveau else "21 déc. 2026")
+    if _non_officiel:
+        _badge = "Non officiel · dépôt fryfri"
+        _statut = "Paquet non officiel du dépôt Artleboss2/fryfri, écrit par Arthur Godart (@Artleboss2) en Frython pur (aucun appel Python), sans affiliation avec le projet officiel ; installé par frython --install NOM (sans .fy)."
+        _histoire = [_date_maj + " — nouveau paquet non officiel écrit par Artleboss2, publié dans le dépôt fryfri."]
+    else:
+        _badge = "Vérifié · dépôt fryfri"
+        _statut = "Paquet du dépôt Artleboss2/fryfri, écrit en Frython pur (aucun appel Python), installé par frython --install NOM (sans .fy)."
+        _histoire = [_date_maj + " — nouveau paquet 100 % Frython publié dans le dépôt fryfri." if _est_nouveau else "2.4.0 (21 déc. 2026) — nouveau paquet 100 % Frython publié dans le dépôt fryfri."]
     PACKAGES.append({
         "id": _nom,
         "name": _nom,
         "version": VERSION,
-        "badge": "Vérifié · dépôt fryfri",
+        "badge": _badge,
         "icon": _icone,
         "category": _categorie,
         "license": "MIT",
@@ -751,12 +790,12 @@ for _p in FRYFRI_PAQUETS:
         "updated": _date_maj,
         "summary": _resume,
         "search": _recherche + " paquet fryfri " + _nom,
-        "status": "Paquet du dépôt Artleboss2/fryfri, écrit en Frython pur (aucun appel Python), installé par frython --install NOM (sans .fy).",
+        "status": _statut,
         "install": "# Paquet du dépôt Artleboss2/fryfri (nom sans .fy)\nfrython --install " + _nom + "\n\nimporter " + _nom,
         "api": _api,
         "readme": _readme,
         "deps": "Aucune dépendance externe — paquet .fy autonome écrit en Frython pur (aucun appel Python).",
-        "history": [_date_maj + " — nouveau paquet 100 % Frython publié dans le dépôt fryfri." if _est_nouveau else "2.4.0 (21 déc. 2026) — nouveau paquet 100 % Frython publié dans le dépôt fryfri."],
+        "history": _histoire,
     })
 
 PKG_MAP = {
@@ -819,13 +858,13 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     )
     body = page_hero(
         "Registre de packages",
-        f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython) plus l'exemple. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
+        f"Le catalogue des briques Frython : 5 modules natifs vérifiés, {nb_bibliotheque} paquets officiels .fy livrés dans bibliotheque/ et {nb_fryfri} paquets du dépôt fryfri (100 % Frython, dont 4 non officiels) plus l'exemple. Le registre communautaire n'est pas encore ouvert — aucune statistique fictive ici.",
         [("Accueil", ""), ("Packages", None)],
-        meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">{len(PACKAGES)} entrées officielles</span><span class="badge badge-muted">Frython {VERSION}</span>',
+        meta_html=f'<span class="badge badge-warning">Registre communautaire en préparation</span><span class="badge">{len(PACKAGES)} entrées au catalogue</span><span class="badge badge-muted">Frython {VERSION}</span>',
         rel="../",
     ) + f"""
 <div class="container">
-  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert. Les 5 modules natifs et les " + str(nb_bibliotheque) + " paquets officiels livrés dans Frython gardent une carte fixe ; les 62 autres entrées du dépôt <code>fryfri</code> — " + str(nb_fryfri) + " paquets 100 % Frython (dont " + str(len(nouveaux_noms)) + " nouveaux, installés avec <code>frython --install NOM</code>, sans <code>.fy</code>) et l'exemple — sont ajoutées et retirées automatiquement depuis GitHub. Seule la catégorie GUI n'a pas encore de paquet.</p>")}
+  {callout("info", "<p><strong>Ce catalogue est réel.</strong> Le registre communautaire n'est pas ouvert. Les 5 modules natifs et les " + str(nb_bibliotheque) + " paquets officiels livrés dans Frython gardent une carte fixe ; les " + str(nb_fryfri + 1) + " autres entrées du dépôt <code>fryfri</code> — " + str(nb_fryfri) + " paquets 100 % Frython (dont " + str(len(nouveaux_noms)) + " nouveaux, installés avec <code>frython --install NOM</code>, sans <code>.fy</code>, et 4 paquets non officiels écrits par Artleboss2 : <code>pytorch</code>, <code>transformers</code>, <code>scikit_learn</code>, <code>langgraph</code>) et l'exemple — sont ajoutées et retirées automatiquement depuis GitHub. Seule la catégorie GUI n'a pas encore de paquet.</p>")}
 
   <section class="section" id="paquets-en-direct" data-repo-live data-repo="Artleboss2/fryfri" data-branch="main">
     <div class="section-head">
@@ -856,7 +895,7 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
       <p>Frython charge des modules <code>.fy</code> et des paquets de dossiers, imbriqués sur plusieurs niveaux, avec un cache de modules. Les paquets Python externes (pip) ne sont pas chargeables.</p>
     </div>
     {code_block(cmd_install, "powershell", "PowerShell")}
-    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Le dépôt compte 75 paquets : les 13 paquets officiels, <code>exemple</code> et " + str(nb_fryfri) + " paquets 100 % Frython, dont les " + str(len(nouveaux_noms)) + " nouveaux (" + liste_nouveaux + "), tous écrits en Frython pur, sans aucun appel Python. Les " + str(nb_fryfri) + " paquets du dépôt présents dans le catalogue : " + tous_liens + ".</p>
+    <p><code>frython --install NOM</code> installe un paquet du dépôt <code>Artleboss2/fryfri</code> par son nom seul, sans <code>.fy</code> ; un argument en <code>.fy</code> ou un chemin est refusé et renvoie vers <code>frython --ajouter-paquet</code> pour un paquet local. Le dépôt compte {nb_paquets + 1} paquets : les 13 paquets officiels, <code>exemple</code> et {nb_fryfri} paquets 100 % Frython, dont les {len(nouveaux_noms)} nouveaux ({liste_nouveaux}), tous écrits en Frython pur, sans aucun appel Python. Les {nb_fryfri} paquets du dépôt présents dans le catalogue : {tous_liens}. Les paquets <code>pytorch</code>, <code>transformers</code>, <code>scikit_learn</code> et <code>langgraph</code> sont non officiels : ils sont écrits par Artleboss2, sans affiliation avec les projets officiels.</p>
     {callout("warning", "<p><strong>Limites.</strong> Les packages namespace et les modules <code>.py</code> compatibles sont pris en charge depuis la 2.3.0. Pas d'API <code>Thread</code> générique (le multithread passe par <code>parallelisme.*</code>), paquets Python externes exigeant CPython ou des extensions C non chargeables. Depuis la 2.2.1, <code>--retirer-paquet</code> n'accepte qu'un nom d'enfant direct de <code>~/.frython/paquets</code>.</p>")}
     <div class="two-col mt-3">
       <div class="dl-card">
@@ -881,14 +920,14 @@ frython --retirer-paquet mon_paquet     # retire un enfant direct de ~/.frython/
     pkg_json = json.dumps(PKG_MAP, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = layout(
         title=f"Packages Frython™ — modules natifs, 13 paquets officiels et {nb_fryfri} paquets fryfri",
-        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et 62 entrées du dépôt fryfri (61 paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub, recherche, catégories, README, commande d'installation, dépendances et historique.",
+        desc=f"Catalogue officiel Frython {VERSION} : 5 modules natifs (regex, empreintes, fichiers, image, parallelisme), 13 paquets officiels .fy et {nb_fryfri + 1} entrées du dépôt fryfri ({nb_fryfri} paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux et 4 paquets non officiels, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub, recherche, catégories, README, commande d'installation, dépendances et historique.",
         path="packages/", rel="../", active="packages", body=body,
         extra_head="<style>" + live_css + "</style>\n<script>window.FRYTHON_PACKAGES = " + pkg_json + ";</script>",
         page_js='<script src="{rel}assets/js/packages-live.js?v=' + asset_rev("assets/js/packages-live.js") + '" defer></script>',
     )
     write("packages/index.html", page)
 
-    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des 62 entrées du dépôt fryfri (61 paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib cache lru version semantique diff texte suggestions levenshtein planificateur cron etats machine mermaid", tags="packages registre modules paquets en direct github")
+    add("packages", "Packages", "Registre de packages Frython", f"Catalogue vérifié des 5 modules natifs, des 13 paquets officiels .fy de la bibliothèque et des {nb_fryfri + 1} entrées du dépôt fryfri ({nb_fryfri} paquets 100 % Frython, dont {len(nouveaux_noms)} nouveaux et 4 paquets non officiels, et exemple). Cartes des paquets du dépôt lues en direct depuis GitHub.", "packages/", body="packages registre modules natifs paquets officiels bibliotheque fryfri en direct github statistiques geometrie probabilites chaines structures algorithmes fractions csv_simple dates validation markdown_simple unites pourcentages regex empreintes fichiers image parallelisme " + " ".join(noms_fryfri) + " analyse numerique scientifique scipy reseau nmap python-nmap scan apprentissage scikit-learn ia matrices numpy tableaux pandas graphes networkx gabarits jinja2 requetes sql sqlite sqlalchemy base de donnees arguments cli argparse click graphiques matplotlib chiffrement cryptography crypto schemas pydantic donnees fictives faker processeur unicorn emulateur liens web requests urllib cache lru version semantique diff texte suggestions levenshtein planificateur cron etats machine mermaid", tags="packages registre modules paquets en direct github")
     for p in PACKAGES:
         add("packages", "Packages › " + p["name"], f"{p['name']} — {p['badge']}", p["summary"], "packages/", body=p["search"] + " " + strip_html(" ".join(p["readme"])) + " " + p["api"], tags="package module " + p["category"])
 
