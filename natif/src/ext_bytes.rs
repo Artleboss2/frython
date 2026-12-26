@@ -80,26 +80,36 @@ impl Interpreter {
                 'b' => Value::Int(chunk[0] as i8 as i64),
                 'c' => Value::Bytes(Rc::new(chunk.to_vec())),
                 'h' | 'H' => {
-                    let arr: [u8; 2] = chunk.try_into().unwrap();
+                    let Ok(arr) = <[u8; 2]>::try_from(chunk) else {
+                        return self.err("ErreurValeur", "format 'h' : bloc de 2 octets attendu");
+                    };
                     let x = u16::from_ne_bytes(arr);
                     if fmt == 'h' { Value::Int(x as i16 as i64) } else { Value::Int(x as i64) }
                 }
                 'i' | 'I' | 'l' | 'L' => {
-                    let arr: [u8; 4] = chunk.try_into().unwrap();
+                    let Ok(arr) = <[u8; 4]>::try_from(chunk) else {
+                        return self.err("ErreurValeur", "format 'i' : bloc de 4 octets attendu");
+                    };
                     let x = u32::from_ne_bytes(arr);
                     if fmt == 'i' || fmt == 'l' { Value::Int(x as i32 as i64) } else { Value::Int(x as i64) }
                 }
                 'q' | 'Q' => {
-                    let arr: [u8; 8] = chunk.try_into().unwrap();
+                    let Ok(arr) = <[u8; 8]>::try_from(chunk) else {
+                        return self.err("ErreurValeur", "format 'q' : bloc de 8 octets attendu");
+                    };
                     let x = u64::from_ne_bytes(arr);
                     if fmt == 'q' { Value::Int(x as i64) } else { Value::Int(x as i64) }
                 }
                 'f' => {
-                    let arr: [u8; 4] = chunk.try_into().unwrap();
+                    let Ok(arr) = <[u8; 4]>::try_from(chunk) else {
+                        return self.err("ErreurValeur", "format 'f' : bloc de 4 octets attendu");
+                    };
                     Value::Float(f32::from_ne_bytes(arr) as f64)
                 }
                 'd' => {
-                    let arr: [u8; 8] = chunk.try_into().unwrap();
+                    let Ok(arr) = <[u8; 8]>::try_from(chunk) else {
+                        return self.err("ErreurValeur", "format 'd' : bloc de 8 octets attendu");
+                    };
                     Value::Float(f64::from_ne_bytes(arr))
                 }
                 _ => return self.err("ErreurValeur", "format de vue mémoire non pris en charge"),
