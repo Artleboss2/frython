@@ -10,8 +10,50 @@ pub struct Parser {
     match_counter: usize,
 }
 
-fn syntax_err(line: u32, msg: &str) -> String {
-    format!("ErreurSyntaxe: ligne {}: {}", line, msg)
+fn syntax_err(line: u32, col: u32, msg: &str) -> String {
+    format!("ErreurSyntaxe: ligne {}, colonne {}: {}", line, col.max(1), msg)
+}
+
+/// Décrit un jeton en français simple pour les messages d'erreur.
+fn decrire_tok(t: &Tok) -> String {
+    match t {
+        Tok::Newline => "la fin de la ligne".to_string(),
+        Tok::Eof => "la fin du fichier".to_string(),
+        Tok::Indent => "une indentation".to_string(),
+        Tok::Dedent => "une fin de bloc".to_string(),
+        Tok::Semi => "« ; »".to_string(),
+        Tok::Ident(s) => format!("le nom « {} »", s),
+        Tok::Kw(_) => "un mot-clé".to_string(),
+        Tok::Int(n) => format!("le nombre {}", n),
+        Tok::Float(f) => format!("le nombre {}", f),
+        Tok::Str(_) | Tok::FStr(_) => "un texte".to_string(),
+        Tok::Colon => "« : »".to_string(),
+        Tok::Comma => "« , »".to_string(),
+        Tok::Dot => "« . »".to_string(),
+        Tok::Eq => "« = »".to_string(),
+        Tok::EqEq => "« == »".to_string(),
+        Tok::LParen => "« ( »".to_string(),
+        Tok::RParen => "« ) »".to_string(),
+        Tok::LBracket => "« [ »".to_string(),
+        Tok::RBracket => "« ] »".to_string(),
+        Tok::LBrace => "« { »".to_string(),
+        Tok::RBrace => "« } »".to_string(),
+        Tok::Plus => "« + »".to_string(),
+        Tok::Minus => "« - »".to_string(),
+        Tok::Star => "« * »".to_string(),
+        Tok::Slash => "« / »".to_string(),
+        Tok::Arrow => "« -> »".to_string(),
+        _ => "un symbole inattendu".to_string(),
+    }
+}
+
+/// Met en forme un élément attendu (« : », fin de ligne, etc.).
+fn attendu_msg(what: &str) -> String {
+    if what.chars().all(|c| !c.is_alphabetic()) {
+        format!("attendu : « {} »", what)
+    } else {
+        format!("attendu : {}", what)
+    }
 }
 
 impl Parser {
@@ -29,6 +71,10 @@ impl Parser {
 
     fn line(&self) -> u32 {
         self.cur().line
+    }
+
+    fn col(&self) -> u32 {
+        self.cur().col
     }
 
     fn peek_tok_at(&self, off: usize) -> &Tok {
@@ -56,7 +102,7 @@ impl Parser {
         if self.eat(t) {
             Ok(())
         } else {
-            Err(syntax_err(self.line(), &format!("attendu : {}", what)))
+            Err(syntax_err(self.line(), self.col(), &attendu_msg(what)))
         }
     }
 
@@ -81,7 +127,7 @@ impl Parser {
         if self.eat_kw(k) {
             Ok(())
         } else {
-            Err(syntax_err(self.line(), &format!("attendu : « {} »", what)))
+            Err(syntax_err(self.line(), self.col(), &attendu_msg(what)))
         }
     }
 
@@ -95,7 +141,11 @@ impl Parser {
                 self.pos += 1;
                 Ok("soi".to_string())
             }
-            other => Err(syntax_err(self.line(), &format!("nom attendu, trouvé {:?}", other))),
+            other => Err(syntax_err(
+                self.line(),
+                self.col(),
+                &format!("nom attendu, trouvé {}", decrire_tok(&other)),
+            )),
         }
     }
 
@@ -115,7 +165,7 @@ impl Parser {
                 break;
             }
             if self.at(&Tok::Indent) || self.at(&Tok::Dedent) {
-                return Err(syntax_err(self.line(), "indentation inattendue"));
+                return Err(syntax_err(self.line(), self.col(), "indentation inattendue"));
             }
             stmts.push(self.statement()?);
         }
@@ -138,7 +188,7 @@ impl Parser {
                 return Ok(Stmt::Def(d));
             }
             if !decorators.is_empty() {
-                return Err(syntax_err(self.line(), "un décorateur doit précéder une fonction ou une classe"));
+                return Err(syntax_err(self.line(), self.col(), "un décorateur doit précéder une fonction ou une classe"));
             }
             if self.at_kw(Kw::Avec) {
                 return self.parse_with();
@@ -146,7 +196,7 @@ impl Parser {
             if self.at_kw(Kw::Pour) {
                 return self.parse_for();
             }
-            return Err(syntax_err(self.line(), "après « asynchrone », attendez « déf », « avec » ou « pour »"));
+            return Err(syntax_err(self.line(), self.col(), "après « asynchrone », attendez « déf », « avec » ou « pour »"));
         }
         if self.at_kw(Kw::Def) {
             let mut d = self.parse_def()?;
@@ -157,7 +207,7 @@ impl Parser {
             return self.parse_class(decorators);
         }
         if !decorators.is_empty() {
-            return Err(syntax_err(self.line(), "un décorateur doit précéder une fonction ou une classe"));
+            return Err(syntax_err(self.line(), self.col(), "un décorateur doit précéder une fonction ou une classe"));
         }
         if self.looks_like_match_stmt() {
             return self.parse_match_stmt();
@@ -194,7 +244,7 @@ impl Parser {
                     break;
                 }
                 if self.at(&Tok::Eof) {
-                    return Err(syntax_err(self.line(), "bloc non terminé"));
+                    return Err(syntax_err(self.line(), self.col(), "bloc non terminé"));
                 }
                 stmts.push(self.statement()?);
             }
@@ -218,7 +268,7 @@ impl Parser {
             break;
         }
         if !self.eat(&Tok::Newline) && !self.at(&Tok::Eof) && !self.at(&Tok::Dedent) {
-            return Err(syntax_err(self.line(), "fin de ligne attendue"));
+            return Err(syntax_err(self.line(), self.col(), "fin de ligne attendue"));
         }
         Ok(stmts)
     }
@@ -244,7 +294,7 @@ impl Parser {
             let context = self.parse_expr()?;
             let target = if self.eat_kw(Kw::Comme) {
                 let te = self.parse_expr()?;
-                Some(self.to_target(te).map_err(|e| syntax_err(self.line(), &e))?)
+                Some(self.to_target(te).map_err(|e| syntax_err(self.line(), self.col(), &e))?)
             } else {
                 None
             };
@@ -341,7 +391,7 @@ impl Parser {
                 match self.cur_tok().clone() {
                     Tok::Int(n) => { self.pos += 1; Pat::Lit(Expr::Unary(UnOp::Neg, Box::new(Expr::Int(n)))) }
                     Tok::Float(f) => { self.pos += 1; Pat::Lit(Expr::Unary(UnOp::Neg, Box::new(Expr::Float(f)))) }
-                    _ => return Err(syntax_err(line, "nombre attendu après « - » dans un motif")),
+                    _ => return Err(syntax_err(line, self.col(), "nombre attendu après « - » dans un motif")),
                 }
             }
             Tok::Kw(Kw::Vrai) => { self.pos += 1; Pat::Lit(Expr::Bool(true)) }
@@ -377,7 +427,7 @@ impl Parser {
                 self.expect(&Tok::RBracket, "]")?;
                 Pat::List(items)
             }
-            other => return Err(syntax_err(line, &format!("motif invalide : {:?}", other))),
+            other => return Err(syntax_err(line, self.col(), &format!("motif invalide : {}", decrire_tok(&other)))),
         };
         if self.eat_kw(Kw::Comme) {
             let name = self.take_name()?;
@@ -421,7 +471,7 @@ impl Parser {
                     let mut alt_bindings = Vec::new();
                     let c = self.pattern_condition(alt, subj, &mut alt_bindings)?;
                     if !alt_bindings.is_empty() {
-                        return Err(syntax_err(self.line(), "un motif « | » ne peut pas contenir de capture") );
+                        return Err(syntax_err(self.line(), self.col(), "un motif « | » ne peut pas contenir de capture") );
                     }
                     cond = Some(match cond {
                         None => c,
@@ -470,11 +520,11 @@ impl Parser {
                 break;
             }
             if self.at(&Tok::Eof) {
-                return Err(syntax_err(self.line(), "bloc « match » non terminé"));
+                return Err(syntax_err(self.line(), self.col(), "bloc « match » non terminé"));
             }
             let is_case = matches!(self.cur_tok(), Tok::Ident(s) if s == "cas" || s == "case");
             if !is_case {
-                return Err(syntax_err(self.line(), "« cas » attendu dans un bloc « correspondre »"));
+                return Err(syntax_err(self.line(), self.col(), "« cas » attendu dans un bloc « correspondre »"));
             }
             self.pos += 1;
             let pat = self.parse_case_pattern()?;
@@ -488,7 +538,7 @@ impl Parser {
             cases.push((pat, guard, body));
         }
         if cases.is_empty() {
-            return Err(syntax_err(self.line(), "un bloc « correspondre » attend au moins un « cas »"));
+            return Err(syntax_err(self.line(), self.col(), "un bloc « correspondre » attend au moins un « cas »"));
         }
         self.match_counter += 1;
         let temp_name = format!("__correspondance_{}", self.match_counter);
@@ -699,7 +749,7 @@ impl Parser {
             None
         };
         if handlers.is_empty() && finally.is_none() {
-            return Err(syntax_err(self.line(), "« essayer » sans « sauf » ni « enfin »"));
+            return Err(syntax_err(self.line(), self.col(), "« essayer » sans « sauf » ni « enfin »"));
         }
         Ok(Stmt::Try { body, handlers, finally })
     }
@@ -845,7 +895,7 @@ impl Parser {
         };
         if let Some(op) = aug {
             self.pos += 1;
-            let target = self.to_target(first).map_err(|e| syntax_err(line, &e))?;
+            let target = self.to_target(first).map_err(|e| syntax_err(line, self.col(), &e))?;
             let rhs = self.parse_expr_list()?;
             return Ok(Stmt::AugAssign(target, op, rhs));
         }
@@ -931,7 +981,7 @@ impl Parser {
         if self.eat_kw(Kw::Si) {
             let cond = self.parse_or()?;
             if !self.eat_kw(Kw::Sinon) {
-                return Err(syntax_err(self.line(), "« sinon » attendu dans une expression conditionnelle"));
+                return Err(syntax_err(self.line(), self.col(), "« sinon » attendu dans une expression conditionnelle"));
             }
             let otherwise = self.parse_expr()?;
             return Ok(Expr::IfExp {
@@ -1205,7 +1255,7 @@ impl Parser {
             ));
         }
         let Some(idx) = start else {
-            return Err(syntax_err(self.line(), "indice attendu"));
+            return Err(syntax_err(self.line(), self.col(), "indice attendu"));
         };
         Ok(Expr::Index(Box::new(obj), Box::new(idx)))
     }
@@ -1343,7 +1393,7 @@ impl Parser {
                     Ok(Expr::Set(items))
                 }
             }
-            other => Err(syntax_err(line, &format!("expression attendue, trouvé {:?}", other))),
+            other => Err(syntax_err(line, self.col(), &format!("expression attendue, trouvé {}", decrire_tok(&other)))),
         }
     }
 
@@ -1363,7 +1413,7 @@ impl Parser {
             }
         }
         if clauses.is_empty() {
-            return Err(syntax_err(self.line(), "clause de compréhension attendue"));
+            return Err(syntax_err(self.line(), self.col(), "clause de compréhension attendue"));
         }
         Ok(clauses)
     }
@@ -1462,28 +1512,28 @@ pub fn parse_fstring(raw: &str, line: u32) -> Result<Vec<FPart>, String> {
                 }
                 j += 1;
             }
-            let end = end.ok_or_else(|| syntax_err(line, "accolade non fermée dans une f-chaîne"))?;
+            let end = end.ok_or_else(|| syntax_err(line, 1, "accolade non fermée dans une f-chaîne"))?;
             let inner: String = chars[i + 1..end].iter().collect();
             let (expr_src, conv, spec) = split_fexpr(&inner);
             let expr_src = expr_src.trim();
             if expr_src.is_empty() {
-                return Err(syntax_err(line, "expression vide dans une f-chaîne"));
+                return Err(syntax_err(line, 1, "expression vide dans une f-chaîne"));
             }
             let toks = Lexer::new(expr_src)
                 .tokenize()
-                .map_err(|e| syntax_err(line, &format!("dans une f-chaîne : {}", e.msg)))?;
+                .map_err(|e| syntax_err(line, 1, &format!("dans une f-chaîne : {}", e.msg)))?;
             let mut p = Parser::new(toks);
             let expr = p
                 .parse_expr()
                 .map_err(|e| format!("{} (dans une f-chaîne)", e))?;
             while p.eat(&Tok::Newline) {}
             if !p.at(&Tok::Eof) {
-                return Err(syntax_err(line, "expression invalide dans une f-chaîne"));
+                return Err(syntax_err(line, 1, "expression invalide dans une f-chaîne"));
             }
             parts.push(FPart::Val { expr, conv, spec });
             i = end + 1;
         } else if c == '}' {
-            return Err(syntax_err(line, "accolade « } » seule dans une f-chaîne"));
+            return Err(syntax_err(line, 1, "accolade « } » seule dans une f-chaîne"));
         } else {
             lit.push(c);
             i += 1;
@@ -1509,12 +1559,12 @@ enum Pat {
 pub fn parse_expression_source(source: &str) -> Result<Expr, String> {
     let toks = Lexer::new(source)
         .tokenize()
-        .map_err(|e| format!("ErreurSyntaxe: ligne {}: {}", e.line, e.msg))?;
+        .map_err(|e| format!("ErreurSyntaxe: ligne {}, colonne {}: {}", e.line, e.col, e.msg))?;
     let mut p = Parser::new(toks);
-    let expr = p.parse_expr().map_err(|e| format!("ErreurSyntaxe: {}", e))?;
+    let expr = p.parse_expr()?;
     while p.eat(&Tok::Newline) {}
     if !p.at(&Tok::Eof) {
-        return Err("ErreurSyntaxe: texte en trop après l'expression".to_string());
+        return Err(syntax_err(p.line(), p.col(), "texte en trop après l'expression"));
     }
     Ok(expr)
 }
@@ -1522,7 +1572,7 @@ pub fn parse_expression_source(source: &str) -> Result<Expr, String> {
 pub fn parse_source(source: &str) -> Result<Vec<Stmt>, String> {
     let toks = Lexer::new(source)
         .tokenize()
-        .map_err(|e| format!("ErreurSyntaxe: ligne {}: {}", e.line, e.msg))?;
+        .map_err(|e| format!("ErreurSyntaxe: ligne {}, colonne {}: {}", e.line, e.col, e.msg))?;
     let mut p = Parser::new(toks);
     p.program()
 }
