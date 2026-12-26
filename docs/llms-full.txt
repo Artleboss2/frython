@@ -1,4 +1,4 @@
-FRYTHON™ 3.5.0 — FULL REFERENCE FOR LLMS
+FRYTHON™ 3.5.1 — FULL REFERENCE FOR LLMS
 ========================================
 
 Frython™ is a native, standalone programming language written in Rust. Its syntax is
@@ -23,7 +23,7 @@ name « Frython™ » and logo remain reserved — see TRADEMARK.md.
 1. INSTALLATION AND CLI
 --------------------------------------------------------------------------------
 
-Windows: download `Frython-Setup-3.5.0.exe`, `frython.exe` or `fryfri.exe` from
+Windows: download `Frython-Setup-3.5.1.exe`, `frython.exe` or `fryfri.exe` from
 https://github.com/Artleboss2/frython/releases/latest
 From source: `cd natif && cargo build --release` (Rust stable, no external crates).
 
@@ -36,12 +36,17 @@ CLI:
   frython --mots-cles               list keywords, built-ins and modules
   frython --install NOM             install a package from Artleboss2/fryfri by name only,
                                     without .fy (e.g. frython --install geometrie);
-                                    .fy arguments and paths are refused (use --ajouter-paquet)
+                                    .fy arguments and paths are refused (use --ajouter-paquet);
+                                    fryfri.exe is downloaded next to frython.exe (SHA-256
+                                    checked) when missing
   frython --ajouter-paquet CHEMIN   install a local .fy module or folder with __init__.fy
   frython --paquets                 list installed packages and search paths
   frython --retirer-paquet NOM      uninstall a package
-  frython --update                  update frython.exe from GitHub Releases (Windows;
-                                    checks SHA-256 via SHA256SUMS.txt, tests --version)
+  frython --update                  update frython.exe and fryfri.exe from GitHub Releases
+                                    (Windows; native WinHTTP downloader without curl:
+                                    streams to disk, Range resume, retries, 4-8 parallel
+                                    segments above 16 MiB; checks SHA-256 via
+                                    SHA256SUMS.txt, tests --version)
   fryfri --installer NOM            alias of frython --install NOM: download
                                     paquets/NOM/NOM.fy from Artleboss2/fryfri,
                                     verify it and run its Frython install script into
