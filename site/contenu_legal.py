@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Contenu des pages légales, de sécurité et d'accessibilité."""
-from site_core import code_block, callout, table, e, icon, REPO, ISSUES, RELEASES, VERSION, LASTMOD
+from site_core import code_block, callout, table, e, icon, REPO, ISSUES, RELEASES, VERSION, LASTMOD, DATE_FR
 
 LICENSE_TEXT = """MIT License
 
@@ -192,7 +192,7 @@ PAGES.append(L(
 </ul>
 """.replace("Demandée", "demandée")),
         S("modifications", "8. Modifications de cette politique", """
-<p>Cette politique peut être mise à jour pour refléter l'évolution du site (par exemple l'ouverture d'un registre de packages ou d'une newsletter). La date de dernière mise à jour figure en tête de page. En cas de changement important affectant des données personnelles, une information claire sera publiée sur cette page avant l'entrée en vigueur du traitement concerné. Version 2.0 — 21 décembre 2026.</p>
+<p>Cette politique peut être mise à jour pour refléter l'évolution du site (par exemple l'ouverture d'un registre de packages ou d'une newsletter). La date de dernière mise à jour figure en tête de page. En cas de changement important affectant des données personnelles, une information claire sera publiée sur cette page avant l'entrée en vigueur du traitement concerné. Version 2.0 — {{DATE_FR}}.</p>
 """),
     ],
 ))
@@ -212,7 +212,7 @@ PAGES.append(L(
 <p>Les éléments de stockage décrits ci-dessous sont des technologies navigateur (<code>localStorage</code>, <code>sessionStorage</code>) et non des cookies HTTP : ils ne sont pas envoyés au serveur lors des requêtes. Leur finalité est le confort d'utilisation sur votre appareil. L'hébergement Vercel et GitHub Pages peut, de son côté, traiter des journaux techniques serveur, comme expliqué dans la <a href="../privacy/">politique de confidentialité</a> ; cela ne relève pas d'un cookie déposé par ce site.</p>
 """),
         S("tableau", "2. Tableau exhaustif des stockages", """
-<p>Le tableau ci-dessous recense l'intégralité des clés utilisées par le site à la date du 26 décembre 2026. Aucune autre clé n'est écrite par les scripts du site.</p>
+<p>Le tableau ci-dessous recense l'intégralité des clés utilisées par le site à la date du {{DATE_FR}}. Aucune autre clé n'est écrite par les scripts du site.</p>
 """ + table(["Nom de la clé", "Technologie", "Catégorie", "Durée de vie", "Finalité"], [
             ["<code>frython_prefs</code>", "localStorage", "Préférence utilisateur", "Jusqu'à effacement (panneau de préférences ou navigateur)", "Enregistre le choix « préférences locales » (activées ou désactivées) afin de respecter votre décision. La mesure d'audience n'est pas active."],
             ["<code>frython_os</code>", "localStorage", "Préférence utilisateur", "Jusqu'à effacement — uniquement si les préférences locales sont activées", "Mémorise le système choisi (Windows, macOS, Linux) dans le sélecteur de la page Téléchargements."],
@@ -233,7 +233,7 @@ PAGES.append(L(
 {callout("info", "<p>Si vous désactivez les préférences locales, le site supprime immédiatement les clés <code>frython_os</code> et <code>frython_playground_code</code> et cesse de les écrire. Seule la clé <code>frython_prefs</code> conserve votre choix (refus) jusqu'à ce que vous l'effaciez vous-même ou changiez d'avis.</p>")}
 """),
         S("duree", "4. Mise à jour et contact", """
-<p>Cette politique est susceptible d'évoluer si de nouvelles fonctionnalités sont ajoutées (par exemple une mesure d'audience respectueuse ou un compte développeur pour le registre). Toute nouvelle clé ou tout nouveau traceur serait ajouté à ce tableau et soumis à votre consentement lorsque la réglementation l'exige. Dernière mise à jour : 21 décembre 2026 — version 2.0. Pour toute question : <a href="mailto:contact@frython.dev">contact@frython.dev</a>, <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> ou <a href="../privacy/">politique de confidentialité</a>.</p>
+<p>Cette politique est susceptible d'évoluer si de nouvelles fonctionnalités sont ajoutées (par exemple une mesure d'audience respectueuse ou un compte développeur pour le registre). Toute nouvelle clé ou tout nouveau traceur serait ajouté à ce tableau et soumis à votre consentement lorsque la réglementation l'exige. Dernière mise à jour : {{DATE_FR}} — version 2.0. Pour toute question : <a href="mailto:contact@frython.dev">contact@frython.dev</a>, <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> ou <a href="../privacy/">politique de confidentialité</a>.</p>
 """.replace("{ISSUES}", ISSUES)),
         S("cadre-juridique", "5. Cadre juridique québécois et canadien", """
 <p>La présente politique s'inscrit dans le cadre de la Loi sur la protection des renseignements personnels dans le secteur privé (LPRPSP, RLRQ c. P-39.1), modifiée par la Loi 25 (2021, c. 25), et de la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE / PIPEDA, L.C. 2000, c. 5) lorsqu'elle s'applique. Les renseignements suivants complètent la politique de confidentialité :</p>
@@ -300,7 +300,7 @@ PAGES.append(L(
 <p>En cas de litige, les parties cherchent d'abord une solution amiable via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a>. À défaut, les tribunaux compétents du Québec, district judiciaire de Montréal, sont seuls compétents, sous réserve : (i) des règles impératives de protection des consommateurs, qui permettent notamment au consommateur de saisir le tribunal de son lieu de domicile lorsque la loi le prévoit ; (ii) de la compétence des cours fédérales canadiennes pour les matières relevant du droit fédéral ; et (iii) de toute convention internationale applicable. La nullité d'une clause des présentes n'affecte pas la validité des autres clauses. Le site est accessible depuis l'étranger ; il appartient à chaque utilisateur de vérifier que son utilisation est conforme aux lois de son pays, sans priver les personnes situées au Québec des protections impératives prévues par la loi québécoise.</p>
 """.replace("{ISSUES}", ISSUES)),
         S("modification", "8. Modification des conditions", """
-<p>Les présentes CGU peuvent être modifiées pour tenir compte de l'évolution du site et de ses services (ouverture d'un registre, nouvelle fonctionnalité, évolution légale). La version applicable est celle publiée sur cette page, avec sa date de dernière mise à jour. En cas de modification substantielle et si des comptes enregistrés existaient, les utilisateurs en seraient informés par un avis sur le site ou par e-mail avec un préavis raisonnable avant l'entrée en vigueur. Version 2.0 — 21 décembre 2026.</p>
+<p>Les présentes CGU peuvent être modifiées pour tenir compte de l'évolution du site et de ses services (ouverture d'un registre, nouvelle fonctionnalité, évolution légale). La version applicable est celle publiée sur cette page, avec sa date de dernière mise à jour. En cas de modification substantielle et si des comptes enregistrés existaient, les utilisateurs en seraient informés par un avis sur le site ou par e-mail avec un préavis raisonnable avant l'entrée en vigueur. Version 2.0 — {{DATE_FR}}.</p>
 """),
     ],
 ))
@@ -396,7 +396,7 @@ PAGES.append(L(
 <p>Les couleurs de la charte du site (« Bleu Nuit &amp; Champagne ») sont descriptives et libres d'inspiration ; elles ne constituent pas une marque.</p>
 """),
         S("signalement", "5. Signalement et contact", """
-<p>Si vous constatez un usage du nom ou du logo susceptible de créer une confusion, signalez-le via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> ou la procédure <a href="../dmca/">de retrait pour droit d'auteur</a> pour les contenus hébergés sur GitHub. Les preuves datées d'utilisation (versions publiées, dates, captures d'écran) sont conservées dans <a href="https://github.com/Artleboss2/frython/blob/main/TRADEMARK-EVIDENCE.md" target="_blank" rel="noopener">TRADEMARK-EVIDENCE.md</a> et le dossier <code>trademark-evidence/</code>. Cette politique pourra évoluer si une marque est enregistrée ou si une fondation reprend la gestion du projet. Elle s'interprète conformément aux lois applicables du Québec et du Canada, notamment la Loi sur les marques de commerce et la Loi sur le droit d'auteur. Dernière mise à jour : 21 décembre 2026.</p>
+<p>Si vous constatez un usage du nom ou du logo susceptible de créer une confusion, signalez-le via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> ou la procédure <a href="../dmca/">de retrait pour droit d'auteur</a> pour les contenus hébergés sur GitHub. Les preuves datées d'utilisation (versions publiées, dates, captures d'écran) sont conservées dans <a href="https://github.com/Artleboss2/frython/blob/main/TRADEMARK-EVIDENCE.md" target="_blank" rel="noopener">TRADEMARK-EVIDENCE.md</a> et le dossier <code>trademark-evidence/</code>. Cette politique pourra évoluer si une marque est enregistrée ou si une fondation reprend la gestion du projet. Elle s'interprète conformément aux lois applicables du Québec et du Canada, notamment la Loi sur les marques de commerce et la Loi sur le droit d'auteur. Dernière mise à jour : {{DATE_FR}}.</p>
 """.replace("{ISSUES}", ISSUES)),
     ],
 ))
@@ -461,7 +461,7 @@ PAGES.append(L(
   <li>la <a href="https://laws-lois.justice.gc.ca/fra/lois/P-8.6/" target="_blank" rel="noopener">Loi sur la protection des renseignements personnels et les documents électroniques</a> (LPRPDE / PIPEDA, L.C. 2000, c. 5), notamment les articles 10.1 à 10.3 sur la déclaration obligatoire des atteintes aux mesures de sécurité présentant un risque réel de préjudice grave et la tenue d'un registre des atteintes ;</li>
   <li>la <a href="https://www.legisquebec.gouv.qc.ca/fr/document/lc/C-1.1" target="_blank" rel="noopener">Loi concernant le cadre juridique des technologies de l'information</a> (RLRQ c. C-1.1) pour les documents technologiques.</li>
 </ul>
-<p>Les signalements de vulnérabilités au titre de la présente politique ne remplacent pas les avis ou déclarations exigés par les lois sur la protection des renseignements personnels. Si un incident de sécurité implique un renseignement personnel, le responsable applique les obligations légales d'évaluation, de notification et de registre décrites ci-dessus. Pour toute question relative à la protection des renseignements personnels : <a href="../legal/privacy/">politique de confidentialité</a> et <a href="../legal/notice/">mentions légales</a>. Dernière mise à jour : 21 décembre 2026.</p>
+<p>Les signalements de vulnérabilités au titre de la présente politique ne remplacent pas les avis ou déclarations exigés par les lois sur la protection des renseignements personnels. Si un incident de sécurité implique un renseignement personnel, le responsable applique les obligations légales d'évaluation, de notification et de registre décrites ci-dessus. Pour toute question relative à la protection des renseignements personnels : <a href="../legal/privacy/">politique de confidentialité</a> et <a href="../legal/notice/">mentions légales</a>. Dernière mise à jour : {{DATE_FR}}.</p>
 """),
     ],
     active="security",
@@ -527,7 +527,7 @@ PAGES.append(L(
   <li><strong>Loi canadienne sur les droits de la personne (L.R.C. 1985, c. H-6) :</strong> elle s'applique notamment aux milieux de travail de compétence fédérale et interdit la discrimination et le harcèlement fondés sur les motifs qui y sont prévus.</li>
   <li><strong>Loi sur la protection des renseignements personnels dans le secteur privé (LPRPSP, RLRQ c. P-39.1) :</strong> les signalements sont traités de manière confidentielle et les renseignements personnels recueillis à cette occasion le sont uniquement pour gérer le signalement, conformément à la <a href="../../legal/privacy/">politique de confidentialité</a>.</li>
 </ul>
-<p>La participation à la communauté n'exclut pas l'exercice des recours prévus par ces lois. Dernière mise à jour : 21 décembre 2026.</p>
+<p>La participation à la communauté n'exclut pas l'exercice des recours prévus par ces lois. Dernière mise à jour : {{DATE_FR}}.</p>
 """),
     ],
 ))
@@ -542,7 +542,7 @@ PAGES.append(L(
     None,
     [
         S("objectif", "1. Objectif de conformité", """
-<p>Le site officiel Frython vise la conformité au niveau <strong>AA des Web Content Accessibility Guidelines (WCAG) 2.1</strong> du W3C. Cette déclaration décrit les mesures mises en œuvre et les limites connues à la date du 21 décembre 2026. Le site n'a pas encore fait l'objet d'un audit d'accessibilité externe : les éléments ci-dessous reflètent les vérifications internes réalisées lors de sa conception. Frython est un projet privé open source ; il ne prétend pas être assujetti aux normes SGQRI 008 2.0 réservées aux organismes publics québécois ni à une certification officielle.</p>
+<p>Le site officiel Frython vise la conformité au niveau <strong>AA des Web Content Accessibility Guidelines (WCAG) 2.1</strong> du W3C. Cette déclaration décrit les mesures mises en œuvre et les limites connues à la date du {{DATE_FR}}. Le site n'a pas encore fait l'objet d'un audit d'accessibilité externe : les éléments ci-dessous reflètent les vérifications internes réalisées lors de sa conception. Frython est un projet privé open source ; il ne prétend pas être assujetti aux normes SGQRI 008 2.0 réservées aux organismes publics québécois ni à une certification officielle.</p>
 """),
         S("mesures", "2. Mesures mises en œuvre", """
 <ul>
@@ -576,7 +576,7 @@ PAGES.append(L(
   <li><strong>Loi canadienne sur l'accessibilité (L.C. 2019, c. 10)</strong> : elle encadre les organisations sous compétence fédérale et les obstacles dans les domaines visés ; Frython ne prétend pas être une entité assujettie, mais applique volontairement des pratiques d'accessibilité alignées sur les WCAG 2.1 AA ;</li>
   <li><strong>Web Content Accessibility Guidelines (WCAG) 2.1, niveau AA</strong> du W3C : référentiel technique volontaire utilisé pour concevoir le site.</li>
 </ul>
-<p>Les personnes qui estiment subir une discrimination ou un obstacle d'accessibilité peuvent s'adresser à la <a href="https://www.cdpdj.qc.ca" target="_blank" rel="noopener">Commission des droits de la personne et des droits de la jeunesse (CDPDJ)</a>. Dernière mise à jour : 21 décembre 2026.</p>
+<p>Les personnes qui estiment subir une discrimination ou un obstacle d'accessibilité peuvent s'adresser à la <a href="https://www.cdpdj.qc.ca" target="_blank" rel="noopener">Commission des droits de la personne et des droits de la jeunesse (CDPDJ)</a>. Dernière mise à jour : {{DATE_FR}}.</p>
 """),
     ],
 ))
@@ -625,11 +625,25 @@ PAGES.append(L(
   <li><strong>États-Unis — Digital Millennium Copyright Act (DMCA), 17 U.S.C. § 512.</strong> GitHub, Inc., en tant que fournisseur de services en ligne établi aux États-Unis, applique une procédure de notification et de contre-notification pour les contenus hébergés sur sa plateforme. Une notification matériellement fausse peut engager la responsabilité de son auteur en vertu de 17 U.S.C. § 512(f).</li>
   <li><strong>Québec — Code civil du Québec et Loi sur le droit d'auteur.</strong> Les demandes relatives à un contenu hébergé directement par Frython peuvent être transmises à <a href="mailto:contact@frython.dev">contact@frython.dev</a> ou via les <a href="{ISSUES}" target="_blank" rel="noopener">issues GitHub</a> en demandant un canal privé ; aucun agent DMCA n'est enregistré à ce jour.</li>
 </ul>
-<p>La présente politique ne constitue pas un avis juridique individualisé. En cas de doute sur vos droits, consultez un conseil spécialisé en propriété intellectuelle au Québec ou au Canada. Dernière mise à jour : 21 décembre 2026.</p>
+<p>La présente politique ne constitue pas un avis juridique individualisé. En cas de doute sur vos droits, consultez un conseil spécialisé en propriété intellectuelle au Québec ou au Canada. Dernière mise à jour : {{DATE_FR}}.</p>
 """.replace("{ISSUES}", ISSUES)),
         S("repetition", "5. Récidive et abus", """
 <p>Dans le cadre du futur registre de packages et de tout espace communautaire hébergé par Frython, les comptes ou utilisateurs faisant l'objet de notifications de retrait répétées et fondées seront suspendus ou exclus. Toute notification matériellement fausse peut engager la responsabilité de son auteur pour les dommages causés (article 512(f) du DMCA, Loi sur le droit d'auteur du Canada ou dispositions équivalentes).</p>
-<p>La présente politique ne constitue pas un avis juridique. En cas de doute sur vos droits, consultez un conseil spécialisé en propriété intellectuelle. Dernière mise à jour : 21 décembre 2026.</p>
+<p>La présente politique ne constitue pas un avis juridique. En cas de doute sur vos droits, consultez un conseil spécialisé en propriété intellectuelle. Dernière mise à jour : {{DATE_FR}}.</p>
 """),
     ],
 ))
+
+
+def _appliquer_dates(valeur):
+    """Remplace le jeton {{DATE_FR}} par la date de mise à jour du site."""
+    if isinstance(valeur, str):
+        return valeur.replace("{{DATE_FR}}", DATE_FR)
+    if isinstance(valeur, list):
+        return [_appliquer_dates(v) for v in valeur]
+    if isinstance(valeur, dict):
+        return {cle: _appliquer_dates(v) for cle, v in valeur.items()}
+    return valeur
+
+
+PAGES[:] = _appliquer_dates(PAGES)
