@@ -150,7 +150,7 @@ def image_partage(mark):
     d.text((378, 150), "Frython", font=f_t, fill=(243, 244, 246, 255))
     d.text((384, 316), "Le langage de programmation 100 % français.", font=f_s, fill=(203, 213, 225, 255))
     d.text((384, 378), "Natif en Rust · Sans Python à l'exécution", font=f_s, fill=(212, 190, 138, 255))
-    pastilles = ["Sans GIL", "Sans GC", "Paquets .fy", "v3.5.0"]
+    pastilles = ["Sans GIL", "Sans GC", "Paquets .fy", "v3.5.1"]
     x = 384
     for p in pastilles:
         l = d.textlength(p, font=f_b)
