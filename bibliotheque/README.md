@@ -7,9 +7,9 @@ ou après installation :
 Ces paquets sont aussi publiés dans le dépôt [`Artleboss2/fryfri`](https://github.com/Artleboss2/fryfri)
 et s'installent avec `frython --install <nom>` — **nom sans `.fy`** — (version communautaire de `csv_simple` :
 sans les fonctions d'accès aux fichiers, pour respecter la politique de sécurité de `fryfri`).
-Le dépôt `fryfri` contient aussi 25 paquets 100 % Frython (aucun appel Python) :
+Le dépôt `fryfri` contient aussi 31 paquets 100 % Frython (aucun appel Python) :
 les 10 paquets ajoutés en 2.4.0 (`analyseur_html`, `barre_progression`, `chemins`, `configuration`, `couleurs_terminal`,
-`donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml`, `videos`) et 15 nouveaux paquets inspirés de bibliothèques Python : `analyse_numerique`, `analyse_reseau`, `apprentissage`, `arguments_cli`, `chiffrement`, `donnees_fictives`, `gabarits`, `graphes`, `graphiques_texte`, `liens_web`, `matrices`, `processeur`, `requetes_sql`, `schemas` et `tableaux_donnees`.
+`donnees_json`, `tableau_texte`, `texte_emballage`, `texte_yaml`, `videos`) et 15 nouveaux paquets inspirés de bibliothèques Python : `analyse_numerique`, `analyse_reseau`, `apprentissage`, `arguments_cli`, `chiffrement`, `donnees_fictives`, `gabarits`, `graphes`, `graphiques_texte`, `liens_web`, `matrices`, `processeur`, `requetes_sql`, `schemas`, `tableaux_donnees`, ainsi que 6 nouveaux paquets utilitaires : `cache_lru`, `version_semantique`, `diff_texte`, `suggestions`, `planificateur` et `etats`.
 
 ```bash
 frython --install geometrie
