@@ -1,7 +1,7 @@
 FRYTHON — NOTICE ET ATTRIBUTIONS
 ================================
 
-Frython™ 3.5.0 — https://frython.dev/
+Frython™ 3.5.1 — https://frython.dev/
 Dépôt : https://github.com/Artleboss2/frython
 Licence du code et de la documentation : MIT (voir LICENSE et legal/license/).
 Marque : « Frython™ » et le logo sont des signes distinctifs réservés ; la licence
