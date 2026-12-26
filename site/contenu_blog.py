@@ -308,7 +308,7 @@ ARTICLES.append(A(
 CHANGELOG = [
     {
         "date": "26 décembre 2026", "tag": "v3.5.0", "title": "Frython 3.5 — mémoire affinée : textes plus légers et listes compactes unifiées",
-        "text": "Les textes utilisent Rc<Box<str>> : 8 octets de moins par chaîne, mesurés à 111,4 Mo → 96,1 Mo de pic sur une liste de 1 000 000 de chaînes. Les listes partagent une seule fonction compact() et un seul seuil (64). frython.exe perd sa copie intégrée de fryfri et délègue --install à fryfri.exe. Nouveau 9e benchmark texte, tests Rust des listes compactes et de --update, CI garde-fou. Release : frython.exe, fryfri.exe, Frython-Setup-3.5.0.exe et SHA256SUMS.txt.",
+        "text": "Les textes utilisent Rc<Box<str>> : 8 octets de moins par chaîne, avec un pic du benchmark texte qui passe de 62,7 Mo (3.4.0) à 57,4 Mo (3.5.0) ; la mesure est reproductible avec benchmarks/mesurer_memoire.py. Les listes partagent une seule fonction compact() et un seul seuil (64). frython.exe perd sa copie intégrée de fryfri et délègue --install à fryfri.exe. Nouveau 9e benchmark texte, tests Rust des listes compactes et de --update, CI garde-fou. Release : frython.exe, fryfri.exe, Frython-Setup-3.5.0.exe et SHA256SUMS.txt.",
         "href": REPO + "/releases/tag/v3.5.0",
     },
     {
