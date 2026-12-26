@@ -89,20 +89,72 @@ pub const ERROR_NAMES: &[&str] = &[
     "TimeoutError", "ErreurUnicode", "UnicodeError",
 ];
 
+/// Crée une classe d'erreur prédéfinie (ou son parent).
+fn classe_erreur(kind: &'static str, base: Option<&Rc<Class>>) -> Rc<Class> {
+    Rc::new(Class {
+        name: Rc::from(kind),
+        bases: base.into_iter().cloned().collect(),
+        methods: FxMap::default(),
+        attrs: FxMap::default(),
+        is_error: true,
+    })
+}
+
+fn bases_erreur_canonique(canon: &str) -> Vec<String> {
+    if canon == "Erreur" {
+        Vec::new()
+    } else {
+        vec![canon.to_string(), "Erreur".to_string()]
+    }
+}
+
+/// Noms des classes parentes d'une classe d'erreur (hors elle-même).
+fn noms_bases_erreur(cls: &Rc<Class>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut stack: Vec<Rc<Class>> = cls.bases.clone();
+    while let Some(b) = stack.pop() {
+        if b.is_error {
+            let nom = b.name.to_string();
+            if !out.contains(&nom) {
+                out.push(nom);
+            }
+        }
+        stack.extend(b.bases.clone());
+    }
+    out
+}
+
 impl Interpreter {
     pub fn new() -> Self {
+        // Les erreurs prédéfinies sont de vraies classes : on peut en hériter
+        // pour créer ses propres erreurs (classe ErreurConfig(Erreur): ...).
+        let racine = classe_erreur("Erreur", None);
+        let mut classes_erreur: std::collections::HashMap<&'static str, Rc<Class>> =
+            std::collections::HashMap::new();
+        classes_erreur.insert("Erreur", racine.clone());
+        for kind in ERROR_KINDS {
+            classes_erreur.insert(kind, classe_erreur(kind, Some(&racine)));
+        }
+        let valeur_builtin = |name: &str| -> Value {
+            match canonical_error(name) {
+                Some(canon) => Value::Class(
+                    classes_erreur.get(canon).cloned().unwrap_or_else(|| racine.clone()),
+                ),
+                None => Value::Builtin(Rc::new(name.into())),
+            }
+        };
         let builtin_env = Env::new(None);
         {
             let mut b = builtin_env.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                b.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).into())));
+                b.vars.insert(Rc::from(*name), valeur_builtin(name));
             }
         }
         let globals = Env::new(None);
         {
             let mut g = globals.borrow_mut();
             for name in BUILTINS.iter().chain(BUILTINS_EXT.iter()).chain(ERROR_NAMES.iter()) {
-                g.vars.insert(Rc::from(*name), Value::Builtin(Rc::new((*name).into())));
+                g.vars.insert(Rc::from(*name), valeur_builtin(name));
             }
         }
         let seed = SystemTime::now()
@@ -138,10 +190,12 @@ impl Interpreter {
     }
 
     pub fn make_exc(&self, kind: &str, msg: impl Into<String>) -> Value {
+        let canon = canonical_error(kind).unwrap_or(kind);
         Value::Exc(Rc::new(Exception {
-            kind: kind.to_string(),
+            kind: canon.to_string(),
             message: msg.into(),
             trace: self.trace_strings(),
+            bases: bases_erreur_canonique(canon),
         }))
     }
 
@@ -158,7 +212,8 @@ impl Interpreter {
 
     pub fn run(&mut self, source: &str, filename: &str) -> Result<(), String> {
         self.current_file = filename.to_string();
-        let stmts = parse_source(source)?;
+        let stmts = parse_source(source)
+            .map_err(|e| crate::diagnostic::formater_source(source, filename, &e))?;
         let globals = self.globals.clone();
         let result = if crate::resolver::can_use_fast(&stmts) {
             let resolved = crate::resolver::resolve_module(stmts);
@@ -183,7 +238,7 @@ impl Interpreter {
         };
         match result {
             Ok(_) => Ok(()),
-            Err(exc) => Err(self.format_exception(&exc)),
+            Err(exc) => Err(self.format_exception_source(&exc, Some(source), Some(filename))),
         }
     }
 
@@ -456,12 +511,13 @@ impl Interpreter {
         let src = std::fs::read_to_string(path).map_err(|e| {
             self.make_exc("ErreurImport", format!("impossible de lire le module « {} » : {}", path.display(), e))
         })?;
-        let stmts = parse_source(&src).map_err(|e| {
-            self.make_exc("ErreurSyntaxe", format!("{} (dans le module {})", e, path.display()))
-        })?;
-        let mod_env = Env::new(Some(self.builtin_env.clone()));
         let pkg_str = package_dir.as_ref().map(|p| p.to_string_lossy().to_string());
         let path_str = path.to_string_lossy().to_string();
+        let stmts = parse_source(&src).map_err(|e| {
+            let detail = crate::diagnostic::formater_source(&src, &path_str, &e);
+            self.make_exc("ErreurSyntaxe", detail)
+        })?;
+        let mod_env = Env::new(Some(self.builtin_env.clone()));
         let um = Rc::new(UserModule {
             name: full_name.to_string(),
             env: mod_env.clone(),
@@ -489,20 +545,29 @@ impl Interpreter {
         }
     }
 
-    pub fn format_exception(&self, v: &Value) -> String {
+    /// Formate une exception avec, si disponible, le source et le nom du fichier
+    /// pour afficher l'extrait de code et un conseil.
+    pub fn format_exception_source(
+        &self,
+        v: &Value,
+        source: Option<&str>,
+        nom: Option<&str>,
+    ) -> String {
         match v {
             Value::Exc(e) => {
-                let mut s = String::new();
-                if !e.trace.is_empty() {
-                    s.push_str("Pile d'appels (du plus ancien au plus récent) :\n");
-                    for f in &e.trace {
-                        s.push_str(&format!("  - {}\n", f));
-                    }
+                if e.kind == "ErreurSyntaxe" && e.message.starts_with("Erreur de syntaxe —") {
+                    return e.message.clone();
                 }
-                s.push_str(&format!("{}: {}", e.kind, e.message));
-                s
+                let fichier = nom.unwrap_or(&self.current_file);
+                crate::diagnostic::formater_execution(
+                    fichier,
+                    source,
+                    &e.kind,
+                    &e.message,
+                    &e.trace,
+                )
             }
-            other => format!("Erreur: objet de type « {} »", other.type_name()),
+            other => format!("Erreur : objet de type « {} »", other.type_name()),
         }
     }
 
@@ -659,11 +724,13 @@ impl Interpreter {
                         attrs.insert(k, v);
                     }
                 }
+                let is_error = base_classes.iter().any(|b| b.is_error);
                 let cls = Rc::new(Class {
                     name: Rc::from(name.as_str()),
                     bases: base_classes,
                     methods,
                     attrs,
+                    is_error,
                 });
                 let mut cls_val = Value::Class(cls);
                 for dec in decorators.iter().rev() {
@@ -744,16 +811,27 @@ impl Interpreter {
             }
             Stmt::Raise(e) => {
                 let exc = match e {
-                    None => Rc::new(Exception { kind: "Erreur".into(), message: String::new(), trace: self.trace_strings() }),
+                    None => Rc::new(Exception { kind: "Erreur".into(), message: String::new(), trace: self.trace_strings(), bases: Vec::new() }),
                     Some(expr) => {
                         let v = self.eval(expr, env)?;
                         match v {
                             Value::Exc(e) => return Err(Value::Exc(e)),
                             Value::Builtin(name) => match canonical_error(&name) {
-                                Some(canon) => Rc::new(Exception { kind: canon.to_string(), message: String::new(), trace: self.trace_strings() }),
+                                Some(canon) => Rc::new(Exception {
+                                    kind: canon.to_string(),
+                                    message: String::new(),
+                                    trace: self.trace_strings(),
+                                    bases: bases_erreur_canonique(canon),
+                                }),
                                 None => return self.err("ErreurType", format!("« {} » n'est pas une erreur", name)),
                             },
-                            Value::Str(s) => Rc::new(Exception { kind: "Erreur".into(), message: s.to_string(), trace: self.trace_strings() }),
+                            Value::Class(c) if c.is_error => Rc::new(Exception {
+                                kind: c.name.to_string(),
+                                message: String::new(),
+                                trace: self.trace_strings(),
+                                bases: noms_bases_erreur(&c),
+                            }),
+                            Value::Str(s) => Rc::new(Exception { kind: "Erreur".into(), message: s.to_string(), trace: self.trace_strings(), bases: Vec::new() }),
                             other => return self.err("ErreurType", format!("impossible de lever un objet de type « {} »", other.type_name())),
                         }
                     }
@@ -821,7 +899,7 @@ impl Interpreter {
                     let mut m = false;
                     for te in exprs {
                         let tv = self.eval(te, env)?;
-                        if self.type_value_matches(&tv, &exc_rc.kind)? {
+                        if self.type_value_matches(&tv, &exc_rc)? {
                             m = true;
                             break;
                         }
@@ -839,25 +917,38 @@ impl Interpreter {
         Err(exc)
     }
 
-    fn type_value_matches(&self, tv: &Value, kind: &str) -> Result<bool, Value> {
+    fn type_value_matches(&self, tv: &Value, exc: &Exception) -> Result<bool, Value> {
+        let correspond = |nom: &str| -> bool {
+            exc.kind == nom || exc.bases.iter().any(|b| b == nom) || nom == "Erreur" || exc.kind == "Erreur"
+        };
         match tv {
             Value::Tuple(items) => {
                 for it in items.iter() {
-                    if self.type_value_matches(it, kind)? {
+                    if self.type_value_matches(it, exc)? {
                         return Ok(true);
                     }
                 }
                 Ok(false)
             }
             Value::Builtin(name) => match canonical_error(name) {
-                Some(canon) => Ok(canon == kind || canon == "Erreur" || kind == "Erreur"),
+                Some(canon) => Ok(correspond(canon)),
                 None => self.err("ErreurType", format!("« {} » n'est pas un type d'erreur", name)),
             },
+            Value::Class(c) => {
+                if c.is_error {
+                    Ok(correspond(&c.name))
+                } else {
+                    self.err("ErreurType", format!("« {} » n'est pas un type d'erreur", c.name))
+                }
+            }
             Value::Str(s) => Ok(match canonical_error(s) {
-                Some(canon) => canon == kind || canon == "Erreur" || kind == "Erreur",
-                None => false,
+                Some(canon) => correspond(canon),
+                None => {
+                    let texte: &str = s;
+                    texte == exc.kind.as_str()
+                }
             }),
-            Value::Exc(e) => Ok(e.kind == kind || e.kind == "Erreur" || kind == "Erreur"),
+            Value::Exc(e) => Ok(e.kind == exc.kind),
             _ => Ok(false),
         }
     }
@@ -1487,6 +1578,9 @@ impl Interpreter {
     }
 
     pub fn instantiate(&mut self, cls: &Rc<Class>, args: Vec<Value>, kwargs: Vec<(String, Value)>) -> Result<Value, Value> {
+        if cls.is_error {
+            return self.instantiate_erreur(cls, args, kwargs);
+        }
         let inst = Rc::new(Instance { class: cls.clone(), fields: RefCell::new(FxMap::default()) });
         let inst_val = Value::Instance(inst);
         if let Some(m) = cls.find_method("__init__") {
@@ -1499,6 +1593,70 @@ impl Interpreter {
             return self.err("ErreurType", format!("la classe « {} » n'accepte aucun argument", cls.name));
         }
         Ok(inst_val)
+    }
+
+    /// Construit une erreur à partir d'une classe d'erreur : `ErreurValeur("message")`
+    /// ou une sous-classe personnalisée (`classe ErreurConfig(Erreur): ...`).
+    fn instantiate_erreur(
+        &mut self,
+        cls: &Rc<Class>,
+        args: Vec<Value>,
+        kwargs: Vec<(String, Value)>,
+    ) -> Result<Value, Value> {
+        let message_defaut = kwargs
+            .iter()
+            .find(|(k, _)| k == "message")
+            .map(|(_, v)| v.clone())
+            .or_else(|| args.first().cloned());
+        let mut message = match &message_defaut {
+            Some(v) => self.to_display(v, false)?,
+            None => String::new(),
+        };
+        if let Some(m) = cls.methods.get("__init__").cloned() {
+            if !kwargs.is_empty() {
+                return self.err(
+                    "ErreurType",
+                    format!("l'erreur « {} » avec __init__ n'accepte pas d'argument nommé", cls.name),
+                );
+            }
+            let inst = Rc::new(Instance { class: cls.clone(), fields: RefCell::new(FxMap::default()) });
+            let inst_val = Value::Instance(inst.clone());
+            let bound = match m {
+                Value::Func(f) => Value::Bound(Rc::new(BoundFn { recv: inst_val.clone(), func: f })),
+                other => other,
+            };
+            self.call_value(&bound, args, Vec::new())?;
+            let message_lu = match inst.fields.borrow().get("message").cloned() {
+                Some(Value::Str(s)) => Some(s.to_string()),
+                _ => None,
+            };
+            if let Some(m) = message_lu {
+                message = m;
+            }
+        } else {
+            if args.len() > 1 {
+                return self.err(
+                    "ErreurType",
+                    format!(
+                        "l'erreur « {} » attend un seul message, {} reçus",
+                        cls.name,
+                        args.len()
+                    ),
+                );
+            }
+            if let Some((k, _)) = kwargs.iter().find(|(k, _)| k != "message") {
+                return self.err(
+                    "ErreurType",
+                    format!("l'erreur « {} » n'accepte pas d'argument nommé « {} »", cls.name, k),
+                );
+            }
+        }
+        Ok(Value::Exc(Rc::new(Exception {
+            kind: cls.name.to_string(),
+            message,
+            trace: self.trace_strings(),
+            bases: noms_bases_erreur(cls),
+        })))
     }
 
     pub fn call_function(&mut self, func: &Rc<Function>, args: Vec<Value>, kwargs: Vec<(String, Value)>, recv: Option<Value>) -> Result<Value, Value> {
