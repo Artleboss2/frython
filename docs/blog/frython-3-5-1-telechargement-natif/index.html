@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides — Blog Frython™</title>
+<meta name="description" content="Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s&#x27;il manque.">
+<meta name="author" content="Arthur Godart">
+<meta name="theme-color" content="#101622">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://frython.dev/blog/frython-3-5-1-telechargement-natif/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Blog Frython" href="../../feed.xml">
+<link rel="alternate" type="text/plain" title="Frython pour IA (llms.txt)" href="../../llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Frython™">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides">
+<meta property="og:description" content="Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s&#x27;il manque.">
+<meta property="og:url" content="https://frython.dev/blog/frython-3-5-1-telechargement-natif/">
+<meta property="og:image" content="https://frython.dev/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Frython™ — le langage de programmation français, natif et rapide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides">
+<meta name="twitter:description" content="Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s&#x27;il manque.">
+<meta name="twitter:image" content="https://frython.dev/assets/img/og-image.png">
+<link rel="stylesheet" href="../../assets/css/site.css?v=17fc47f9">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides","description":"Frython 3.5.1 remplace curl par un téléchargeur natif WinHTTP : flux sur disque, reprise Range, réessais et segments parallèles au-delà de 16 Mio. La mise à jour installe frython.exe et fryfri.exe, et --install télécharge fryfri.exe s'il manque.","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"fr-FR","author":{"@type":"Person","name":"Arthur Godart","url":"https://github.com/Artleboss2"},"publisher":{"@type":"Organization","name":"Frython","logo":{"@type":"ImageObject","url":"https://frython.dev/assets/img/icone-512.png"}},"mainEntityOfPage":"https://frython.dev/blog/frython-3-5-1-telechargement-natif/","articleSection":"Release"}</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<header class="site-header" id="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="../../" aria-label="Frython™ — accueil">
+      <img src="../../assets/img/logo-mark.png" alt="" width="61" height="56">
+      <span class="brand-text">Frython™<small>langage natif</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="../../docs/">Docs</a><a href="../../playground/">Playground</a><a href="../../packages/">Packages</a><a href="../../blog/" class="is-current" aria-current="page">Blog</a><a href="../../community/">Communauté</a>
+    </nav>
+    <div class="nav-actions">
+      <details class="version-menu">
+        <summary aria-label="Choisir la version">v3.5.1 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="menu-panel">
+          <a href="../../download/"><span>v3.5.1 <span class="badge badge-success">Stable</span></span><small>actuelle</small></a>
+          <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.1" target="_blank" rel="noopener"><span>Notes de version</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener"><span>Toutes les versions</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </details>
+      <button class="search-trigger" type="button" data-search-open aria-label="Rechercher sur le site (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="icon-btn" href="https://github.com/Artleboss2/frython" target="_blank" rel="noopener" aria-label="Dépôt GitHub de Frython™">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5.1 5.1 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 0 0 5 4.8 5.4 5.4 0 0 0 3.5 8.6c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></svg><span class="gh-stars" data-gh-stars>0</span>
+      </a>
+      <a class="btn btn-primary btn-sm magnetic" href="../../download/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Télécharger</span></a>
+      <button class="mobile-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+
+<div class="article-shell">
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <div class="post-meta"><span class="cat">Release</span><span>26 décembre 2026</span><span>4 min de lecture</span></div>
+        <h1>Frython 3.5.1 : téléchargement natif, reprise et paquets plus rapides</h1>
+        <p class="lead">Frython 3.5.1 corrige la mise à jour de la 3.5.0 et accélère les téléchargements. Les paquets ne lancent plus de processus curl : un module Rust commun écrit directement sur le disque, reprend après une coupure et découpe les gros fichiers en segments parallèles. Sur la machine de test, avec DNS chaud, un paquet de 16,7 Ko passe de 0,8 s à 86–97 ms ; selon les essais, le temps observé va de 0,4 à 1,5 s.</p>
+        <div class="post-meta"><span>Par Arthur Godart, mainteneur Frython</span><span>·</span><a href="../">Retour au blog</a></div>
+      </header>
+      <div class="article-body"><h2 id="winhttp">Fini curl, place à WinHTTP</h2>
+<p>Sous Windows, <code>frython --update</code> et <code>fryfri</code> lançaient un processus <code>curl</code> pour chaque téléchargement. La 3.5.1 utilise un module Rust commun, <code>natif/src/telechargement.rs</code>, qui appelle WinHTTP directement : DNS et TLS du système, redirections automatiques et aucune dépendance externe.</p>
+<p>Les petits paquets sont surtout limités par le DNS et la poignée de main TLS, pas par leurs octets. En gardant la connexion dans le processus, <code>fryfri --installer encodage_texte</code> télécharge 16,7 Ko en <strong>86 à 97 ms</strong> (172 à 193 Ko/s) avec DNS chaud, contre 0,8 s avec l'ancien téléchargeur <code>curl</code> ; selon la charge du réseau et du DNS, le temps observé va de 0,4 à 1,5 s.</p>
+<h2 id="reprise">Reprise, réessais et segments parallèles</h2>
+<p>Le fichier est écrit en flux avec un tampon de 256 Kio, sans jamais être chargé entier en mémoire. Si la connexion coupe, le téléchargement reprend à l'octet suivant avec l'en-tête <code>Range</code>. Les erreurs temporaires (429, 500, 502, 503, 504) sont réessayées 4 fois avec une attente croissante (250, 500, 750 ms) ; un 404 échoue tout de suite et un 416 « déjà complet » est accepté.</p>
+<p>Au-delà de <strong>16 Mio</strong>, si le serveur annonce <code>Accept-Ranges: bytes</code>, le fichier est découpé en 4 à 8 segments téléchargés en parallèle sur plusieurs connexions. Chaque segment écrit directement à sa position dans le fichier. Le premier échec annule les autres segments, puis le téléchargeur revient à un flux unique. Pour un fichier de plusieurs Go, la mémoire reste donc constante : seuls les tampons des connexions sont en RAM.</p>
+<p><code>fryfri</code> affiche maintenant la taille, la durée et le débit réels du transfert (par exemple « 16,7 Ko en 90 ms — 187 Ko/s »), et <code>frython --update</code> montre une ligne de progression dans un terminal.</p>
+<h2 id="mise-a-jour">Mise à jour et install sans fryfri cassé</h2>
+<p>La 3.5.0 avait retiré la copie intégrée de <code>fryfri</code> de <code>frython.exe</code>, mais <code>frython --update</code> ne remplaçait que <code>frython.exe</code>. Un utilisateur qui venait d'une version antérieure se retrouvait donc sans <code>fryfri.exe</code> : <code>frython --install cache_lru</code> échouait avec « fryfri.exe est introuvable ».</p>
+<p>La 3.5.1 règle le problème des deux côtés. <code>frython --update</code> télécharge et installe <code>frython.exe</code> et <code>fryfri.exe</code> ensemble, avec vérification SHA-256 des deux fichiers et test <code>--version</code> avant remplacement. Et si <code>frython --install NOM</code> ne trouve pas <code>fryfri.exe</code> à côté de lui ni dans le <code>PATH</code>, il télécharge le binaire compagnon depuis la release de sa version, vérifie son SHA-256 et sa version, puis l'installe.</p>
+<p>Le message de préparation de <code>fryfri</code> dit désormais « Frython prêt » au lieu de « Frython et curl prêts ».</p>
+<div class="callout callout-info"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div><strong>Info</strong><p><strong>Déjà en 3.5.0 :</strong> lancez <code>frython --update</code> une fois. Le nouveau <code>frython.exe</code> installe <code>fryfri.exe</code> au premier <code>frython --install</code>.</p></div></div><h2 id="tests">Tests</h2>
+<p>Le module de téléchargement ajoute 14 tests exécutés pour chaque binaire : flux et reprise après coupure, téléchargement de 17 Mio en 8 segments avec contenu identique, annulation des autres segments sur un 403, repli sans <code>Range</code>, 416 déjà complet, réessai après 503, 404 immédiat, redirection 302 avec conservation de la plage de reprise, réponse 200 vide rejetée, lecture de texte, formats lisibles et vitesse calculée sur les seuls octets transférés.</p>
+<p>La suite Rust passe à 31 tests pour <code>fryfri</code> et 42 tests pour <code>frython</code>. Les tests de mise à jour vérifient aussi le remplacement des deux binaires et l'annulation complète si l'empreinte de <code>frython.exe</code> ou de <code>fryfri.exe</code> est fausse.</p>
+<h2 id="telecharger">Télécharger Frython 3.5.1</h2>
+<p>La 3.5.1 ne change pas la syntaxe : remplacez le binaire ou relancez l'installateur Windows, ou tapez <code>frython --update</code>. Les paquets installés dans <code>~/.frython/paquets</code> sont conservés.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Fichier</th><th>Taille</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>Frython-Setup-3.5.1.exe</code></td><td>3,41 Mo</td><td><span class="small"><code>d4b2d115b25c7c4bb547d27f567f5d67b3210debe27d6d4808844b81eb833b7d</code></span></td></tr><tr><td><code>frython.exe</code></td><td>1,46 Mo</td><td><span class="small"><code>2f5b4c6d6dd5f576310208f53261fd53358c2b009533e425903e680ac1cb78cc</code></span></td></tr><tr><td><code>fryfri.exe</code></td><td>0,55 Mo</td><td><span class="small"><code>1fb13b63efa415dac348a9c7347e0987c16e73bb3f398a8e8737b95b02857c07</code></span></td></tr></tbody></table></div>
+<p>Les fichiers sont disponibles sur la <a href="https://github.com/Artleboss2/frython/releases/tag/v3.5.1" target="_blank" rel="noopener">page de la version 3.5.1</a> et sur la page <a href="../../download/">Téléchargements</a>, avec <code>SHA256SUMS.txt</code>. Sous PowerShell :</p>
+<div class="code-block"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-lang">powershell</span><span class="code-file">PowerShell</span><button class="copy-btn" type="button" data-copy aria-label="Copier le code"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copier</button></div><pre tabindex="0"><code class="language-powershell"><span class="tok-fn">Get-FileHash</span> frython.exe <span class="tok-num">-Algorithm</span> SHA256
+<span class="tok-fn">frython</span> <span class="tok-num">--version</span>
+<span class="tok-com"># Frython 3.5.1 — Python en français 🐓 (natif, sans Python)</span></code></pre></div>
+</div>
+      <div class="dl-actions mt-4">
+        <a class="btn btn-secondary btn-sm" href="../"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Tous les articles</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Réagir sur GitHub</a>
+      </div>
+    </article>
+    <aside class="docs-toc" aria-label="Sommaire de l'article">
+      <h3>Sur cette page</h3>
+      <nav class="toc-list" aria-label="Sur cette page"><span class="toc-indicator" aria-hidden="true"></span><a href="#winhttp">Fini curl, place à WinHTTP</a><a href="#reprise">Reprise, réessais et segments parallèles</a><a href="#mise-a-jour">Mise à jour et install sans fryfri cassé</a><a href="#tests">Tests</a><a href="#telecharger">Télécharger Frython 3.5.1</a></nav>
+      <a class="edit-link" href="https://github.com/Artleboss2/frython/issues/new" target="_blank" rel="noopener"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg> Suggérer une correction</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="../../assets/img/logo.png" alt="Frython™" width="61" height="70">
+        <p>Le langage de programmation français, natif et rapide. Écrit en Rust, sans Python à l'exécution.</p>
+        <div class="footer-badges">
+          <span class="badge">MIT</span>
+          <span class="badge">Rust natif</span>
+          <span class="badge">v3.5.1</span>
+        </div>
+        <div class="footer-status"><span class="dot dot-pulse"></span> frython.dev · en ligne</div>
+        <div class="footer-sponsor">
+          <span class="footer-sponsor-label">Soutenir Frython™</span>
+          <span class="sponsor-embed"><iframe src="https://github.com/sponsors/Artleboss2/button" title="Sponsor Artleboss2" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe></span>
+        </div>
+      </div>
+      <div><h3>Produit</h3><ul><li><a href="../../download/">Télécharger</a></li><li><a href="../../playground/">Playground</a></li><li><a href="../../packages/">Packages</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../blog/">Blog &amp; changelog</a></li></ul></div><div><h3>Développeurs</h3><ul><li><a href="../../docs/">Référence du langage</a></li><li><a href="../../docs/#cli">Compilateur &amp; CLI</a></li><li><a href="../../docs/#modules-natifs">Modules natifs</a></li><li><a href="../../docs/#benchmarks">Benchmarks</a></li><li><a href="../../llms.txt">llms.txt</a></li><li><a href="mailto:support@frython.dev">Support</a></li><li><a href="../../feed.xml">Flux RSS</a></li></ul></div><div><h3>Communauté</h3><ul><li><a href="../../community/">Rejoindre la communauté</a></li><li><a href="../../community/#contribuer">Devenir contributeur</a></li><li><a href="../../legal/code-of-conduct/">Code de conduite</a></li><li><a href="https://github.com/Artleboss2/frython/issues" target="_blank" rel="noopener">Issues GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/discussions" target="_blank" rel="noopener">Discussions GitHub</a></li><li><a href="https://github.com/Artleboss2/frython/releases" target="_blank" rel="noopener">Versions publiées</a></li></ul></div><div><h3>Organisation</h3><ul><li><a href="../../community/#gouvernance">Gouvernance</a></li><li><a href="mailto:contact@frython.dev">Contact</a></li><li><a href="../../security/">Sécurité</a></li><li><a href="../../legal/trademarks/">Marques &amp; logo</a></li><li><a href="../../community/#sponsors">Sponsors</a></li><li><a href="https://github.com/sponsors/Artleboss2" target="_blank" rel="noopener">GitHub Sponsors</a></li><li><a href="../../community/#contribuer">Contribuer</a></li></ul></div><div><h3>Légal</h3><ul><li><a href="../../legal/notice/">Mentions légales</a></li><li><a href="../../legal/pdf/">Documents PDF</a></li><li><a href="../../legal/privacy/">Confidentialité</a></li><li><a href="../../legal/cookies/">Cookies</a></li><li><a href="../../legal/terms/">Conditions d&#x27;utilisation</a></li><li><a href="../../legal/license/">Licence MIT</a></li><li><a href="../../legal/accessibility/">Accessibilité</a></li></ul></div>
+    </div>
+    <div class="legal-bar">
+      <span>© 2026 Frython™ · Code source sous <a href="../../legal/license/">licence MIT</a> · <a href="../../legal/trademarks/">marque &amp; logo</a></span>
+      <div class="legal-links"><a href="../../legal/notice/">Mentions légales</a><a href="../../legal/pdf/">Documents PDF</a><a href="../../legal/privacy/">Confidentialité</a><a href="../../legal/cookies/">Cookies</a><a href="../../legal/terms/">Conditions d&#x27;utilisation</a><a href="../../legal/license/">Licence</a><a href="../../legal/trademarks/">Marques</a><a href="../../security/">Sécurité</a><a href="../../legal/code-of-conduct/">Code de conduite</a><a href="../../legal/accessibility/">Accessibilité</a><a href="../../legal/dmca/">DMCA</a><button type="button" data-prefs-open>Préférences cookies</button></div>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="search-modal" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="search-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      <input id="search-input" type="search" placeholder="Rechercher dans la docs, le blog, les paquets…" autocomplete="off" spellcheck="false" aria-label="Rechercher sur le site">
+      <button class="icon-btn" type="button" data-search-close aria-label="Fermer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-filters" role="group" aria-label="Filtrer par section"><button class="filter-pill is-active" type="button" data-search-filter="all">Tout</button><button class="filter-pill" type="button" data-search-filter="home">Accueil</button><button class="filter-pill" type="button" data-search-filter="docs">Docs</button><button class="filter-pill" type="button" data-search-filter="playground">Playground</button><button class="filter-pill" type="button" data-search-filter="download">Télécharger</button><button class="filter-pill" type="button" data-search-filter="packages">Packages</button><button class="filter-pill" type="button" data-search-filter="blog">Blog</button><button class="filter-pill" type="button" data-search-filter="community">Communauté</button><button class="filter-pill" type="button" data-search-filter="legal">Légal</button></div>
+    <div class="search-results" id="search-results" role="listbox" aria-label="Résultats de recherche"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> parcourir</span>
+      <span><kbd>Entrée</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prefs-modal" hidden>
+  <div class="prefs-dialog" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+    <div class="eyebrow">Confidentialité</div>
+    <h2 id="prefs-title">Préférences de cookies</h2>
+    <p class="small muted">Ce site n'utilise aucun cookie publicitaire ni traceur tiers. Vous choisissez ce qui peut rester dans votre navigateur.</p>
+    <div class="prefs-row">
+      <div><strong>Préférences locales</strong><span>Mémorise le code du Playground, le système choisi et vos préférences dans le stockage local de ce navigateur. Rien n'est envoyé à un serveur.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-preferences" checked aria-label="Activer les préférences locales"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Mesure d'audience</strong><span>Aucun outil de mesure n'est installé sur ce site. Option inactive par défaut et sans effet à ce jour.</span></div>
+      <label class="switch"><input type="checkbox" id="pref-analytics" disabled aria-label="Mesure d'audience (non disponible)"><span></span></label>
+    </div>
+    <div class="prefs-row">
+      <div><strong>Cookies publicitaires</strong><span>Aucun cookie publicitaire ou tiers n'est déposé, par conception.</span></div>
+      <span class="badge badge-muted">Jamais</span>
+    </div>
+    <p class="small muted">En savoir plus : <a href="../../legal/cookies/">politique de cookies</a> et <a href="../../legal/privacy/">confidentialité</a>.</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="prefs-clear">Effacer mes données locales</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-prefs-close>Fermer</button>
+      <button type="button" class="btn btn-primary btn-sm" id="prefs-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FRYTHON_ROOT = "../../";</script>
+<script src="../../assets/js/search-index.js?v=3.5.1" defer></script>
+<script src="../../assets/js/site.js?v=b709454b" defer></script>
+</body>
+</html>
