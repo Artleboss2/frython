@@ -53,16 +53,16 @@ bonjour("le monde")
 pour i dans intervalle(5):
     si i % 2 == 0:
         afficher(f"{i} est pair")''', "frython", "bonjour.fy")}
-<p>La version documentée ici est <strong>Frython {VERSION}</strong> (canal stable, publiée le 21 décembre 2026). Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>, <code>import</code>…) restent acceptés, mais le français est la syntaxe principale.</p>
+<p>La version documentée ici est <strong>Frython {VERSION}</strong> (canal stable, publiée le 26 décembre 2026). Les alias anglais (<code>def</code>, <code>print</code>, <code>for</code>, <code>import</code>…) restent acceptés, mais le français est la syntaxe principale.</p>
 <h3>Pourquoi Frython ?</h3>
 <ul>
   <li><strong>Le français dans le code</strong> — des mots-clés lisibles (<code>si</code>, <code>tantque</code>, <code>pour</code>, <code>déf</code>, <code>classe</code>) et des erreurs explicites (<code>ErreurValeur</code>, <code>ErreurType</code>…).</li>
-  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 3.4 devance CPython 3.14.3 d'au moins une seconde et consomme moins de mémoire.</li>
+  <li><strong>Rapide</strong> — machine virtuelle à super-instructions et palier entier 64 bits avec mémoïsation automatique de la récursion : sur les huit benchmarks comparés, Frython 3.5 devance CPython 3.14.3 d'au moins une seconde et consomme moins de mémoire.</li>
   <li><strong>Vrai multithread sans GIL</strong> — les modules natifs <code>regex</code>, <code>empreintes</code>, <code>image</code> et <code>parallélisme</code> sont écrits en Rust ; les threads natifs exploitent tous les cœurs sans ramasse-miettes.</li>
   <li><strong>Paquets .fy</strong> — modules simples, dossiers avec <code>__init__.fy</code>, paquets autonomes <code>paquets/&lt;nom&gt;/&lt;nom&gt;.fy</code>, sous-modules imbriqués, chemin <code>FRYTHONPATH</code> et dossier <code>~/.frython/paquets</code> ; 13 paquets officiels, le dépôt communautaire <a href="https://github.com/Artleboss2/fryfri">Artleboss2/fryfri</a> (39 paquets : 13 officiels, <code>exemple</code> et 25 paquets 100 % Frython, dont 15 nouveaux) installé avec <code>frython --install &lt;nom&gt;</code> — nom sans <code>.fy</code> — et 49 exemples <code>.fy</code> sont fournis.</li>
   <li><strong>Amical avec les IA</strong> — <a href="../llms.txt">llms.txt</a> et <a href="../llms-full.txt">llms-full.txt</a> fournissent les règles de traduction Python → Frython.</li>
 </ul>
-{callout("info", "<p>Frython 3.4.0 optimise la mémoire : les listes d'entiers sont stockées en <code>Vec&lt;i64&gt;</code> compact (8 octets par élément), les listes de booléens en un octet par élément et les valeurs font réellement 16 octets. Le tri simple des listes (sans clé <code>key</code>) et les recherches (<code>retirer</code>, <code>compter</code>, <code>indice</code>, <code>dans</code>, égalité) s'effectuent sans copie complète. Résultat mesuré : <code>comprehension</code> passe de 360,9 Mo à 104,5 Mo de pic de mémoire de travail, et Frython consomme moins de mémoire que CPython 3.14.3 sur les huit benchmarks.</p>")}
+{callout("info", "<p>Frython 3.5.0 affine la mémoire : les textes utilisent <code>Rc&lt;Box&lt;str&gt;&gt;</code> (8 octets de moins par chaîne : sur 1 000 000 de chaînes, le pic passe de 111,4 Mo à 96,1 Mo), les listes d'entiers sont stockées en <code>Vec&lt;i64&gt;</code> compact (8 octets par élément), les listes de booléens en un octet par élément et les valeurs font 16 octets. Les listes partagent une seule fonction <code>compact()</code> et un seuil unique (<code>64</code>). Un 9e benchmark, <code>benchmarks/texte.fy</code>, suit la mémoire des textes ; Frython consomme moins de mémoire que CPython 3.14.3 sur les huit benchmarks de temps.</p>")}
 <h3>Ce que Frython n'est pas (encore)</h3>
 <p>Frython n'est pas un paquet Python : les paquets Python externes qui exigent CPython (pip, extensions C) ne sont pas chargeables. Les serveurs HTTP, les API web, l'IA intégrée et l'interopérabilité C/Python ne font pas partie de cette version : consultez la section <a href="#limites">Limites &amp; compatibilité</a>.</p>
 """)
@@ -78,7 +78,7 @@ _sec("installation", "Installation", "Installation", f"""
   <li><code>SHA256SUMS.txt</code> — empreintes SHA-256 des fichiers publiés.</li>
 </ul>
 {code_block('''frython --version
-# Frython 3.4.0 — Python en français 🐓 (natif, sans Python)
+# Frython 3.5.0 — Python en français 🐓 (natif, sans Python)
 
 frython bonjour.fy
 frython --aide
@@ -167,7 +167,7 @@ _sec("cli", "Ligne de commande & REPL", "CLI & REPL", f"""
 <p><code>frython --install geometrie</code> délègue à <code>fryfri.exe</code> (à placer à côté de <code>frython.exe</code> ou dans le <code>PATH</code> ; l'installateur Windows l'installe déjà) et récupère <code>https://github.com/Artleboss2/fryfri/tree/main/paquets/geometrie/geometrie.fy</code>, vérifie sa structure, lance le script d'installation qu'il contient et installe le paquet dans <code>~/.frython/paquets/geometrie/</code>. Le nom se donne <strong>sans <code>.fy</code></strong> : un argument terminé par <code>.fy</code> ou contenant un chemin est refusé avec un message explicite qui renvoie vers <code>frython --ajouter-paquet</code>. Les alias <code>frython --installer NOM</code>, <code>frython -i NOM</code> et <code>fryfri --installer NOM</code> restent acceptés ; <code>frython --install</code> accepte plusieurs noms à la suite. Variables d'environnement : <code>FRYFRI_ANIMATION=1</code> (force les animations), <code>FRYFRI_SANS_ANIMATION=1</code> (les désactive), <code>FRYFRI_DEPOT</code> (URL du dépôt pour les tests ou un miroir), <code>FRYFRI_API</code> (URL de la liste des paquets) et <code>FRYTHON_BINAIRE</code> (chemin de <code>frython.exe</code>). <code>fryfri --creer-paquet CHEMIN [NOM]</code> crée un paquet autonome <code>&lt;nom&gt;.fy</code> depuis un dossier (<code>__init__.fy</code>, <code>source/</code>), un paquet installé <code>&lt;nom&gt;/&lt;nom&gt;.fy</code> ou un fichier <code>.fy</code> seul. <code>fryfri --updater-paquets</code> met à jour tous les paquets installés présents dans le dépôt (les paquets locaux absents sont ignorés), <code>fryfri --liste-paquets</code> liste les paquets du dépôt, <code>fryfri --liste-mes-paquets</code> liste les paquets installés et <code>fryfri --stats</code> affiche les compteurs des opérations fryfri (enregistrés dans <code>~/.frython/fryfri_stats.txt</code>).</p>
 <p>Dans la REPL, <code>quitter()</code> ou <code>sortir()</code> ferme la session. Les blocs (<code>déf</code>, <code>si</code>, <code>pour</code>…) continuent tant que l'indentation ou les parenthèses ne sont pas fermées.</p>
 <p>Sous Windows, <code>frython --update</code> interroge GitHub Releases, compare les versions, télécharge <code>frython.exe</code>, vérifie son empreinte SHA-256 avec <code>SHA256SUMS.txt</code> et remplace le binaire après un test <code>--version</code>. Les paquets de <code>~/.frython/paquets</code> sont conservés.</p>
-{code_block('''🐓 Frython 3.4.0 — Python en français (natif)
+{code_block('''🐓 Frython 3.5.0 — Python en français (natif)
 🐓 >>> afficher("Ça marche !")
 Ça marche !
 🐓 >>> quitter()
@@ -217,7 +217,7 @@ prix = 1234.5
 afficher(f"{nom:>10} | {prix:.2f} € | {255:x}")
 liste = [10, 20, 30, 40, 50]
 afficher(liste[1:4], liste[::-1], liste[-1])
-d = {"langage": "Frython", "version": "3.4.0"}
+d = {"langage": "Frython", "version": "3.5.0"}
 afficher(d["langage"], longueur(d))''', "frython", "types.fy")}
 """)
 
@@ -556,7 +556,7 @@ _sec("limites", "Limites et compatibilité", "Limites & compatibilité", f"""
 # 19 -------------------------------------------------------------------------
 _sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
 <p>Mesures réalisées sur la même machine Windows (4 cœurs) face à <strong>CPython 3.14.3</strong>, avec le même algorithme dans les deux langages. Temps d'exécution : meilleur de 3 exécutions. Scripts dans <a href="{REPO}/tree/main/benchmarks" target="_blank" rel="noopener"><code>benchmarks/</code></a>.</p>
-{table(["Benchmark", "Frython 3.4", "CPython 3.14.3", "Écart"], [
+{table(["Benchmark", "Frython 3.5", "CPython 3.14.3", "Écart"], [
     ["<code>boucle</code> — 10 000 000 d'itérations", "<strong>0,41 s</strong>", "3,66 s", "3,25 s plus rapide (8,8×)"],
     ["<code>crible</code> — Ératosthène, n = 6 000 000", "<strong>0,67 s</strong>", "4,12 s", "3,45 s plus rapide (6,2×)"],
     ["<code>comprehension</code> — 36 M d'itérations + tri de 1,2 M", "<strong>0,37 s</strong>", "4,22 s", "3,85 s plus rapide (11,3×)"],
@@ -568,7 +568,7 @@ _sec("benchmarks", "Benchmarks et méthodologie", "Benchmarks", f"""
 ])}
 {callout("warning", "<p><strong>Note de mesure.</strong> Pour <code>journal</code>, <code>images</code> et <code>empreintes</code>, les scripts Frython s'appuient sur les modules natifs Rust et leurs threads (<code>parallelisme.*</code>), alors que les scripts Python utilisent la bibliothèque standard (regex, <code>hashlib</code>, boucles Python) sans extension C. Ce sont des comparaisons de programmes complets, chacun avec ses outils intégrés ; les cinq autres benchmarks comparent du code de langage pur. Pour <code>fibonacci</code>, le palier entier de Frython mémoïse automatiquement les fonctions récursives pures à un argument, alors que le script Python reste naïf : le même code source est exécuté, mais pas avec le même coût algorithmique à l'exécution.</p>")}
 <h3>Mémoire et démarrage</h3>
-<p>Sur le pic de mémoire de travail mesuré, Frython consomme moins que CPython sur les huit scripts : <code>boucle</code> 3,8 Mo contre 10,1 Mo, <code>crible</code> 9,4 Mo contre 55,8 Mo, <code>comprehension</code> 104,5 Mo contre 524 Mo, <code>matrices</code> 7,1 Mo contre 14,2 Mo, <code>fibonacci</code> 3,8 Mo contre 10,1 Mo, <code>journal</code> 5,1 Mo contre 13,2 Mo, <code>images</code> 7,6 Mo contre 17,2 Mo et <code>empreintes</code> 24,6 Mo contre 28,7 Mo. Au démarrage, la médiane est de <strong>13,0 ms</strong> pour <code>frython.exe -c "passer"</code> contre <strong>60,9 ms</strong> pour <code>python -c pass</code> (5 exécutions).</p>
+<p>Sur le pic de mémoire de travail mesuré, Frython consomme moins que CPython sur les huit scripts : <code>boucle</code> 3,8 Mo contre 10,1 Mo, <code>crible</code> 9,4 Mo contre 55,8 Mo, <code>comprehension</code> 104,5 Mo contre 524 Mo, <code>matrices</code> 7,1 Mo contre 14,2 Mo, <code>fibonacci</code> 3,8 Mo contre 10,1 Mo, <code>journal</code> 5,1 Mo contre 13,2 Mo, <code>images</code> 7,6 Mo contre 17,2 Mo et <code>empreintes</code> 24,6 Mo contre 28,7 Mo. Depuis la 3.5.0, les textes utilisent <code>Rc&lt;Box&lt;str&gt;&gt;</code> (8 octets de moins par chaîne : sur une liste de 1 000 000 de chaînes, le pic passe de 111,4 Mo à 96,1 Mo) ; un 9e benchmark, <code>benchmarks/texte.fy</code> (300 000 chaînes, ensemble, liste, dictionnaire et recherches), suit cette charge de textes. Au démarrage, la médiane est de <strong>13,0 ms</strong> pour <code>frython.exe -c "passer"</code> contre <strong>60,9 ms</strong> pour <code>python -c pass</code> (5 exécutions).</p>
 <p>Les données des trois gros travaux sont générées par <code>python benchmarks/preparer_donnees.py</code> dans le dossier temporaire. Les temps varient selon la charge de la machine : relancez les scripts pour comparer. Voir aussi les <a href="../#benchmarks">graphiques de benchmarks</a> sur l'accueil.</p>
 """)
 
@@ -594,7 +594,7 @@ _sec("architecture", "Compilateur, VM et architecture", "Compilateur & architect
     ["<code>vm.rs</code>", "Compilateur bytecode + machine virtuelle à pile, super-instructions"],
     ["<code>intvm.rs</code>", "Palier entier 64 bits pour les fonctions récursives pures (<code>fibonacci</code>, factorielle, PGCD…)"],
     ["<code>interp.rs</code>", "Interpréteur d'arbre (classes, fermetures, lambda), opérateurs, itérateurs, exceptions, modules et paquets"],
-    ["<code>value.rs</code>", "Valeurs compactes de 16 octets, listes d'entiers et de booléens compactes, environnements, types, objets module/image/regex"],
+    ["<code>value.rs</code>", "Valeurs compactes de 16 octets, textes allégés (<code>Rc&lt;Box&lt;str&gt;&gt;</code>), listes d'entiers et de booléens compactes, environnements, types, objets module/image/regex"],
     ["<code>builtins.rs</code>", "Fonctions intégrées, méthodes, modules historiques, tri natif"],
     ["<code>regex.rs</code>, <code>crypto.rs</code>, <code>image.rs</code>, <code>stdlib.rs</code>", "Modules natifs Rust : regex, SHA-256, images PPM, fichiers, threads"],
     ["<code>main.rs</code>", "CLI, REPL, aide, liste des mots-clés, gestion des paquets"],
